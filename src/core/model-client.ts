@@ -57,7 +57,7 @@ export class ModelCallError extends Error {
 const MAX_RETRIES = 4;
 const TIMEOUT_MS = 60_000;
 /** The SDK ignores longer waits and retries early, so those calls fail at once instead. */
-const LONGEST_WAIT_S = 60;
+const LONGEST_WAIT_MS = 60_000;
 const LIMIT_HEADER = /rate-?limit|retry-after|neuron/i;
 /** Long enough to be a key or an account id. */
 const KEY_LIKE = /[\w-]{32,}/g;
@@ -95,16 +95,7 @@ export function createModelClient(settings: ModelSettings): ModelClient {
         for (const [name, value] of response.headers) {
           if (LIMIT_HEADER.test(name)) limits[name] = hideAnyKey(value);
         }
-        const headers = new Headers(response.headers);
-        if (Number(headers.get("retry-after")) > LONGEST_WAIT_S) {
-          headers.set("x-should-retry", "false");
-        }
-        return new Response(body, {
-          status: response.ok
-            ? (statusOfErrorBody(body) ?? response.status)
-            : response.status,
-          headers,
-        });
+        return correctForRetries(response, body);
       };
 
       try {
@@ -127,7 +118,7 @@ export function createModelClient(settings: ModelSettings): ModelClient {
         }
         return {
           text: hideOwnKey(text),
-          model: completion.model ?? null,
+          model: completion.model ? hideOwnKey(completion.model) : null,
           tokens: completion.usage
             ? {
                 input: completion.usage.prompt_tokens,
@@ -135,7 +126,7 @@ export function createModelClient(settings: ModelSettings): ModelClient {
               }
             : null,
           responseTimeMs,
-          finishReason,
+          finishReason: finishReason && hideOwnKey(finishReason),
           attempts,
           limits,
         };
@@ -160,6 +151,29 @@ function describeError(error: unknown): string {
   return typeof detail === "string"
     ? `${error.message}: ${detail}`
     : error.message;
+}
+
+/** Adjusts a response so that the SDK's own retries do the right thing with it. */
+function correctForRetries(response: Response, body: string): Response {
+  const headers = new Headers(response.headers);
+  if (requestedWaitMs(headers) > LONGEST_WAIT_MS) {
+    headers.set("x-should-retry", "false");
+  }
+  const status = response.ok
+    ? (statusOfErrorBody(body) ?? response.status)
+    : response.status;
+  return new Response(body, { status, headers });
+}
+
+/** Reads the same headers as the SDK: milliseconds, seconds or a date. */
+function requestedWaitMs(headers: Headers): number {
+  const milliseconds = Number.parseFloat(headers.get("retry-after-ms") ?? "");
+  if (!Number.isNaN(milliseconds)) return milliseconds;
+  const after = headers.get("retry-after") ?? "";
+  const seconds = Number.parseFloat(after);
+  if (!Number.isNaN(seconds)) return seconds * 1000;
+  const date = Date.parse(after);
+  return Number.isNaN(date) ? 0 : date - Date.now();
 }
 
 /** Some providers send errors with status 200. Returns the status that the body describes. */

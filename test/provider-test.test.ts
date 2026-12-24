@@ -238,21 +238,47 @@ test("the note adds up the quota that the calls used", async () => {
   expect(note).toContain("Cloudflare Neurons used: 1.75");
 });
 
-test("does not retry early when the provider asks for a long wait", async () => {
-  const provider = await standInProvider(() => ({
-    status: 429,
-    headers: { "retry-after": "3600" },
-    body: { error: { message: "Daily quota used" } },
-  }));
+test.each([
+  ["seconds", { "retry-after": "3600" }],
+  ["a date", { "retry-after": new Date(Date.now() + 3_600_000).toUTCString() }],
+  ["milliseconds", { "retry-after-ms": "3600000" }],
+])(
+  "does not retry early when asked for a long wait in %s",
+  async (_, headers) => {
+    const provider = await standInProvider(() => ({
+      status: 429,
+      headers,
+      body: { error: { message: "Daily quota used" } },
+    }));
 
-  const { results } = await run(provider.baseUrl);
+    const { results } = await run(provider.baseUrl);
 
-  expect(provider.received).toHaveLength(1);
-  expect(results.calls[0]).toMatchObject({
-    outcome: "failed",
-    status: 429,
-    limits: { "retry-after": "3600" },
+    expect(provider.received).toHaveLength(1);
+    expect(results.calls[0]).toMatchObject({
+      outcome: "failed",
+      status: 429,
+      limits: headers,
+    });
+  },
+);
+
+test("never shows the key when it is returned as the model name or finish reason", async () => {
+  const provider = await standInProvider(() => {
+    const { body } = answer("Fix login", "model-secret-key-123") as {
+      body: { choices: object[] };
+    };
+    return {
+      body: {
+        ...body,
+        choices: [{ ...body.choices[0], finish_reason: "secret-key-123" }],
+      },
+    };
   });
+
+  const { everything, results } = await run(provider.baseUrl);
+
+  expect(results.calls[0].outcome).toBe("answered");
+  expect(everything).not.toContain("secret-key-123");
 });
 
 test("treats an error sent with status 200 as the error it describes", async () => {
