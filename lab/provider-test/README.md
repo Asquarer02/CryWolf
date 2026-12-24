@@ -18,7 +18,7 @@ Run on 24 December 2026. The results come from [note.md](note.md), which the com
 - **Variation:** the same prompt sent twice gave two different wordings.
 - **Grader:** six of six yes/no answers were right, including one planted false claim. These were easy cases, and six are too few to give an accuracy figure.
 - **Quota:** a message cost about 0.3 Neurons and a grading about 6.3. Real code changes are longer and will cost more.
-- **Limits:** the responses report the Neurons used but no request limit, and ten calls in a row met none. The documented limits were not tested: [300 text requests a minute](https://developers.cloudflare.com/workers-ai/platform/limits/) and [10,000 free Neurons a day](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+- **Limits:** the responses report the Neurons used but no request limit, and ten calls in a row met none. The documented limits were not tested: [300 text requests a minute by default](https://developers.cloudflare.com/workers-ai/platform/limits/), with lower limits for some models, and [10,000 free Neurons a day](https://developers.cloudflare.com/workers-ai/platform/pricing/).
 
 ## OpenRouter
 
