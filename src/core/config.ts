@@ -52,6 +52,8 @@ const configSchema = z.strictObject({
   biggest_ok_drop: z.number().min(0).max(100).default(10),
   /** A check that could need more calls than this makes none. */
   max_calls: z.int().min(1).optional(),
+  /** Whether the old prompt's answers can come from an earlier run. */
+  reuse_answers: z.boolean().default(true),
 });
 
 const checksSchema = z
@@ -201,6 +203,7 @@ function describe(issue: z.core.$ZodRawIssue): string | undefined {
       }
       if (issue.expected === "array") return "must be a list";
       if (issue.expected === "object") return "must be a group of fields";
+      if (issue.expected === "boolean") return "must be true or false";
       return issue.expected === "int"
         ? "must be a whole number"
         : "must be a number";

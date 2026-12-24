@@ -22,6 +22,7 @@
     "detectable-drop": "node lab/detectable-drop/main.ts"
   },
   "dependencies": {
+    "@actions/cache": "6.3.0",
     "@actions/core": "3.0.1",
     "@actions/github": "9.1.1",
     "openai": "7.82.1",

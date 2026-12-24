@@ -61,6 +61,27 @@ Both use the results at hand, so the number is a little higher when the prompt r
 
 **A failed grading needs care**, because an answer that failed a code check never needs one. Leaving out ungraded answers would keep every failure and lose some passes, so an unchanged prompt would look worse. In one simulation, that raised false drops to 14%. Instead, an ungraded answer counts as the share of yes among the graded answers to its case. If the case has none, it counts as the share of yes among all the prompt's graded answers.
 
+## Do saved answers still hold?
+
+The old prompt's answers can come [from an earlier run](configuration.md#saved-answers). Providers sometimes change a model without saying so, and then the comparison would show the model's change instead of the prompt's. So each check runs five old cases once more. All the old answers are made again if either is true:
+
+- **A model with another name answered** or graded. Providers often return an exact version name. The new prompt's answers count here too, so a comparison never mixes models.
+- **The five passed more or less often than chance explains.** If nothing changed, any of a case's answers could as easily have come last. CryWolf works out how often that luck alone would give a result at least this uneven, and acts if it is 5% or less. More passes and fewer passes are tested separately, so together it can be up to 10%.
+
+**Example.** With 3 runs, five cases passed every time, and now three of them fail. For one case, the only failure comes last in 1 of 4 orders. For three cases that is 1 in 64, or 1.6%, so the answers are made again. With two failures it is 1 in 16, or 6.3%, so they are kept.
+
+That is acceptable because a false alarm only costs calls. In simulations with 3 runs, the old answers were made again this often:
+
+| The model now        | Steady prompt | Unsteady prompt |
+| -------------------- | ------------: | --------------: |
+| Is unchanged         |          0.1% |            2.2% |
+| Passes half as often |           45% |              9% |
+| Fails every case     |          100% |             34% |
+
+So this notices only large changes, and hardly any for an unsteady prompt, with 1 run, or when most of the reruns failed. The five new answers are never part of the verdict. They would make the two sides uneven, and those that raised an alarm are more extreme than usual.
+
+**Reused answers also share their luck.** If the saved ones happened to come out well, every pull request compared with them looks a little worse. Each verdict on its own is as reliable as before, but several "Worse" in a row are weaker evidence than they seem.
+
 ## How many cases do you need?
 
 It depends on how steady the prompt is, meaning how often the same case passes in one run and fails in another. **Start with at least 50 cases and 3 runs.** To notice a 10-point drop, a steady prompt needs about 100 cases and an unsteady one about 150.
@@ -99,4 +120,4 @@ The first three columns are the smallest detectable drop, in points. "None" mean
 
 You don't have to know in advance which kind you have. Every result states the smallest drop it could detect, worked out from that prompt's own answers. If that is larger than you can accept, add cases first, then runs.
 
-The unsteady figures rest on one prompt and ten cases, so treat them as a guide. `npm run detectable-drop` prints both tables in about two minutes.
+The unsteady figures rest on one prompt and ten cases, so treat them as a guide. `npm run detectable-drop` prints both tables, and the one about saved answers, in about two minutes.

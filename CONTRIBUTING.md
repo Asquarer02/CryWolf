@@ -12,11 +12,13 @@ You need Node 24. Run `npm ci` once, then:
 
 GitHub runs the action straight from `dist/`, so run `npm run build` and commit the result whenever you change `src/`, the version or a dependency. CI fails if `dist/` is out of date.
 
-Tests run the whole action through `runAction` and replace only the outside world: the GitHub runner, GitHub's API and the model provider. See `test/action.test.ts`. Lab commands are tested the same way, through the function behind the command and with a stand-in provider.
+Tests run the whole action through `runAction` and replace only the outside world: the GitHub runner, GitHub's API and cache, and the model provider. See `test/action.test.ts`. Lab commands are tested the same way, through the function behind the command and with a stand-in provider.
 
 [docs/configuration.md](docs/configuration.md) describes the config, the cases and the workflow. Update it when you change them. Also check the [README](README.md), whose example comment is copied from real output and whose list of missing features shrinks as they are built.
 
-`src/core/` knows nothing about GitHub, so the lab can use it too. `src/github/` reads the old and new prompts and writes the comment, and `src/action.ts` joins the two.
+`src/core/` knows nothing about GitHub, so the lab can use it too. `src/github/` reads the old and new prompts, keeps saved answers and writes the comment, and `src/action.ts` joins the two.
+
+Saved answers are reused by a key made from the prompt, cases and settings. If you change how CryWolf asks a model, judges an answer or stores it, raise `FORMAT` in `src/core/saved-answers.ts`, or old answers will be reused.
 
 `src/cli.ts` holds the commands that people run themselves, such as `node src/cli.ts grader-report`. They are built into `dist/cli.cjs`. How often the grader agrees with people is worked out in `src/core/agreement.ts`, so the lab can count the same way.
 

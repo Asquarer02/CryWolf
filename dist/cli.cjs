@@ -13674,7 +13674,9 @@ var configSchema = strictObject({
   /** In points, from 0 to 100. */
   biggest_ok_drop: number2().min(0).max(100).default(10),
   /** A check that could need more calls than this makes none. */
-  max_calls: int().min(1).optional()
+  max_calls: int().min(1).optional(),
+  /** Whether the old prompt's answers can come from an earlier run. */
+  reuse_answers: boolean2().default(true)
 });
 var checksSchema = strictObject({
   contains: oneOrMore.optional(),
@@ -13768,6 +13770,7 @@ function describe2(issue2) {
       }
       if (issue2.expected === "array") return "must be a list";
       if (issue2.expected === "object") return "must be a group of fields";
+      if (issue2.expected === "boolean") return "must be true or false";
       return issue2.expected === "int" ? "must be a whole number" : "must be a number";
     case "too_small":
       return issue2.origin === "number" || issue2.origin === "int" ? `must be at least ${issue2.minimum}` : "must not be empty";

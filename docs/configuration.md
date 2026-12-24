@@ -7,16 +7,19 @@ CryWolf needs a workflow, a config file, a prompt and some cases. It checks a pu
 ```yaml
 name: CryWolf
 
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [main] # saves answers for pull requests
 
 permissions:
   contents: read
   pull-requests: write
 
-# A new push replaces a check that is still running.
+# A new push to a pull request replaces its running check.
 concurrency:
-  group: crywolf-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: crywolf-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   crywolf:
@@ -39,6 +42,8 @@ There is no checkout step, because CryWolf reads the files it needs through GitH
 All config files share the two keys. If `grader_api_key` is set, every grader gets it, so prompts whose graders are at different providers need a workflow step each. Without it, `api_key` is used if the grader and the model have the same host.
 
 Leave `github_token` alone unless you use a GitHub App. With a personal token, CryWolf can't recognise its own comment and adds a new one on every push.
+
+The `push` part is optional but saves calls. See [Saved answers](#saved-answers).
 
 Pull requests from forks are skipped, because GitHub doesn't share secrets with them. Dependabot's don't get your Actions secrets either, so they fail if they change a prompt.
 
@@ -66,6 +71,7 @@ biggest_ok_drop: 10
 | `runs`             | 3        | How often each prompt answers each case                                                   |
 | `max_calls`        | none     | A check that could need more [model calls](#model-calls) than this stops before the first |
 | `biggest_ok_drop`  | 10       | In points. A real drop this big or bigger fails the check, and a smaller one only warns   |
+| `reuse_answers`    | true     | Whether the old prompt's answers can be [reused from an earlier run](#saved-answers)      |
 
 `${NAME}` in `base_url` is replaced with the environment variable `NAME`. Cloudflare needs this, because its address contains your account ID:
 
@@ -188,7 +194,7 @@ Run it at the top of your repo with Node 24. It reads the `grader` in `crywolf.y
 
 ## Model calls
 
-Writing the answers takes `cases × runs × 2` model calls. Grading takes up to `cases with questions × runs × 2` more, and fewer if some answers fail their code checks. The log shows what to expect before the first call:
+Writing the answers takes `cases × runs × 2` model calls. Grading takes up to `cases with questions × runs × 2` more, and fewer if some answers fail their code checks. With [saved answers](#saved-answers), it is about half of that. The log shows what to expect before the first call:
 
 ```text
 prompts/commit-message.md needs up to 600 model calls: 300 to write answers and up to 300 to grade them, not counting repeats
@@ -196,14 +202,31 @@ prompts/commit-message.md needs up to 600 model calls: 300 to write answers and 
 
 Set `max_calls` in the config to stop a mistake from using up your quota. If a check could need more, it fails before the first call and says why. With several config files, each has its own limit, and one that is over stops them all.
 
+The limit also covers the calls to replace saved answers that no longer hold. If it leaves no room for that, they aren't reused, so allow 5 calls more than a check needs without them, or 10 with a grader.
+
 `max_calls` doesn't count repeats, so it is not a cap on requests. [Repeats](#when-calls-fail) can add up to four more requests to each call, whatever goes wrong. So a check never sends more than five times the calls it counted. That is rare, but leave some room in your quota.
+
+## Saved answers
+
+The old prompt is the same for every pull request, so its answers don't have to be made each time. When something is pushed to `main`, CryWolf saves the answers of the prompt there in GitHub's cache, and pull requests reuse them. If they are already saved, the push makes no calls. The comment says whether answers were reused.
+
+- **They are reused only for the same** prompt, cases, runs, model and grader, including their addresses and `max_tokens`. A pull request that changes any of these makes its own.
+- **Nothing breaks without them.** GitHub deletes a cache that nobody used for a week. The check then makes the answers itself and keeps them for later pushes to the same pull request. GitHub doesn't let other pull requests read those.
+- **Five old cases are rerun on each check**, once each and picked at random. If they [look different](statistics.md#do-saved-answers-still-hold) from the saved ones, all the old answers are made again.
+- **Answers with gaps are not saved.** If an answer or a grading [fails](#when-calls-fail) on `main`, CryWolf stops saving that prompt's answers and warns, and the next push tries again.
+- **Only the default branch saves for others.** Pushes to other branches do nothing.
+- **To replace them by hand**, delete the entries that start with `crywolf-answers-` under Actions > Caches, then rerun the workflow on `main`. Do this when comments keep saying that the saved answers looked different.
+
+The cache holds the models' answers. Anyone who can open a pull request can read it, so don't put anything secret in your cases.
+
+Set `reuse_answers: false` to get fresh answers on every check. Then nothing is saved either.
 
 ## Tokens and response time
 
 The comment compares what an answer took with the old and the new prompt:
 
 - **Tokens in and out** are averages, as your provider counts them. If it leaves the counts out of some replies, those replies don't count towards the average.
-- **Typical response time** is a median, so one slow answer doesn't change it much. It covers only the attempt that got the answer, not earlier attempts or the waits between them. Providers have fast and slow moments, so a small difference means little. Calls that never got an answer, such as those that timed out, are missing from it. The comment says how many calls failed.
+- **Typical response time** is a median, so one slow answer doesn't change it much. It covers only the attempt that got the answer, not earlier attempts or the waits between them. Providers have fast and slow moments, so a small difference means little, even more so when the old answers were [reused](#saved-answers) from an earlier run. Calls that never got an answer, such as those that timed out, are missing from it. The comment says how many calls failed.
 
 Grading isn't included, because only the check pays for it. Every case counts equally. Cases left with answers from only one prompt are left out. Answers whose grading failed still count here, because writing them cost the same.
 
@@ -217,5 +240,7 @@ A failed call never counts as a failed answer, so a slow or busy provider rarely
 - **An answer that still doesn't come is missing**, not failed.
 - **An answer whose grading fails** counts for as much as the graded answers to the same case. If two of three answers were graded and one got a yes, the third counts as half a pass. If none could be graded, it counts for as much as the prompt's graded answers to all cases.
 - **If more than 20% of either prompt's answers are missing or ungraded, the verdict is Incomplete.** The same goes if every grading of a prompt failed. The check passes with a warning and shows no pass rates. CryWolf starts no new calls once more than 20% have failed. [Why 20%?](statistics.md#how-many-answers-can-be-missing)
+
+The reruns that check [saved answers](#saved-answers) don't count towards the 20%, because they aren't part of the verdict.
 
 The log gives the reason for each kind of failure.

@@ -1,13 +1,26 @@
 import { version } from "../package.json";
+import type { Models } from "./core/answers.ts";
 import {
   type ComparisonResult,
   comparePrompts,
-  type PlannedCalls,
-  planCalls,
+  saveAnswers,
 } from "./core/comparison.ts";
 import { ConfigError, type Environment, modelAddress } from "./core/config.ts";
-import { createModelClient, type ModelClient } from "./core/model-client.ts";
-import { type PromptSetup, readSetup } from "./github/changed-prompts.ts";
+import { createModelClient, type ModelSettings } from "./core/model-client.ts";
+import {
+  isOverLimit,
+  type PlannedCalls,
+  planComparison,
+  planSaving,
+} from "./core/plan.ts";
+import { type AnswerStore, answersKey } from "./core/saved-answers.ts";
+import { type Cache, cachedAnswers } from "./github/answer-cache.ts";
+import {
+  type PromptChange,
+  type PromptSetup,
+  readChange,
+  readSetup,
+} from "./github/changed-prompts.ts";
 import {
   NO_CHANGES,
   type Outcome,
@@ -19,6 +32,7 @@ import {
   type Context,
   isFromFork,
   openPullRequest,
+  openRepo,
 } from "./github/pull-request.ts";
 import { oneLine } from "./untrusted-text.ts";
 
@@ -38,27 +52,97 @@ export async function runAction(
   runner: Runner,
   context: Context,
   env: Environment,
+  cache: Cache,
 ): Promise<void> {
+  const action: Action = { runner, context, env, cache };
   try {
-    await checkPullRequest(runner, context, env);
+    runner.info(`CryWolf ${version}`);
+    if (context.eventName === "pull_request") await checkPullRequest(action);
+    else if (context.eventName === "push") await saveForPullRequests(action);
+    else {
+      runner.setFailed(
+        `CryWolf only runs on "pull_request" and "push", but "${context.eventName}" started this workflow.`,
+      );
+    }
   } catch (error) {
     if (!(error instanceof ConfigError)) throw error;
     runner.setFailed(error.message);
   }
 }
 
-async function checkPullRequest(
-  runner: Runner,
-  context: Context,
-  env: Environment,
-): Promise<void> {
-  runner.info(`CryWolf ${version}`);
-  if (context.eventName !== "pull_request") {
-    runner.setFailed(
-      `CryWolf only runs on "pull_request", but "${context.eventName}" started this workflow.`,
+/** Everything outside CryWolf, apart from the models. */
+interface Action {
+  runner: Runner;
+  context: Context;
+  env: Environment;
+  cache: Cache;
+}
+
+/**
+ * Saves the answers of the prompts on the default branch. Every pull request
+ * can read those, while a pull request's own are out of reach for the others.
+ */
+async function saveForPullRequests(action: Action): Promise<void> {
+  const { runner, context } = action;
+  const branch = context.payload.repository?.default_branch;
+  if (context.ref !== `refs/heads/${branch}`) {
+    runner.notice(
+      `CryWolf only saves answers on ${branch}, so it did nothing for this push. To avoid such runs, limit "push" to that branch.`,
     );
     return;
   }
+
+  const repo = openRepo(context, runner.getInput("github_token"));
+  const setups = await Promise.all(
+    configFiles(runner).map((file) => readSetup(repo, context.sha, file)),
+  );
+  const prepared = setups
+    .filter(({ config }) => {
+      if (config.reuse_answers) return true;
+      runner.info(`${config.prompt}: reuse is turned off, so nothing is saved`);
+      return false;
+    })
+    .map((setup) => ({ setup, ...prepare(setup, setup.prompt, action) }));
+
+  const missing: typeof prepared = [];
+  for (const each of prepared) {
+    if (await each.store.load()) {
+      runner.info(`${each.setup.config.prompt}: answers were already saved`);
+      continue;
+    }
+    holdToLimit(each.setup, planSaving(each.setup));
+    missing.push(each);
+  }
+  for (const { setup, models, store } of missing) {
+    const { prompt } = setup.config;
+    runner.info(`${prompt} needs ${describeCalls(planSaving(setup))}`);
+    const result = await saveAnswers(setup.prompt, setup, models, store);
+    logFailedCalls(runner, result.failedCalls);
+    if (result.saved) {
+      runner.info(`${prompt}: answers saved for pull requests`);
+      continue;
+    }
+    const failed = result.failedCalls.length;
+    const why =
+      failed > 0
+        ? `because ${failed} model call${failed === 1 ? "" : "s"} failed`
+        : "because GitHub's cache didn't take them";
+    runner.warning(
+      `${prompt}: the answers were not saved, ${why}. Pull requests will make their own.`,
+    );
+  }
+}
+
+function configFiles(runner: Runner): string[] {
+  const files = runner.getMultilineInput("config");
+  if (files.length === 0) {
+    throw new ConfigError("The config input is empty. Name a config file.");
+  }
+  return files;
+}
+
+async function checkPullRequest(action: Action): Promise<void> {
+  const { runner, context } = action;
   if (isFromFork(context)) {
     runner.notice(
       "This pull request comes from a fork, so CryWolf skipped it. GitHub doesn't share secrets with forks, and no model was called.",
@@ -66,10 +150,7 @@ async function checkPullRequest(
     return;
   }
 
-  const files = runner.getMultilineInput("config");
-  if (files.length === 0) {
-    throw new ConfigError("The config input is empty. Name a config file.");
-  }
+  const files = configFiles(runner);
   const pullRequest = await openPullRequest(context, {
     token: runner.getInput("github_token"),
     commentId: files.join(),
@@ -79,15 +160,19 @@ async function checkPullRequest(
   try {
     // Everything is read before the first model call, so a mistake costs nothing.
     const setups = await Promise.all(
-      files.map((file) => readSetup(pullRequest, file)),
+      files.map((file) => readChange(pullRequest, file)),
     );
-    changed = setups
-      .filter(({ config, oldPrompt, newPrompt }) => {
-        if (oldPrompt !== newPrompt) return true;
-        runner.info(`${config.prompt} has not changed`);
-        return false;
-      })
-      .map((setup) => prepare(setup, runner, env));
+    const withChanges = setups.filter(({ config, oldPrompt, prompt }) => {
+      if (oldPrompt !== prompt) return true;
+      runner.info(`${config.prompt} has not changed`);
+      return false;
+    });
+    changed = await Promise.all(
+      withChanges.map(async (setup) => ({
+        setup,
+        compare: await prepareComparison(setup, action),
+      })),
+    );
   } catch (error) {
     if (error instanceof ConfigError) {
       // Log it first, in case the comment can't be updated either.
@@ -115,23 +200,50 @@ async function checkPullRequest(
 }
 
 interface ChangedPrompt {
-  setup: PromptSetup;
+  setup: PromptChange;
   /** Makes the model calls. Missing when there is no old prompt. */
-  compare?: () => Promise<ComparisonResult>;
+  compare: (() => Promise<ComparisonResult>) | undefined;
+}
+
+/** Undefined when there is no old prompt to compare with. */
+async function prepareComparison(
+  setup: PromptChange,
+  action: Action,
+): Promise<ChangedPrompt["compare"]> {
+  const { config, cases, oldPrompt, prompt: newPrompt } = setup;
+  if (oldPrompt === undefined) return undefined;
+  const { models, store } = prepare(setup, oldPrompt, action);
+  const { calls, oldAnswers } = await planComparison(setup, store);
+  holdToLimit(setup, calls);
+  const more = oldAnswers.reuse
+    ? `. If the saved answers no longer hold, add ${describeCalls(oldAnswers.toReplace)}`
+    : "";
+  action.runner.info(`${config.prompt} needs ${describeCalls(calls)}${more}`);
+  return () =>
+    comparePrompts({ config, cases, oldPrompt, newPrompt }, models, oldAnswers);
+}
+
+/** Stops everything before the first call if this could need too many. */
+function holdToLimit(
+  { file, config }: PromptSetup,
+  planned: PlannedCalls,
+): void {
+  if (!isOverLimit(planned, config)) return;
+  throw new ConfigError(
+    `${file}: max_calls is ${config.max_calls}, but ${config.prompt} needs ${describeCalls(planned)}. No model was called. Raise max_calls, or use fewer runs or cases.`,
+  );
 }
 
 /**
- * Finds what a comparison still needs and holds it to its call limit, so that
- * no call is made if either is wrong.
+ * Finds what a run still needs, so that no call is made without it. `store` is
+ * where the answers of `storedPrompt` are kept.
  */
 function prepare(
   setup: PromptSetup,
-  runner: Runner,
-  env: Environment,
-): ChangedPrompt {
-  const { file, config, cases, oldPrompt, newPrompt } = setup;
-  if (oldPrompt === undefined) return { setup };
-
+  storedPrompt: string,
+  { runner, env, cache }: Action,
+): { models: Models; store: AnswerStore } {
+  const { file, config, cases } = setup;
   const apiKey = runner.getInput("api_key");
   if (!apiKey) {
     throw new ConfigError(
@@ -139,31 +251,30 @@ function prepare(
     );
   }
   runner.setSecret(apiKey);
-  const baseUrl = modelAddress(config.model, "model", file, env);
-  const writer = createModelClient({
-    baseUrl,
+  const writerUrl = modelAddress(config.model, "model", file, env);
+  const grader = prepareGrader(setup, runner, env, {
+    baseUrl: writerUrl,
     apiKey,
-    model: config.model.name,
   });
-
-  const grader = prepareGrader(setup, runner, env, { baseUrl, apiKey });
-
-  const planned = planCalls(setup);
-  const needs = `${config.prompt} needs ${describeCalls(planned)}`;
-  const limit = config.max_calls ?? Number.POSITIVE_INFINITY;
-  if (planned.toWrite + planned.toGrade > limit) {
-    throw new ConfigError(
-      `${file}: max_calls is ${limit}, but ${needs}. No model was called. Raise max_calls, or use fewer runs or cases.`,
-    );
-  }
-  runner.info(needs);
+  const key = answersKey({
+    prompt: storedPrompt,
+    cases,
+    config,
+    writerUrl,
+    graderUrl: grader?.baseUrl,
+  });
   return {
-    setup,
-    compare: () =>
-      comparePrompts(
-        { config, cases, oldPrompt, newPrompt },
-        { writer, grader },
-      ),
+    models: {
+      writer: createModelClient({
+        baseUrl: writerUrl,
+        apiKey,
+        model: config.model.name,
+      }),
+      grader: grader && createModelClient(grader),
+    },
+    store: cachedAnswers(cache, key, env, (message) =>
+      runner.info(oneLine(message)),
+    ),
   };
 }
 
@@ -179,7 +290,7 @@ function prepareGrader(
   runner: Runner,
   env: Environment,
   model: { baseUrl: string; apiKey: string },
-): ModelClient | undefined {
+): ModelSettings | undefined {
   if (!config.grader || cases.every((c) => c.questions.length === 0)) {
     return undefined;
   }
@@ -195,7 +306,7 @@ function prepareGrader(
     );
   }
   runner.setSecret(apiKey);
-  return createModelClient({ baseUrl, apiKey, model: config.grader.name });
+  return { baseUrl, apiKey, model: config.grader.name };
 }
 
 /** Logs a result and sets the check. */
@@ -204,12 +315,16 @@ function report(
   prompt: string,
   result: ComparisonResult,
 ): void {
-  for (const reason of new Set(result.failedCalls)) {
-    runner.info(`A model call failed: ${oneLine(reason)}`);
-  }
+  logFailedCalls(runner, result.failedCalls);
   const summary = summarise(prompt, result);
   const { check } = result.verdict;
   if (check === "fail") runner.setFailed(summary);
   else if (check === "warn") runner.warning(summary);
   else runner.info(summary);
+}
+
+function logFailedCalls(runner: Runner, reasons: string[]): void {
+  for (const reason of new Set(reasons)) {
+    runner.info(`A model call failed: ${oneLine(reason)}`);
+  }
 }

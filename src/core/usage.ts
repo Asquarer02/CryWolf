@@ -1,4 +1,5 @@
-import type { ComparedCase, Run } from "./comparison.ts";
+import type { Run } from "./answers.ts";
+import type { ComparedCase } from "./comparison.ts";
 import { mean } from "./verdict.ts";
 
 /** What one answer took on average. Undefined when no case has it for both prompts. */

@@ -12,7 +12,7 @@ const BOT = { type: "Bot" } as const;
 const PULL_REQUEST = 7;
 
 /**
- * A stand-in for GitHub's API: one repo with one pull request. `main` has
+ * A stand-in for GitHub's API: one repo and its pull requests. `main` has
  * moved on since the pull request branched off, as it often has in real use.
  */
 export async function standInGitHub(
@@ -57,7 +57,8 @@ export async function standInGitHub(
         content: Buffer.from(text).toString("base64"),
       });
     }
-    if (route === `GET ${repo}/issues/${PULL_REQUEST}/comments`) {
+    // Every pull request here shares one list of comments.
+    if (/^GET .*\/issues\/\d+\/comments$/.test(route)) {
       const size = Number(url.searchParams.get("per_page") ?? 30);
       const page = Number(url.searchParams.get("page") ?? 1);
       if (page * size < comments.length) {
@@ -67,7 +68,7 @@ export async function standInGitHub(
       }
       return send(200, comments.slice((page - 1) * size, page * size));
     }
-    if (route === `POST ${repo}/issues/${PULL_REQUEST}/comments`) {
+    if (/^POST .*\/issues\/\d+\/comments$/.test(route)) {
       const comment = {
         id: 1000 + comments.length,
         body: sent.body,
@@ -88,17 +89,32 @@ export async function standInGitHub(
 
   return {
     requests,
+    /** The context the runner gives an action after these files reach a branch. */
+    merge(files: Files, branch = "main") {
+      const sha = `merge${Object.keys(commits).length}`;
+      commits[sha] = files;
+      return {
+        eventName: "push",
+        apiUrl: origin,
+        repo: { owner: "ann", repo: "shop" },
+        ref: `refs/heads/${branch}`,
+        sha,
+        payload: { repository: { name: "shop", default_branch: "main" } },
+      };
+    },
     /** The context the runner gives an action after a push of these files. */
-    push(files: Files, { fork = false } = {}) {
+    push(files: Files, { fork = false, number = PULL_REQUEST } = {}) {
       const sha = `push${Object.keys(commits).length}`;
       commits[sha] = files;
       return {
         eventName: "pull_request",
         apiUrl: origin,
         repo: { owner: "ann", repo: "shop" },
+        ref: `refs/pull/${number}/merge`,
+        sha: "merge-preview",
         payload: {
           pull_request: {
-            number: PULL_REQUEST,
+            number,
             head: {
               sha,
               repo: { full_name: fork ? "stranger/shop" : "ann/shop" },
