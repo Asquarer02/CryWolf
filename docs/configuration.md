@@ -155,18 +155,18 @@ grader:
 Writing the answers takes `cases × runs × 2` model calls. Grading takes up to `cases with questions × runs × 2` more, and fewer if some answers fail their code checks. The log shows what to expect before the first call:
 
 ```text
-prompts/commit-message.md needs up to 600 model calls: 300 to write answers and up to 300 to grade them
+prompts/commit-message.md needs up to 600 model calls: 300 to write answers and up to 300 to grade them, not counting repeats
 ```
 
 Set `max_calls` in the config to stop a mistake from using up your quota. If a check could need more, it fails before the first call and says why. With several config files, each has its own limit, and one that is over stops them all.
 
-`max_calls` doesn't count repeats. Failed calls are retried up to four times, and the grader is asked up to three times if its reply can't be read, so leave some room in your quota.
+`max_calls` doesn't count repeats, so it is not a cap on requests. A failed call is retried up to four times, and the grader is asked up to three times if its reply can't be read. These multiply: at worst, writing an answer takes 5 requests and grading it takes 15. That is rare, but leave some room in your quota.
 
 ## Tokens and response time
 
 The comment compares what an answer took with the old and the new prompt:
 
-- **Tokens in and out** are averages, as your provider counts them.
-- **Typical response time** is a median, so one slow answer doesn't change it much. It covers only the attempt that got the answer, not earlier attempts or the waits between them. Providers have fast and slow moments, so a small difference means little.
+- **Tokens in and out** are averages, as your provider counts them. If it leaves the counts out of some replies, those replies don't count towards the average.
+- **Typical response time** is a median, so one slow answer doesn't change it much. It covers only the attempt that got the answer, not earlier attempts or the waits between them. Providers have fast and slow moments, so a small difference means little. Calls that never got an answer, such as those that timed out, are missing from it. The comment says how many calls failed.
 
 Grading isn't included, because only the check pays for it. Every case counts equally. As in the pass rate, answers whose grading failed are left out, and so are cases left with answers from only one prompt.

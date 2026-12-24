@@ -64293,7 +64293,7 @@ function prepare(setup, runner, env) {
   };
 }
 function describeCalls({ toWrite, toGrade }) {
-  return toGrade === 0 ? `${toWrite} model calls to write answers` : `up to ${toWrite + toGrade} model calls: ${toWrite} to write answers and up to ${toGrade} to grade them`;
+  return toGrade === 0 ? `${toWrite} model calls to write answers, not counting repeats` : `up to ${toWrite + toGrade} model calls: ${toWrite} to write answers and up to ${toGrade} to grade them, not counting repeats`;
 }
 function prepareGrader({ file, config: config2, cases }, runner, env, model) {
   if (!config2.grader || cases.every((c) => c.questions.length === 0)) {

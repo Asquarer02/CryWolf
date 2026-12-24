@@ -1093,7 +1093,7 @@ test("the expected number of calls is logged before the first one", async () => 
   await push({ "prompts/commit.md": NEW_PROMPT }, { log });
 
   expect(logAtFirstCall).toContain(
-    "prompts/commit.md needs up to 108 model calls: 72 to write answers and up to 36 to grade them",
+    "prompts/commit.md needs up to 108 model calls: 72 to write answers and up to 36 to grade them, not counting repeats",
   );
 });
 
@@ -1103,7 +1103,7 @@ test("without a grader, the expected number of calls is exact", async () => {
   const { log } = await push({ "prompts/commit.md": NEW_PROMPT });
 
   expect(log).toContain(
-    "prompts/commit.md needs 36 model calls to write answers",
+    "prompts/commit.md needs 36 model calls to write answers, not counting repeats",
   );
 });
 
