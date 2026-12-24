@@ -29,11 +29,12 @@ jobs:
 
 There is no checkout step, because CryWolf reads the files it needs through GitHub's API. Each file can be up to 1 MB.
 
-| Input          | Default                  | Meaning                                                   |
-| -------------- | ------------------------ | --------------------------------------------------------- |
-| `api_key`      |                          | The key for your model provider, from a repository secret |
-| `config`       | `crywolf.yml`            | The config file. For several prompts, one file per line   |
-| `github_token` | the workflow's own token | Reads the files and writes the comment                    |
+| Input            | Default                  | Meaning                                                                              |
+| ---------------- | ------------------------ | ------------------------------------------------------------------------------------ |
+| `api_key`        |                          | The key for your model provider, from a repository secret                            |
+| `grader_api_key` | `api_key`                | The key for the [grader](#the-grader). Required if the grader is at another provider |
+| `config`         | `crywolf.yml`            | The config file. For several prompts, one file per line                              |
+| `github_token`   | the workflow's own token | Reads the files and writes the comment                                               |
 
 Leave `github_token` alone unless you use a GitHub App. With a personal token, CryWolf can't recognise its own comment and adds a new one on every push.
 
@@ -59,6 +60,7 @@ biggest_ok_drop: 10
 | `model.base_url`   | required | Any OpenAI-compatible address, without `/chat/completions`                              |
 | `model.name`       | required | The model name your provider expects                                                    |
 | `model.max_tokens` | none     | The longest answer to ask for. Without it, your provider's own limit applies            |
+| `grader`           | none     | The model that answers your [questions](#the-grader). Same three fields as `model`      |
 | `runs`             | 3        | How often each prompt answers each case                                                 |
 | `biggest_ok_drop`  | 10       | In points. A real drop this big or bigger fails the check, and a smaller one only warns |
 
@@ -89,7 +91,7 @@ Then add `env: { CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" }
     matches: ["^(feat|fix): ", "[^.]$"]
 ```
 
-An answer passes only if every check passes. Each case needs at least one.
+An answer passes only if every check passes and every question gets a yes. Each case needs at least one check or question.
 
 | Check        | Passes when the answer                                                                    |
 | ------------ | ----------------------------------------------------------------------------------------- |
@@ -99,6 +101,39 @@ An answer passes only if every check passes. Each case needs at least one.
 | `length`     | has at least `min` and at most `max` characters. Give one or both                         |
 
 Spaces and line breaks around an answer are ignored.
+
+## The grader
+
+Some things can't be checked with code, such as whether a message explains the reason for a change. For those, write yes/no questions and name a second model to answer them:
+
+```yaml
+# crywolf.yml
+grader:
+  base_url: https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1
+  name: "@cf/google/gemma-4-26b-a4b-it"
+  max_tokens: 1500
+```
+
+```yaml
+# tests/cases.yml
+- input: |
+    -const TIMEOUT_MS = 1000;
+    +const TIMEOUT_MS = 5000;
+  facts: The payment provider often takes 3 seconds to answer. # optional
+  checks:
+    length: { max: 72 }
+  questions:
+    - Does the message say what changed?
+    - Is every claim in the message supported by the change or the facts?
+```
+
+- **Word each question so that "yes" is the good answer.** One no fails the answer.
+- **`facts`** tell the grader what it can't know from the input. The model that writes the answers never sees them.
+- **Code checks run first.** An answer that fails one is not sent to the grader.
+- **The grader sees** the input, the facts, the answer and the questions. It isn't told whether the old or the new prompt wrote the answer.
+- **An answer can try to talk the grader into a yes.** The grader is told to treat it as text to judge, but no model resists this every time.
+- **Replies must be a plain yes or no per question.** CryWolf asks up to three times. If the reply still can't be read, the answer is left out, not counted as failed.
+- **`max_tokens`** needs room for models that reason before they reply. 1,500 was enough in our tests.
 
 [How many cases do you need?](statistics.md#how-many-cases-do-you-need) At least 50 with 3 runs is a good start.
 
@@ -110,4 +145,4 @@ Spaces and line breaks around an answer are ignored.
 - A new prompt has nothing to be compared with, so no calls are made. The same happens if you move the config file and change the prompt in one pull request, so move the config on its own first.
 - Changing only the cases or the config doesn't start a check.
 
-The check takes `cases × runs × 2` model calls, plus up to four retries for a call that fails. [How CryWolf decides](statistics.md) explains the verdict.
+The check takes `cases × runs × 2` model calls, and up to as many again to grade the answers of cases with questions. Calls that fail are retried up to four times. [How CryWolf decides](statistics.md) explains the verdict.

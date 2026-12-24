@@ -3,6 +3,8 @@ description: Know when your prompt really got worse.
 inputs:
   api_key:
     description: The key for your model provider. Pass it from a repository secret.
+  grader_api_key:
+    description: The key for your grader's provider. Only needed if it is not the model's provider.
   config:
     description: The config file. For several prompts, list one file per line.
     default: crywolf.yml

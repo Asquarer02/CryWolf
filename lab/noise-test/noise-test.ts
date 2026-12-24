@@ -179,11 +179,16 @@ async function collectAnswers(
       const grade = await attempt(
         { ...place, step: "grading" },
         () =>
-          gradeAnswer(grader, {
-            input: diff,
-            answer: saved.message.text,
-            questions: QUESTIONS,
-          }),
+          gradeAnswer(
+            grader,
+            {
+              input: diff,
+              answer: saved.message.text,
+              questions: QUESTIONS,
+            },
+            // One try, so that every reply is saved with what it cost.
+            { maxTokens: MAX_TOKENS, tries: 1 },
+          ),
         (given) => {
           saved.grade = given;
         },

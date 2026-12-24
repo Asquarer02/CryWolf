@@ -23,18 +23,23 @@ const NOT_AN_ADDRESS =
 const isAddress = (value: string) =>
   z.url({ protocol: /^https?$/ }).safeParse(value).success;
 
+const modelSchema = z.strictObject({
+  base_url: text.refine(
+    // One with a variable can only be judged once that is filled in.
+    (value) => value.includes("${") || isAddress(value),
+    { error: NOT_AN_ADDRESS },
+  ),
+  name: text,
+  max_tokens: z.int().min(1).optional(),
+});
+
 const configSchema = z.strictObject({
   prompt: text,
   cases: text,
-  model: z.strictObject({
-    base_url: text.refine(
-      // One with a variable can only be judged once that is filled in.
-      (value) => value.includes("${") || isAddress(value),
-      { error: NOT_AN_ADDRESS },
-    ),
-    name: text,
-    max_tokens: z.int().min(1).optional(),
-  }),
+  /** Writes the answers. */
+  model: modelSchema,
+  /** Answers the questions about them. */
+  grader: modelSchema.optional(),
   runs: z.int().min(1).default(3),
   /** In points, from 0 to 100. */
   biggest_ok_drop: z.number().min(0).max(100).default(10),
@@ -76,16 +81,27 @@ const checksSchema = z
 
 const casesSchema = z
   .array(
-    z.strictObject({
-      name: text.optional(),
-      input: text,
-      checks: checksSchema,
-    }),
+    z
+      .strictObject({
+        name: text.optional(),
+        input: text,
+        /** What the grader needs to know to judge the answer. */
+        facts: text.optional(),
+        checks: checksSchema.default({}),
+        /** For the grader, worded so that "yes" is always the good answer. */
+        questions: oneOrMore.default([]),
+      })
+      .refine(
+        ({ checks, questions }) =>
+          Object.keys(checks).length + questions.length > 0,
+        { error: "needs at least one check or question" },
+      ),
   )
   .min(1);
 
 export type Config = z.infer<typeof configSchema>;
 export type Checks = z.infer<typeof checksSchema>;
+export type ModelConfig = z.infer<typeof modelSchema>;
 export type TestCase = z.infer<typeof casesSchema>[number];
 
 export function parseConfig(source: string, file: string): Config {
@@ -93,24 +109,25 @@ export function parseConfig(source: string, file: string): Config {
 }
 
 /**
- * The model's address, with each `${NAME}` filled in from `env`, because some
+ * The address of the model or the grader, with each `${NAME}` filled in from `env`, because some
  * providers put an account id there. Only ask for it when the model is needed,
  * because those variables aren't always there.
  */
 export function modelAddress(
-  { model }: Config,
+  { base_url }: ModelConfig,
+  field: "model" | "grader",
   file: string,
   env: Environment,
 ): string {
-  const address = model.base_url.replaceAll(/\$\{(\w+)\}/g, (_, name) => {
+  const address = base_url.replaceAll(/\$\{(\w+)\}/g, (_, name) => {
     const value = env[name];
     if (value) return value;
     throw new ConfigError(
-      `${file}: model.base_url uses \${${name}}, but that variable is not set`,
+      `${file}: ${field}.base_url uses \${${name}}, but that variable is not set`,
     );
   });
   if (isAddress(address)) return address;
-  throw new ConfigError(`${file}: model.base_url ${NOT_AN_ADDRESS}`);
+  throw new ConfigError(`${file}: ${field}.base_url ${NOT_AN_ADDRESS}`);
 }
 
 export function parseCases(source: string, file: string): TestCase[] {
