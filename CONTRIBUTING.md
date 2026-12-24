@@ -14,6 +14,8 @@ GitHub runs the action straight from `dist/`, so run `npm run build` and commit 
 
 Tests run the whole action through `runAction` and replace only the outside world, such as the GitHub runner. See `test/action.test.ts`. Lab commands are tested the same way, through the function behind the command and with a stand-in provider.
 
+The verdict statistics are also tested directly, because checking the false alarm rate takes thousands of comparisons. [docs/statistics.md](docs/statistics.md) explains the method.
+
 ## The study data
 
 `npm run study-data` prepares the public human ratings that the grader is tested against. The data must never be committed. See [`lab/study-data`](lab/study-data/README.md).
