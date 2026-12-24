@@ -168,8 +168,8 @@ function prepare(
 
 function describeCalls({ toWrite, toGrade }: PlannedCalls): string {
   return toGrade === 0
-    ? `${toWrite} model calls to write answers`
-    : `up to ${toWrite + toGrade} model calls: ${toWrite} to write answers and up to ${toGrade} to grade them`;
+    ? `${toWrite} model calls to write answers, not counting repeats`
+    : `up to ${toWrite + toGrade} model calls: ${toWrite} to write answers and up to ${toGrade} to grade them, not counting repeats`;
 }
 
 /** Undefined when no case has a question. Then its key isn't needed either. */
