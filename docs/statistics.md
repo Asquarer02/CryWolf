@@ -50,22 +50,40 @@ Both use the results at hand, so the number is a little higher when the prompt r
 
 ## How many cases do you need?
 
-This table is for unchanged prompts that pass about 90% of the time, where most cases always pass and the rest vary. The first three columns are the smallest detectable drop, in points. The last is how often an unchanged prompt gets a clear pass with a 10-point limit; otherwise it nearly always gets "Not enough tests".
+It depends on how steady the prompt is, meaning how often the same case passes in one run and fails in another. **Start with at least 50 cases and 3 runs.** To notice a 10-point drop, a steady prompt needs about 100 cases and an unsteady one about 150.
+
+The first three columns are the smallest detectable drop, in points. "None" means that even a complete collapse would probably be missed. The last column is how often an unchanged prompt gets a clear pass with a 10-point limit; otherwise it nearly always gets "Not enough tests".
+
+**A steady prompt.** It passes about 90% of the time, and 70% of its cases always pass. This is an assumption, not a measurement.
 
 | Cases | 1 run | 3 runs | 5 runs | Clear pass, 3 runs |
 | ----: | ----: | -----: | -----: | -----------------: |
-|    10 |    69 |     62 |     61 |                 0% |
-|    20 |    40 |     35 |     34 |                 0% |
+|    10 |    67 |     63 |     62 |                 0% |
+|    20 |    39 |     35 |     34 |                 0% |
 |    30 |    30 |     25 |     24 |                26% |
-|    50 |    21 |     16 |     16 |                76% |
+|    50 |    21 |     16 |     15 |                76% |
 |   100 |    13 |     10 |      9 |                98% |
-|   200 |     8 |      6 |      5 |                97% |
+|   150 |    10 |      7 |      6 |                96% |
+|   200 |     8 |      6 |      5 |                98% |
 
-- **More cases help much more than more runs.** Going from 3 to 5 runs changes little.
-- **Ten cases only reveal a collapse.** With a 10-point limit, an unchanged prompt never got a clear pass.
-- **Proposed minimum: 50 cases with 3 runs.** Most harmless changes then pass cleanly.
-- **To notice a 10-point drop, use about 100 cases.** With a 10-point limit, a true drop of exactly 10 still fails the check only about half the time, because the measured drop lands on either side of 10. Otherwise it usually warns. Set the limit below the drop you want to block.
+**An unsteady prompt.** Its cases behave like the ten in our [noise test](../lab/noise-test/note.md), which passed 45% of the time and nearly all flipped between runs.
 
-If every case is equally unsteady, the numbers are slightly worse: with 3 runs, 50 cases detect 18 points and give a clear pass 55% of the time.
+| Cases | 1 run | 3 runs | 5 runs | Clear pass, 3 runs |
+| ----: | ----: | -----: | -----: | -----------------: |
+|    10 |  none |   none |     45 |                 0% |
+|    20 |  none |     34 |     29 |                 3% |
+|    30 |    45 |     26 |     22 |                11% |
+|    50 |    32 |     20 |     16 |                31% |
+|   100 |    21 |     13 |     10 |                67% |
+|   150 |    17 |     10 |      8 |                87% |
+|   200 |    14 |      9 |      7 |                92% |
 
-These are simulations, not measurements of a real model. `npm run detectable-drop` prints both tables in about two minutes.
+- **With 50 cases, both kinds only show large drops**: 16 points for the steady prompt and 20 for the unsteady one. For the unsteady prompt, 20 points is almost half of everything it passes.
+- **An unsteady prompt often gets "Not enough tests".** With 50 cases, an unchanged one gets a clear pass only 31% of the time.
+- **More cases help more than more runs, but runs matter for an unsteady prompt.** Going from 3 to 5 runs takes it from 20 points to 16. For the steady prompt it changes little.
+- **Ten cases are too few for either.**
+- **Set the limit below the drop you want to block.** With a 10-point limit, a true drop of exactly 10 fails the check only about half the time, because the measured drop lands on either side of 10.
+
+You don't have to know in advance which kind you have. Every result states the smallest drop it could detect, worked out from that prompt's own answers. If that is larger than you can accept, add cases first, then runs.
+
+The unsteady figures rest on one prompt and ten cases, so treat them as a guide. `npm run detectable-drop` prints both tables in about two minutes.
