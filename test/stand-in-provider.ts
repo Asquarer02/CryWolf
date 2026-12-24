@@ -4,9 +4,12 @@ import { localServer } from "./local-server.ts";
 export type Reply = {
   status?: number;
   headers?: Record<string, string>;
+  /** Sent as JSON, unless it is a string. */
   body: unknown;
   /** How long the provider takes to reply. */
   delayMs?: number;
+  /** Leaves the caller waiting, or hangs up, instead of replying. */
+  instead?: "silence" | "hang up";
 };
 export type Received = {
   url: string;
@@ -33,13 +36,19 @@ export async function standInProvider(
       headers = {},
       body,
       delayMs = 0,
+      instead,
     } = reply(received.length, call);
     if (delayMs > 0) await setTimeout(delayMs);
+    if (instead === "silence") return;
+    if (instead === "hang up") {
+      request.socket.destroy();
+      return;
+    }
     response.writeHead(status, {
       "content-type": "application/json",
       ...headers,
     });
-    response.end(JSON.stringify(body));
+    response.end(typeof body === "string" ? body : JSON.stringify(body));
   });
   return { baseUrl: `${origin}/v1`, received };
 }

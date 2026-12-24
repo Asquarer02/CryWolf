@@ -14,7 +14,7 @@ So CryWolf flips the direction of the changes in every possible combination and 
 
 The 5% covers both directions, so an unchanged prompt is wrongly said to have dropped about 2.5% of the time at most.
 
-**Both prompts need about the same number of runs per case.** Otherwise a change isn't equally likely to go either way. A few failed calls do little harm: with 20% of the old prompt's calls missing, false drops stayed at about 2.5%. But with 1 old run and 5 new ones, an unchanged prompt was said to have dropped 11% of the time.
+**Both prompts need about the same number of runs per case.** Otherwise a change isn't equally likely to go either way. A few failed calls [do little harm](#how-many-answers-can-be-missing). But with 1 old run and 5 new ones, an unchanged prompt was said to have dropped 11% of the time.
 
 With more than 13 cases there are too many combinations to list, so CryWolf uses 10,000 random ones. They are the same on every run, so the same results always give the same verdict.
 
@@ -28,7 +28,7 @@ It first adds one imaginary case to each side: one that broke completely for the
 
 | Verdict                | When                                                                   | Check  |
 | ---------------------- | ---------------------------------------------------------------------- | ------ |
-| **Incomplete**         | Too many model calls failed                                            | Warns  |
+| **Incomplete**         | Over 20% of either prompt's answers are missing or ungraded            | Warns  |
 | **Better**             | The change is real and is a gain                                       | Passes |
 | **Worse**              | The change is real and is a drop at or over your limit                 | Fails  |
 | **No meaningful drop** | The change is a real drop, but under your limit                        | Warns  |
@@ -47,6 +47,17 @@ It is the larger of two numbers:
 - **The drop when just enough cases break for at least six to do so**, because fewer than six are never enough.
 
 Both use the results at hand, so the number is a little higher when the prompt really did get worse.
+
+## How many answers can be missing?
+
+**At most 20% of either prompt's answers.** With more missing, the verdict is Incomplete. Each prompt is counted on its own, because failures that mostly hit one prompt are the risky kind. An answer whose grading failed counts as missing here.
+
+20% is a judgement, for two reasons:
+
+- **Below it, chance failures do little harm.** We simulated an unchanged prompt that lost answers or gradings on one side only, with 20 and 50 cases. When 20% of the answers were lost, it was wrongly said to have dropped 1% to 2% of the time, the same as with none lost. When 30% of the gradings failed, which is about 20% of the answers, it was 3% with 3 runs and up to 5% with 1 run.
+- **Above it, failures that aren't chance could decide the verdict.** If a provider keeps failing on the same few cases, or on one prompt's long answers, what is left no longer represents the whole. The limit lets a check survive a bad minute, but not a provider that is down.
+
+**A failed grading needs care**, because an answer that failed a code check never needs one. Leaving out ungraded answers would keep every failure and lose some passes, so an unchanged prompt would look worse. In one simulation, that raised false drops to 14%. Instead, an ungraded answer counts as the share of yes among the graded answers to its case. If the case has none, it counts as the share of yes among all the prompt's graded answers.
 
 ## How many cases do you need?
 

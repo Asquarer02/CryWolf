@@ -1,9 +1,9 @@
 import {
   type AskOptions,
-  EmptyAnswerError,
+  askUntilUsable,
   type ModelAnswer,
-  ModelCallError,
   type ModelClient,
+  UnusableReplyError,
 } from "./model-client.ts";
 
 export interface GradeRequest {
@@ -37,24 +37,15 @@ export interface GradeOptions extends AskOptions {
 export async function gradeAnswer(
   grader: ModelClient,
   request: GradeRequest,
-  { tries = 3, ...options }: GradeOptions = {},
+  { tries, ...options }: GradeOptions = {},
 ): Promise<Grade> {
   const prompt = writePrompt(request);
-  for (let tried = 1; ; tried += 1) {
-    try {
-      const reply = await grader.ask(prompt, options);
-      const answers = readAnswers(reply, request.questions.length);
-      return { answers, passed: answers.every(Boolean), reply };
-    } catch (error) {
-      const unreadable =
-        error instanceof UnreadableReplyError ||
-        error instanceof EmptyAnswerError;
-      if (!unreadable || tried >= tries) throw error;
-    }
-  }
+  return askUntilUsable(async (limit) => {
+    const reply = await grader.ask(prompt, { ...options, ...limit });
+    const answers = readAnswers(reply, request.questions.length);
+    return { answers, passed: answers.every(Boolean), reply };
+  }, tries);
 }
-
-class UnreadableReplyError extends ModelCallError {}
 
 function writePrompt({
   input,
@@ -121,8 +112,8 @@ function readAnswers(reply: ModelAnswer, count: number): boolean[] {
   if (lines.length === count && answers.length === count) return answers;
 
   const start = JSON.stringify(reply.text.slice(0, 200));
-  throw new UnreadableReplyError(
-    `The grader's reply was unreadable: ${start}`,
-    { attempts: reply.attempts, limits: reply.limits },
-  );
+  throw new UnusableReplyError(`The grader's reply was unreadable: ${start}`, {
+    attempts: reply.attempts,
+    limits: reply.limits,
+  });
 }

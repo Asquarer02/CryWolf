@@ -37374,9 +37374,21 @@ var ModelCallError = class extends Error {
     this.limits = details.limits;
   }
 };
-var EmptyAnswerError = class extends ModelCallError {
+var UnusableReplyError = class extends ModelCallError {
 };
-var MAX_RETRIES = 4;
+async function askUntilUsable(call, tries = 3) {
+  let attempts = 0;
+  for (let tried = 1; ; tried += 1) {
+    try {
+      return await call({ maxAttempts: MAX_ATTEMPTS - attempts });
+    } catch (error2) {
+      if (!(error2 instanceof UnusableReplyError)) throw error2;
+      attempts += error2.attempts;
+      if (tried >= tries || attempts >= MAX_ATTEMPTS) throw error2;
+    }
+  }
+}
+var MAX_ATTEMPTS = 5;
 var TIMEOUT_MS = 6e4;
 var LONGEST_WAIT_MS = 6e4;
 var LIMIT_HEADER = /rate-?limit|retry-after|neuron/i;
@@ -37386,7 +37398,6 @@ function createModelClient(settings) {
   const client = new OpenAI({
     apiKey: settings.apiKey,
     baseURL: settings.baseUrl,
-    maxRetries: MAX_RETRIES,
     timeout: TIMEOUT_MS
   });
   const hideOwnKey = (text2) => settings.apiKey.length >= 8 ? text2.replaceAll(settings.apiKey, HIDDEN) : text2;
@@ -37408,7 +37419,10 @@ function createModelClient(settings) {
         return correctForRetries(response, body);
       };
       try {
-        const completion = await client.withOptions({ fetch: measuredFetch }).chat.completions.create({
+        const completion = await client.withOptions({
+          fetch: measuredFetch,
+          maxRetries: (options.maxAttempts ?? MAX_ATTEMPTS) - 1
+        }).chat.completions.create({
           model: settings.model,
           messages: [{ role: "user", content: prompt }],
           ...options.maxTokens !== void 0 && {
@@ -37419,7 +37433,7 @@ function createModelClient(settings) {
         const text2 = choice?.message?.content ?? "";
         const finishReason = choice?.finish_reason ?? null;
         if (text2.trim() === "") {
-          throw new EmptyAnswerError(
+          throw new UnusableReplyError(
             hideAnyKey(
               `The model gave an empty answer (finish reason: ${finishReason ?? "unknown"})`
             ),
@@ -37436,7 +37450,7 @@ function createModelClient(settings) {
           limits
         };
       } catch (error2) {
-        if (error2 instanceof EmptyAnswerError) throw error2;
+        if (error2 instanceof UnusableReplyError) throw error2;
         throw new ModelCallError(hideAnyKey(describeError(error2)), {
           status: error2 instanceof OpenAI.APIError ? error2.status : void 0,
           attempts,
@@ -37480,26 +37494,19 @@ function statusOfErrorBody(body) {
     const code = Number(error2.code);
     return code >= 400 && code <= 599 ? code : 502;
   } catch {
-    return void 0;
+    return 502;
   }
 }
 
 // src/core/grader.ts
-async function gradeAnswer(grader, request, { tries = 3, ...options } = {}) {
+async function gradeAnswer(grader, request, { tries, ...options } = {}) {
   const prompt = writePrompt(request);
-  for (let tried = 1; ; tried += 1) {
-    try {
-      const reply = await grader.ask(prompt, options);
-      const answers = readAnswers(reply, request.questions.length);
-      return { answers, passed: answers.every(Boolean), reply };
-    } catch (error2) {
-      const unreadable = error2 instanceof UnreadableReplyError || error2 instanceof EmptyAnswerError;
-      if (!unreadable || tried >= tries) throw error2;
-    }
-  }
+  return askUntilUsable(async (limit2) => {
+    const reply = await grader.ask(prompt, { ...options, ...limit2 });
+    const answers = readAnswers(reply, request.questions.length);
+    return { answers, passed: answers.every(Boolean), reply };
+  }, tries);
 }
-var UnreadableReplyError = class extends ModelCallError {
-};
 function writePrompt({
   input,
   facts,
@@ -37549,10 +37556,10 @@ function readAnswers(reply, count) {
   ).filter((answer) => answer !== void 0);
   if (lines.length === count && answers.length === count) return answers;
   const start = JSON.stringify(reply.text.slice(0, 200));
-  throw new UnreadableReplyError(
-    `The grader's reply was unreadable: ${start}`,
-    { attempts: reply.attempts, limits: reply.limits }
-  );
+  throw new UnusableReplyError(`The grader's reply was unreadable: ${start}`, {
+    attempts: reply.attempts,
+    limits: reply.limits
+  });
 }
 
 // src/core/run-all.ts

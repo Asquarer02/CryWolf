@@ -1,17 +1,23 @@
 /**
+ * Whether a run passed. A number from 0 to 1 is an estimate, for a run that
+ * could not be judged.
+ */
+export type RunResult = boolean | number;
+
+/**
  * One test case: whether each run passed under the old and the new prompt.
  * Both sides need about the same number of runs. A few missing calls do little
  * harm, but very uneven sides raise false alarms.
  */
 export interface CaseResults {
-  old: boolean[];
-  new: boolean[];
+  old: RunResult[];
+  new: RunResult[];
 }
 
 export interface VerdictSettings {
   /** The biggest acceptable drop, in points from 0 to 100. */
   biggestOkDrop: number;
-  /** Too many model calls failed to trust the results. */
+  /** Too many answers are missing or ungraded to trust the results. */
   incomplete?: boolean;
 }
 
@@ -238,8 +244,8 @@ function seededRandomBits(): () => number {
   };
 }
 
-function passRate(results: boolean[]): number {
-  return (100 * results.filter(Boolean).length) / results.length;
+function passRate(results: RunResult[]): number {
+  return 100 * mean(results.map(Number));
 }
 
 export function mean(values: number[]): number {

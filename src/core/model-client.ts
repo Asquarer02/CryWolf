@@ -10,6 +10,8 @@ export interface ModelSettings {
 
 export interface AskOptions {
   maxTokens?: number | undefined;
+  /** The most requests to send, counting retries. 5 by default. */
+  maxAttempts?: number;
 }
 
 export interface ModelAnswer {
@@ -54,10 +56,31 @@ export class ModelCallError extends Error {
   }
 }
 
-/** The provider answered, but without any text. Asking again can help. */
-export class EmptyAnswerError extends ModelCallError {}
+/** The model replied, but with nothing that can be used. Asking again can help. */
+export class UnusableReplyError extends ModelCallError {}
 
-const MAX_RETRIES = 4;
+/**
+ * Repeats a call for as long as its reply is unusable, up to `tries` times in
+ * all. Retries for other reasons count too, so that the two can't multiply.
+ */
+export async function askUntilUsable<T>(
+  call: (limit: { maxAttempts: number }) => Promise<T>,
+  tries = 3,
+): Promise<T> {
+  let attempts = 0;
+  for (let tried = 1; ; tried += 1) {
+    try {
+      return await call({ maxAttempts: MAX_ATTEMPTS - attempts });
+    } catch (error) {
+      if (!(error instanceof UnusableReplyError)) throw error;
+      attempts += error.attempts;
+      if (tried >= tries || attempts >= MAX_ATTEMPTS) throw error;
+    }
+  }
+}
+
+/** The most requests that one call can take. */
+const MAX_ATTEMPTS = 5;
 const TIMEOUT_MS = 60_000;
 /** The SDK ignores longer waits and retries early, so those calls fail at once instead. */
 const LONGEST_WAIT_MS = 60_000;
@@ -71,7 +94,6 @@ export function createModelClient(settings: ModelSettings): ModelClient {
   const client = new OpenAI({
     apiKey: settings.apiKey,
     baseURL: settings.baseUrl,
-    maxRetries: MAX_RETRIES,
     timeout: TIMEOUT_MS,
   });
   // A very short key is a placeholder, and hiding it would alter ordinary words.
@@ -103,7 +125,10 @@ export function createModelClient(settings: ModelSettings): ModelClient {
 
       try {
         const completion = await client
-          .withOptions({ fetch: measuredFetch })
+          .withOptions({
+            fetch: measuredFetch,
+            maxRetries: (options.maxAttempts ?? MAX_ATTEMPTS) - 1,
+          })
           .chat.completions.create({
             model: settings.model,
             messages: [{ role: "user", content: prompt }],
@@ -115,7 +140,7 @@ export function createModelClient(settings: ModelSettings): ModelClient {
         const text = choice?.message?.content ?? "";
         const finishReason = choice?.finish_reason ?? null;
         if (text.trim() === "") {
-          throw new EmptyAnswerError(
+          throw new UnusableReplyError(
             hideAnyKey(
               `The model gave an empty answer (finish reason: ${finishReason ?? "unknown"})`,
             ),
@@ -132,7 +157,7 @@ export function createModelClient(settings: ModelSettings): ModelClient {
           limits,
         };
       } catch (error) {
-        if (error instanceof EmptyAnswerError) throw error;
+        if (error instanceof UnusableReplyError) throw error;
         // The original error is dropped on purpose: it can hold the request headers and the key.
         throw new ModelCallError(hideAnyKey(describeError(error)), {
           status: error instanceof OpenAI.APIError ? error.status : undefined,
@@ -188,7 +213,10 @@ function requestedWaitMs(headers: Headers): number {
   return Number.isNaN(date) ? 0 : date - Date.now();
 }
 
-/** Some providers send errors with status 200. Returns the status that the body describes. */
+/**
+ * Some providers send errors with status 200. Returns the status that the body
+ * describes. A body that can't be read is a gateway error, which is retried.
+ */
 function statusOfErrorBody(body: string): number | undefined {
   try {
     const { error } = JSON.parse(body);
@@ -196,6 +224,6 @@ function statusOfErrorBody(body: string): number | undefined {
     const code = Number(error.code);
     return code >= 400 && code <= 599 ? code : 502;
   } catch {
-    return undefined;
+    return 502;
   }
 }

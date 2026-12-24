@@ -137,7 +137,7 @@ grader:
 - **Code checks run first.** An answer that fails one is not sent to the grader.
 - **The grader sees** the input, the facts, the answer and the questions. It isn't told whether the old or the new prompt wrote the answer.
 - **An answer can try to talk the grader into a yes.** The grader is told to treat it as text to judge, but no model resists this every time.
-- **Replies must be a plain yes or no per question.** CryWolf asks up to three times. If the reply still can't be read, the answer is left out, not counted as failed. Many failed gradings can still lower a pass rate, because answers that failed a code check stay in.
+- **Replies must be a plain yes or no per question.** CryWolf asks up to three times. If the reply still can't be read, the grading has [failed](#when-calls-fail).
 - **`max_tokens`** needs room for models that reason before they reply. 1,500 was enough in our tests.
 
 ### Can you trust the grader?
@@ -196,7 +196,7 @@ prompts/commit-message.md needs up to 600 model calls: 300 to write answers and 
 
 Set `max_calls` in the config to stop a mistake from using up your quota. If a check could need more, it fails before the first call and says why. With several config files, each has its own limit, and one that is over stops them all.
 
-`max_calls` doesn't count repeats, so it is not a cap on requests. A failed call is retried up to four times, and the grader is asked up to three times if its reply can't be read. These multiply: at worst, writing an answer takes 5 requests and grading it takes 15. That is rare, but leave some room in your quota.
+`max_calls` doesn't count repeats, so it is not a cap on requests. [Repeats](#when-calls-fail) can add up to four more requests to each call, whatever goes wrong. So a check never sends more than five times the calls it counted. That is rare, but leave some room in your quota.
 
 ## Tokens and response time
 
@@ -205,4 +205,17 @@ The comment compares what an answer took with the old and the new prompt:
 - **Tokens in and out** are averages, as your provider counts them. If it leaves the counts out of some replies, those replies don't count towards the average.
 - **Typical response time** is a median, so one slow answer doesn't change it much. It covers only the attempt that got the answer, not earlier attempts or the waits between them. Providers have fast and slow moments, so a small difference means little. Calls that never got an answer, such as those that timed out, are missing from it. The comment says how many calls failed.
 
-Grading isn't included, because only the check pays for it. Every case counts equally. As in the pass rate, answers whose grading failed are left out, and so are cases left with answers from only one prompt.
+Grading isn't included, because only the check pays for it. Every case counts equally. Cases left with answers from only one prompt are left out. Answers whose grading failed still count here, because writing them cost the same.
+
+## When calls fail
+
+A provider that is slow or busy never makes a prompt look worse:
+
+- **Timeouts, rate limits, dropped connections and server errors** are retried. A call times out after 60 seconds. If the provider says how long to wait, CryWolf waits that long, but a call fails at once if the wait is over a minute.
+- **An empty answer or an unreadable grader reply** is asked for up to three times in all.
+- **No call takes more than five requests**, counting every kind of repeat.
+- **An answer that still doesn't come is missing**, not failed.
+- **An answer whose grading fails** counts for as much as the graded answers to the same case. If two of three answers were graded and one got a yes, the third counts as half a pass. If none could be graded, it counts for as much as the prompt's graded answers to all cases.
+- **If more than 20% of either prompt's answers are missing or ungraded, the verdict is Incomplete.** The same goes if every grading of a prompt failed. The check passes with a warning and shows no pass rates. CryWolf starts no new calls once more than 20% have failed. [Why 20%?](statistics.md#how-many-answers-can-be-missing)
+
+The log gives the reason for each kind of failure.

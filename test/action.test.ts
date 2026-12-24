@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { runAction } from "../src/action";
+import { shortenWaits } from "./short-waits";
 import { type Comment, type Files, standInGitHub } from "./stand-in-github";
 import {
   answer,
@@ -523,13 +524,67 @@ test("Better and a clear pass raise no warning", async () => {
   }
 });
 
+const FAILURES: [string, Reply][] = [
+  ["no reply in time", { body: "", instead: "silence" }],
+  ["a dropped connection", { body: "", instead: "hang up" }],
+  ["a rate limit", { status: 429, body: { error: { message: "Busy" } } }],
+  ["a server error", { status: 500, body: "Oops" }],
+  ["an error sent as a success", { body: { error: { message: "Busy" } } }],
+  ["a reply that isn't JSON", { body: '{"choices": [' }],
+  ["a web page instead of a reply", { body: "<html>Busy</html>" }],
+  ["an empty answer", answer("  ")],
+];
+
+test.each(FAILURES)(
+  "a call is tried again after %s, for the writer and the grader",
+  async (_, failure) => {
+    shortenWaits();
+    const seen = new Set<string>();
+    const { push, comments } = await setUp({
+      ...withGrader(() => answer("1. Yes")),
+      reply: (_, received) => {
+        const key = received.body.model + promptOf(received);
+        const first = !seen.has(key);
+        seen.add(key);
+        if (first && promptOf(received).includes("diff 1")) return failure;
+        return answer(isGrading(received) ? "1. Yes" : "fix: it");
+      },
+    });
+
+    const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+    expect(check.log.join()).not.toContain("call failed");
+    expect(comments[0]?.body).toContain("| Pass rate | 100% | 100% |");
+    expect(comments[0]?.body).not.toContain("calls failed");
+  },
+);
+
+test("a retry waits as long as the provider asks", async () => {
+  const waits = shortenWaits();
+  const { push, comments } = await setUp({
+    reply: (call) =>
+      call === 1
+        ? {
+            status: 429,
+            headers: { "retry-after": "37" },
+            body: { error: { message: "Busy" } },
+          }
+        : answer("fix: it"),
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(waits).toContain(37_000);
+  expect(comments[0]?.body).not.toContain("calls failed");
+});
+
 test("a failed call is left out, never counted as a failed answer", async () => {
   const seen = new Set<string>();
   const { push, comments } = await setUp({
-    // Every case loses its first call with the new prompt.
+    // Three cases lose their first call with the new prompt.
     reply: (_, { body }) => {
       const prompt = body.messages[0]?.content ?? "";
-      if (!prompt.includes(NEW_PROMPT) || seen.has(prompt)) {
+      if (!/poem.*diff [123]/s.test(prompt) || seen.has(prompt)) {
         return answer("fix: it");
       }
       seen.add(prompt);
@@ -540,21 +595,132 @@ test("a failed call is left out, never counted as a failed answer", async () => 
   const check = await push({ "prompts/commit.md": NEW_PROMPT });
 
   expect(comments[0]?.body).toContain("| Pass rate | 100% | 100% |");
-  expect(comments[0]?.body).toContain("6 of 36 model calls failed");
+  expect(comments[0]?.body).toContain("3 of 36 model calls failed");
   expect(check.log.join("\n")).toContain("No capacity today");
 });
 
-test("a check with no answers to compare is Incomplete", async () => {
+test.each([
+  [6, "Worse"],
+  [7, "Incomplete"],
+])(
+  "with 30 answers per prompt and %i of the new ones missing, the verdict is %s",
+  async (missing, verdict) => {
+    let failed = 0;
+    const { push, comments } = await setUp({
+      repo: () => ({
+        "tests/cases.yml": SIX_CASES + SIX_CASES.split("- ", 5).join("- "),
+      }),
+      reply: (call, received) => {
+        if (promptOf(received).includes(NEW_PROMPT) && failed < missing) {
+          failed += 1;
+          return { status: 400, body: { error: { message: "No capacity" } } };
+        }
+        return goodOldBadNew(call, received);
+      },
+    });
+
+    const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+    expect(comments[0]?.body).toContain(`CryWolf: ${verdict}`);
+    expect(check.failures).toHaveLength(verdict === "Worse" ? 1 : 0);
+    expect(check.warnings).toHaveLength(verdict === "Worse" ? 0 : 1);
+  },
+);
+
+test.each(FAILURES)(
+  "a new prompt that only gets this is Incomplete, not Worse: %s",
+  async (_, failure) => {
+    shortenWaits();
+    const { push, comments } = await setUp({
+      reply: (_, received) =>
+        promptOf(received).includes(NEW_PROMPT) ? failure : answer("fix: it"),
+    });
+
+    const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+    expect(check.failures).toEqual([]);
+    expect(check.warnings).toEqual(["prompts/commit.md: Incomplete"]);
+    const body = comments[0]?.body ?? "";
+    expect(body).toContain("Incomplete");
+    expect(body).toMatch(/missing.*more than 20%/);
+    expect(body).toMatch(/\d+ of \d+ model calls failed/);
+    // Numbers from what is left could look like a verdict.
+    expect(body).not.toMatch(/Pass rate|Difference/);
+  },
+);
+
+test("a grader that never works makes the check Incomplete", async () => {
+  // Only one answer in 18 needs grading, far fewer than 20%.
+  let good = 0;
   const { push, comments } = await setUp({
+    ...withGrader(() => answer(""), SIX_CHECKED_QUESTIONS),
+    reply: (_, received) => {
+      if (isGrading(received)) return answer("I can't say");
+      const isGood = promptOf(received).includes(NEW_PROMPT) && good++ === 0;
+      return answer(isGood ? "fix: it" : "Roses");
+    },
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toContain("CryWolf: Incomplete");
+});
+
+test("the repeats for one call never take more than five requests", async () => {
+  shortenWaits();
+  let gradings = 0;
+  const { push, received } = await setUp({
+    ...withGrader((prompt) => {
+      if (!prompt.includes("diff 1")) return answer("1. Yes");
+      gradings += 1;
+      // Busy three times, then unreadable, over and over.
+      return gradings % 4 === 0
+        ? answer("I can't say")
+        : { status: 503, body: { error: { message: "Busy" } } };
+    }),
+    repo: (baseUrl) => ({
+      "crywolf.yml": `${gradedConfig(baseUrl)}\nruns: 1`,
+      "tests/cases.yml": SIX_QUESTIONS,
+    }),
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const forOne = received
+    .filter(isGrading)
+    .filter((call) => promptOf(call).includes("diff 1"));
+  // One grading for each prompt.
+  expect(forOne.length).toBeGreaterThan(4);
+  expect(forOne.length).toBeLessThanOrEqual(10);
+});
+
+test("too many failed gradings are Incomplete too", async () => {
+  const { push, comments } = await setUp(
+    withGrader((prompt) =>
+      answer(prompt.includes("Roses") ? "I can't say" : "1. Yes"),
+    ),
+  );
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(check.failures).toEqual([]);
+  expect(comments[0]?.body).toContain("Incomplete");
+});
+
+test("no more calls are made once the check can only be Incomplete", async () => {
+  const { push, received, comments } = await setUp({
     reply: () => ({ status: 401, body: { error: { message: "Bad key" } } }),
   });
 
   const check = await push({ "prompts/commit.md": NEW_PROMPT });
 
-  expect(check.failures).toEqual([]);
   expect(check.warnings.join()).toContain("Incomplete");
-  expect(comments[0]?.body).toContain("Incomplete");
-  expect(comments[0]?.body).toContain("36 of 36 model calls failed");
+  // Of 18 answers per prompt, the fourth missing one settles it. Calls that
+  // had already started still finish.
+  expect(received.length).toBeLessThanOrEqual(11);
+  expect(comments[0]?.body).toContain(
+    `${received.length} of ${received.length} model calls failed`,
+  );
 });
 
 test("nothing in an answer or a name can add markup or notify anyone", async () => {
@@ -608,7 +774,7 @@ test("a comment never outgrows what GitHub accepts", async () => {
 test("the key never reaches the log or the comment", async () => {
   const { push, comments } = await setUp({
     reply: (call, received) => {
-      if (call % 5 === 0) {
+      if (call % 10 === 0) {
         return {
           status: 400,
           body: { error: { message: `Bad key ${API_KEY}` } },
@@ -967,6 +1133,60 @@ test("an answer whose grading stays unreadable is left out, not failed", async (
   expect(check.log.join("\n")).toContain("unreadable");
   // Three tries for each of the six.
   expect(received.filter(isGrading)).toHaveLength(48);
+});
+
+/** Six cases with a code check and a question, for a prompt that writes "fix". */
+const SIX_CHECKED_QUESTIONS = SIX_QUESTIONS.replaceAll(
+  "questions",
+  "checks: { contains: fix }\n  questions",
+);
+
+/** The new prompt's first answer to diff 1 fails a code check, and only `gradable` of the other two can be graded. */
+const failedGradings = (gradable: number) => {
+  let written = 0;
+  let graded = 0;
+  return {
+    ...withGrader(() => answer(""), SIX_CHECKED_QUESTIONS),
+    reply: (_: number, received: Received) => {
+      const prompt = promptOf(received);
+      if (!prompt.includes("diff 1")) {
+        return answer(isGrading(received) ? "1. Yes" : "fix: it");
+      }
+      if (!isGrading(received)) {
+        if (prompt.includes(OLD_PROMPT)) return answer("fix: it");
+        written += 1;
+        return answer(written === 1 ? "Roses" : "fix: verse");
+      }
+      if (!prompt.includes("fix: verse")) return answer("1. Yes");
+      graded += 1;
+      return answer(graded <= gradable ? "1. Yes" : "I can't say");
+    },
+  };
+};
+
+test("a failed grading doesn't lower the pass rate of its case", async () => {
+  const { push, comments } = await setUp(failedGradings(1));
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const body = comments[0]?.body ?? "";
+  // Two of the three answers pass the code check, and every graded one got a
+  // yes. So the case passes 67% of the time, and the other five always.
+  expect(body).toContain("| Pass rate | 100% | 94.4% |");
+  expect(body).toMatch(
+    /Case 1\b.*3 of 3 before, 1 of 3 \(1 could not be graded\) now/,
+  );
+  expect(body).toContain("1 of 71 model calls failed");
+});
+
+test("a case with no graded answers goes by the prompt's other cases", async () => {
+  const { push, comments } = await setUp(failedGradings(0));
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  // The other cases always got a yes, so two of three answers count as passed.
+  expect(comments[0]?.body).toContain("| Pass rate | 100% | 94.4% |");
+  expect(comments[0]?.body).toContain("0 of 3 (2 could not be graded) now");
 });
 
 test("the grader has its own address, key, model and settings", async () => {

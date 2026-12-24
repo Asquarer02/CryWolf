@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { seededRandom } from "../lab/seeded-random";
-import { type CaseResults, decideVerdict } from "../src/core/verdict";
+import { type Run, runResults } from "../src/core/comparison";
+import { type CaseResults, decideVerdict, mean } from "../src/core/verdict";
 
 const RUNS = 3;
 
@@ -66,6 +67,72 @@ test("a few calls missing on one side do not add false alarms", () => {
 
   expect(falseAlarms).toBeLessThanOrEqual(MOST_FALSE_ALARMS);
 }, 20_000);
+
+/** Answers that pass their code checks half the time, and then the grader 80% of the time. */
+function simulateGraded(
+  random: () => number,
+  runs: number,
+  failing: number,
+): Run[] {
+  const reply = {
+    text: "",
+    model: null,
+    tokens: null,
+    responseTimeMs: 0,
+    finishReason: null,
+    attempts: 1,
+    limits: {},
+  };
+  return Array.from({ length: runs }, (): Run => {
+    if (random() >= 0.5) return { answer: reply, problems: ["is bad"] };
+    const yes = random() < 0.8;
+    return {
+      answer: reply,
+      problems: [],
+      grade:
+        random() < failing ? "failed" : { answers: [yes], passed: yes, reply },
+    };
+  });
+}
+
+test.each([1, 3])(
+  "failed gradings on one side do not add false alarms, with %i runs",
+  (runs) => {
+    const random = seededRandom(4);
+    const prompt = (failing: number) =>
+      runResults(
+        Array.from({ length: 50 }, () => simulateGraded(random, runs, failing)),
+      ) ?? [];
+
+    const falseAlarms = share(
+      1000,
+      () => {
+        const [old, now] = [prompt(0), prompt(0.35)];
+        return old.map((results, n) => ({ old: results, new: now[n] ?? [] }));
+      },
+      isRealDrop,
+    );
+
+    expect(falseAlarms).toBeLessThanOrEqual(MOST_FALSE_ALARMS);
+  },
+  20_000,
+);
+
+test.each([1, 3])(
+  "failed gradings don't move the average pass rate, with %i runs",
+  (runs) => {
+    const random = seededRandom(5);
+    const results = runResults(
+      Array.from({ length: 50_000 }, () => simulateGraded(random, runs, 0.35)),
+    );
+
+    const average = mean((results ?? []).map((each) => mean(each.map(Number))));
+
+    // Leaving the ungraded answers out would make it 30% to 32%.
+    expect(average).toBeGreaterThan(0.39);
+    expect(average).toBeLessThan(0.41);
+  },
+);
 
 test("a drop of the detectable size is caught about 80% of the time", () => {
   const random = seededRandom(1);

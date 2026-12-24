@@ -2,12 +2,18 @@ import { findProblems } from "./checks.ts";
 import type { Config, TestCase } from "./config.ts";
 import { type Grade, gradeAnswer } from "./grader.ts";
 import {
+  askUntilUsable,
   type ModelAnswer,
   ModelCallError,
   type ModelClient,
 } from "./model-client.ts";
 import { runAll } from "./run-all.ts";
-import { decideVerdict, type Verdict } from "./verdict.ts";
+import {
+  decideVerdict,
+  mean,
+  type RunResult,
+  type Verdict,
+} from "./verdict.ts";
 
 export interface Comparison {
   oldPrompt: string;
@@ -21,11 +27,14 @@ export interface Run {
   answer: ModelAnswer;
   /** What the code checks found. */
   problems: string[];
-  /** Missing when the case has no questions or a code check failed. */
-  grade?: Grade;
+  /**
+   * Missing when the case has no questions or a code check failed. "failed" is
+   * a grading that didn't work, not a no.
+   */
+  grade?: Grade | "failed";
 }
 
-/** A case with its answers from both prompts. Failed calls leave no run. */
+/** A case with its answers from both prompts. An answer that never came leaves no run. */
 export interface ComparedCase {
   testCase: TestCase;
   old: Run[];
@@ -60,6 +69,14 @@ export function planCalls({
   };
 }
 
+/**
+ * The largest share of either prompt's answers that can be missing before the
+ * verdict is Incomplete. docs/statistics.md explains why.
+ */
+export const MOST_MISSING_SHARE = 0.2;
+
+type Side = "old" | "new";
+
 export interface Models {
   writer: ModelClient;
   /** Only needed when a case has questions. */
@@ -78,50 +95,103 @@ export async function comparePrompts(
   }));
   const failedCalls: string[] = [];
   let calls = 0;
+  const planned = cases.length * config.runs;
+  const isTooMany = (missing: number) => missing / planned > MOST_MISSING_SHARE;
+  /** Answers that never came or could not be graded. */
+  const lost = { old: 0, new: 0 };
 
-  const collect = async (prompt: string, testCase: TestCase, runs: Run[]) => {
-    const { input, facts, checks, questions } = testCase;
-    try {
+  const collect = async (side: Side, { testCase, ...runs }: ComparedCase) => {
+    const prompt = side === "old" ? oldPrompt : newPrompt;
+    /** Undefined when the call fails or is no longer worth making. */
+    const attempt = async <T>(call: () => Promise<T>) => {
+      // The verdict can only be Incomplete now, so don't use up the quota.
+      if (isTooMany(lost.old) || isTooMany(lost.new)) return undefined;
       calls += 1;
-      const answer = await writer.ask(fillIn(prompt, input), {
-        maxTokens: config.model.max_tokens,
-      });
-      const run: Run = { answer, problems: findProblems(answer.text, checks) };
-      // An answer that already failed isn't worth a call to the grader.
-      if (questions.length > 0 && run.problems.length === 0) {
-        if (!grader) throw new Error("A case has questions, but no grader");
-        calls += 1;
-        run.grade = await gradeAnswer(
-          grader,
-          { input, facts, answer: answer.text, questions },
-          { maxTokens: config.grader?.max_tokens },
-        );
+      try {
+        return await call();
+      } catch (error) {
+        if (!(error instanceof ModelCallError)) throw error;
+        failedCalls.push(error.message);
+        lost[side] += 1;
+        return undefined;
       }
-      runs.push(run);
-    } catch (error) {
-      if (!(error instanceof ModelCallError)) throw error;
-      failedCalls.push(error.message);
+    };
+
+    const { input, facts, checks, questions } = testCase;
+    const answer = await attempt(() =>
+      askUntilUsable((limit) =>
+        writer.ask(fillIn(prompt, input), {
+          maxTokens: config.model.max_tokens,
+          ...limit,
+        }),
+      ),
+    );
+    if (!answer) return;
+    const run: Run = { answer, problems: findProblems(answer.text, checks) };
+    // An answer that already failed isn't worth a call to the grader.
+    if (questions.length > 0 && run.problems.length === 0) {
+      if (!grader) throw new Error("A case has questions, but no grader");
+      run.grade =
+        (await attempt(() =>
+          gradeAnswer(
+            grader,
+            { input, facts, answer: answer.text, questions },
+            { maxTokens: config.grader?.max_tokens },
+          ),
+        )) ?? "failed";
     }
+    runs[side].push(run);
   };
   // Old and new take turns, so provider trouble hits both alike.
   const tasks = Array.from({ length: config.runs }, () =>
-    compared.flatMap((c) => [
-      () => collect(oldPrompt, c.testCase, c.old),
-      () => collect(newPrompt, c.testCase, c.new),
-    ]),
+    compared.flatMap((c) => [() => collect("old", c), () => collect("new", c)]),
   ).flat();
   await runAll(tasks);
 
-  const comparable = compared.some((c) => c.old.length > 0 && c.new.length > 0);
+  const old = runResults(compared.map((c) => c.old));
+  const now = runResults(compared.map((c) => c.new));
   const verdict = decideVerdict(
-    compared.map((c) => ({ old: c.old.map(passed), new: c.new.map(passed) })),
-    { biggestOkDrop: config.biggest_ok_drop, incomplete: !comparable },
+    compared.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
+    {
+      biggestOkDrop: config.biggest_ok_drop,
+      incomplete: isTooMany(lost.old) || isTooMany(lost.new) || !old || !now,
+    },
   );
   return { verdict, cases: compared, calls, failedCalls };
 }
 
-export function passed(run: Run): boolean {
-  return run.problems.length === 0 && run.grade?.passed !== false;
+/** Undefined when the grading failed, so nobody knows. */
+export function passed({ problems, grade }: Run): boolean | undefined {
+  if (problems.length > 0) return false;
+  if (grade === "failed") return undefined;
+  return grade?.passed ?? true;
+}
+
+/**
+ * What each run of one prompt counts for in its case's pass rate. A run whose
+ * grading failed counts as the share of yes among the graded runs of its case,
+ * or of all cases if its own has none. Leaving it out would lower the pass
+ * rate, because runs that failed a code check always stay in. Undefined when
+ * every grading failed, so there is nothing to go by.
+ */
+export function runResults(cases: Run[][]): RunResult[][] | undefined {
+  const overall = yesShare(cases.flat());
+  const results: RunResult[][] = [];
+  for (const runs of cases) {
+    const estimate = yesShare(runs) ?? overall;
+    const known = runs.flatMap((run) => passed(run) ?? estimate ?? []);
+    if (known.length < runs.length) return undefined;
+    results.push(known);
+  }
+  return results;
+}
+
+/** Undefined when no run was graded. */
+function yesShare(runs: Run[]): number | undefined {
+  const grades = runs.flatMap(({ grade }) =>
+    grade && grade !== "failed" ? [Number(grade.passed)] : [],
+  );
+  return grades.length > 0 ? mean(grades) : undefined;
 }
 
 /** Puts the input where the prompt says `{{input}}`, or else after the prompt. */
