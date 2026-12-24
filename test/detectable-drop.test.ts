@@ -22,6 +22,19 @@ test("prints how the detectable drop shrinks as cases are added", () => {
   expect(drops[0]).toBeGreaterThan(50);
 });
 
+test("prints that a model that fails everything is noticed, and an unchanged one hardly ever", () => {
+  const lines: string[] = [];
+
+  printDetectableDrops({ trials: 3, log: (line) => lines.push(line) });
+
+  const steady = (name: string) =>
+    Number.parseFloat(
+      lines.find((line) => line.startsWith(`| ${name}`))?.split("|")[2] ?? "",
+    );
+  expect(steady("Is unchanged")).toBeLessThan(5);
+  expect(steady("Fails every case")).toBeGreaterThan(95);
+});
+
 test("the unsteady prompt matches the noise test's results", () => {
   const { answers, settings } = noiseTest;
   const passes = settings.cases.map(

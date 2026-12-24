@@ -1,37 +1,27 @@
-import { findProblems } from "./checks.ts";
-import type { Config, TestCase } from "./config.ts";
-import { type Grade, gradeAnswer } from "./grader.ts";
 import {
-  askUntilUsable,
-  type ModelAnswer,
-  ModelCallError,
-  type ModelClient,
-} from "./model-client.ts";
+  type Answerer,
+  createAnswerer,
+  type LossCount,
+  type Models,
+  type Run,
+  runResults,
+} from "./answers.ts";
+import type { Config, TestCase } from "./config.ts";
+import { type OldAnswersPlan, RERUN_CASES } from "./plan.ts";
 import { runAll } from "./run-all.ts";
 import {
-  decideVerdict,
-  mean,
-  type RunResult,
-  type Verdict,
-} from "./verdict.ts";
+  type AnswerStore,
+  hasNewModel,
+  passesDiffer,
+  type Rerun,
+} from "./saved-answers.ts";
+import { decideVerdict, type Verdict } from "./verdict.ts";
 
 export interface Comparison {
   oldPrompt: string;
   newPrompt: string;
   cases: TestCase[];
   config: Config;
-}
-
-/** One answer. Use `passed` to tell whether it is good. */
-export interface Run {
-  answer: ModelAnswer;
-  /** What the code checks found. */
-  problems: string[];
-  /**
-   * Missing when the case has no questions or a code check failed. "failed" is
-   * a grading that didn't work, not a no.
-   */
-  grade?: Grade | "failed";
 }
 
 /** A case with its answers from both prompts. An answer that never came leaves no run. */
@@ -41,32 +31,22 @@ export interface ComparedCase {
   new: Run[];
 }
 
+type NotReused = Extract<OldAnswersPlan, { reuse: false }>["because"];
+
+/** What became of the saved answers. Only "reused" means they were used. */
+export type OldAnswers =
+  | { status: NotReused | "new model" }
+  /** `rerunCases` counts those that gave an answer that could be judged. */
+  | { status: "reused" | "new pass rate"; rerunCases: number };
+
 export interface ComparisonResult {
   verdict: Verdict;
   cases: ComparedCase[];
+  oldAnswers: OldAnswers;
   /** How many calls were made, not counting retries. */
   calls: number;
   /** Why each call without an answer failed. */
   failedCalls: string[];
-}
-
-export interface PlannedCalls {
-  toWrite: number;
-  /** The most there can be. An answer that fails a code check isn't graded. */
-  toGrade: number;
-}
-
-/** The most calls `comparePrompts` can make, not counting repeats. */
-export function planCalls({
-  cases,
-  config,
-}: Pick<Comparison, "cases" | "config">): PlannedCalls {
-  const answersPerCase = 2 * config.runs;
-  const withQuestions = cases.filter((c) => c.questions.length > 0);
-  return {
-    toWrite: cases.length * answersPerCase,
-    toGrade: withQuestions.length * answersPerCase,
-  };
 }
 
 /**
@@ -75,78 +55,72 @@ export function planCalls({
  */
 export const MOST_MISSING_SHARE = 0.2;
 
-type Side = "old" | "new";
-
-export interface Models {
-  writer: ModelClient;
-  /** Only needed when a case has questions. */
-  grader?: ModelClient | undefined;
-}
-
-/** Runs both prompts on every case and decides whether the new one got worse. */
+/**
+ * Runs both prompts on every case and decides whether the new one got worse.
+ * The plan says whether saved answers of the old prompt are used. If they no
+ * longer hold, they are made again, and new ones are saved for the next check.
+ */
 export async function comparePrompts(
   { oldPrompt, newPrompt, cases, config }: Comparison,
-  { writer, grader }: Models,
+  models: Models,
+  plan: OldAnswersPlan = { reuse: false, because: "turned off" },
 ): Promise<ComparisonResult> {
+  const answerer = createAnswerer(config, models);
   const compared: ComparedCase[] = cases.map((testCase) => ({
     testCase,
     old: [],
     new: [],
   }));
-  const failedCalls: string[] = [];
-  let calls = 0;
+
   const planned = cases.length * config.runs;
-  const isTooMany = (missing: number) => missing / planned > MOST_MISSING_SHARE;
-  /** Answers that never came or could not be graded. */
+  const isTooMany = (lost: number) => lost / planned > MOST_MISSING_SHARE;
   const lost = { old: 0, new: 0 };
-
-  const collect = async (side: Side, { testCase, ...runs }: ComparedCase) => {
-    const prompt = side === "old" ? oldPrompt : newPrompt;
-    /** Undefined when the call fails or is no longer worth making. */
-    const attempt = async <T>(call: () => Promise<T>) => {
-      // The verdict can only be Incomplete now, so don't use up the quota.
-      if (isTooMany(lost.old) || isTooMany(lost.new)) return undefined;
-      calls += 1;
-      try {
-        return await call();
-      } catch (error) {
-        if (!(error instanceof ModelCallError)) throw error;
-        failedCalls.push(error.message);
-        lost[side] += 1;
-        return undefined;
-      }
-    };
-
-    const { input, facts, checks, questions } = testCase;
-    const answer = await attempt(() =>
-      askUntilUsable((limit) =>
-        writer.ask(fillIn(prompt, input), {
-          maxTokens: config.model.max_tokens,
-          ...limit,
-        }),
-      ),
+  // The verdict can only be Incomplete then, whichever prompt it is.
+  const isIncomplete = () => isTooMany(lost.old) || isTooMany(lost.new);
+  const run = (side: "old" | "new", c: ComparedCase) =>
+    collect(
+      answerer,
+      side === "old" ? oldPrompt : newPrompt,
+      c.testCase,
+      c[side],
+      {
+        add: () => {
+          lost[side] += 1;
+        },
+        isTooMany: isIncomplete,
+      },
     );
-    if (!answer) return;
-    const run: Run = { answer, problems: findProblems(answer.text, checks) };
-    // An answer that already failed isn't worth a call to the grader.
-    if (questions.length > 0 && run.problems.length === 0) {
-      if (!grader) throw new Error("A case has questions, but no grader");
-      run.grade =
-        (await attempt(() =>
-          gradeAnswer(
-            grader,
-            { input, facts, answer: answer.text, questions },
-            { maxTokens: config.grader?.max_tokens },
-          ),
-        )) ?? "failed";
+
+  let oldAnswers: OldAnswers = plan.reuse
+    ? await rerunSome(plan.runs, (n) =>
+        answerer.answer(oldPrompt, cases[n] as TestCase, UNCOUNTED),
+      )
+    : { status: plan.because };
+  if (plan.reuse && oldAnswers.status === "reused") {
+    await runAll(everyRun(config, compared, (c) => [run("new", c)]));
+    const answersNow = compared.flatMap((c) => c.new);
+    if (!isIncomplete() && hasNewModel(plan.runs.flat(), answersNow)) {
+      // A comparison must never mix models.
+      oldAnswers = { status: "new model" };
+      await runAll(everyRun(config, compared, (c) => [run("old", c)]));
+    } else {
+      compared.forEach((c, n) => {
+        c.old = plan.runs[n] ?? [];
+      });
     }
-    runs[side].push(run);
-  };
-  // Old and new take turns, so provider trouble hits both alike.
-  const tasks = Array.from({ length: config.runs }, () =>
-    compared.flatMap((c) => [() => collect("old", c), () => collect("new", c)]),
-  ).flat();
-  await runAll(tasks);
+  } else {
+    // Old and new take turns, so provider trouble hits both alike.
+    await runAll(
+      everyRun(config, compared, (c) => [run("old", c), run("new", c)]),
+    );
+  }
+  if (oldAnswers.status !== "reused" && "store" in plan) {
+    await saveIfComplete(
+      plan.store,
+      compared.map((c) => c.old),
+      config,
+    );
+  }
 
   const old = runResults(compared.map((c) => c.old));
   const now = runResults(compared.map((c) => c.new));
@@ -154,48 +128,128 @@ export async function comparePrompts(
     compared.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
     {
       biggestOkDrop: config.biggest_ok_drop,
-      incomplete: isTooMany(lost.old) || isTooMany(lost.new) || !old || !now,
+      incomplete: isIncomplete() || !old || !now,
     },
   );
-  return { verdict, cases: compared, calls, failedCalls };
+  const { calls, failedCalls } = answerer;
+  return { verdict, cases: compared, oldAnswers, calls, failedCalls };
 }
 
-/** Undefined when the grading failed, so nobody knows. */
-export function passed({ problems, grade }: Run): boolean | undefined {
-  if (problems.length > 0) return false;
-  if (grade === "failed") return undefined;
-  return grade?.passed ?? true;
+/** For reruns. They are not part of the verdict, so none has to succeed. */
+const UNCOUNTED: LossCount = { add: () => {}, isTooMany: () => false };
+
+export interface SaveResult {
+  /** False when a call failed, or when the answers couldn't be stored. */
+  saved: boolean;
+  failedCalls: string[];
 }
 
-/**
- * What each run of one prompt counts for in its case's pass rate. A run whose
- * grading failed counts as the share of yes among the graded runs of its case,
- * or of all cases if its own has none. Leaving it out would lower the pass
- * rate, because runs that failed a code check always stay in. Undefined when
- * every grading failed, so there is nothing to go by.
- */
-export function runResults(cases: Run[][]): RunResult[][] | undefined {
-  const overall = yesShare(cases.flat());
-  const results: RunResult[][] = [];
-  for (const runs of cases) {
-    const estimate = yesShare(runs) ?? overall;
-    const known = runs.flatMap((run) => passed(run) ?? estimate ?? []);
-    if (known.length < runs.length) return undefined;
-    results.push(known);
-  }
-  return results;
-}
-
-/** Undefined when no run was graded. */
-function yesShare(runs: Run[]): number | undefined {
-  const grades = runs.flatMap(({ grade }) =>
-    grade && grade !== "failed" ? [Number(grade.passed)] : [],
+/** Runs one prompt on every case and saves the answers for later checks. */
+export async function saveAnswers(
+  prompt: string,
+  { cases, config }: Pick<Comparison, "cases" | "config">,
+  models: Models,
+  store: AnswerStore,
+): Promise<SaveResult> {
+  const answerer = createAnswerer(config, models);
+  const answered = cases.map((testCase) => ({ testCase, runs: [] as Run[] }));
+  let lost = 0;
+  const losses: LossCount = {
+    add: () => {
+      lost += 1;
+    },
+    // One gap is enough to make the set useless.
+    isTooMany: () => lost > 0,
+  };
+  await runAll(
+    everyRun(config, answered, ({ testCase, runs }) => [
+      collect(answerer, prompt, testCase, runs, losses),
+    ]),
   );
-  return grades.length > 0 ? mean(grades) : undefined;
+  return {
+    saved: await saveIfComplete(
+      store,
+      answered.map(({ runs }) => runs),
+      config,
+    ),
+    failedCalls: answerer.failedCalls,
+  };
 }
 
-/** Puts the input where the prompt says `{{input}}`, or else after the prompt. */
-function fillIn(prompt: string, input: string): string {
-  const filled = prompt.replaceAll(/\{\{\s*input\s*\}\}/g, () => input);
-  return filled === prompt ? `${prompt.trimEnd()}\n\n${input}` : filled;
+type Task = () => Promise<void>;
+
+/** Goes through all the cases once for each run. */
+function everyRun<T>(
+  { runs }: Config,
+  cases: T[],
+  tasks: (each: T) => Task[],
+): Task[] {
+  return Array.from({ length: runs }, () => cases.flatMap(tasks)).flat();
+}
+
+function collect(
+  answerer: Answerer,
+  prompt: string,
+  testCase: TestCase,
+  runs: Run[],
+  losses: LossCount,
+): Task {
+  return async () => {
+    const run = await answerer.answer(prompt, testCase, losses);
+    if (run) runs.push(run);
+  };
+}
+
+/** Gaps would stay for every later check, so only a full set is saved. */
+async function saveIfComplete(
+  store: AnswerStore,
+  runs: Run[][],
+  config: Config,
+): Promise<boolean> {
+  const isComplete = runs.every(
+    (each) =>
+      each.length === config.runs &&
+      each.every(({ grade }) => grade !== "failed"),
+  );
+  return isComplete && store.save(runs);
+}
+
+/** Reruns a few cases to see whether the saved answers still hold. */
+async function rerunSome(
+  saved: Run[][],
+  answerCase: (index: number) => Promise<Run | undefined>,
+): Promise<OldAnswers> {
+  const reruns: Rerun[] = [];
+  await runAll(
+    pickAtRandom([...saved.entries()], RERUN_CASES).map(
+      ([n, runs]) =>
+        async () => {
+          const now = await answerCase(n);
+          if (now && now.grade !== "failed") reruns.push({ saved: runs, now });
+        },
+    ),
+  );
+  // The reruns aren't kept either way. Those that caused an alarm are more
+  // extreme than usual, and one extra run would make the two sides uneven.
+  if (
+    hasNewModel(
+      saved.flat(),
+      reruns.map(({ now }) => now),
+    )
+  ) {
+    return { status: "new model" };
+  }
+  return {
+    status: passesDiffer(reruns) ? "new pass rate" : "reused",
+    rerunCases: reruns.length,
+  };
+}
+
+/** Random, so that every case gets its turn over several checks. */
+function pickAtRandom<T>(items: T[], count: number): T[] {
+  return items
+    .map((item) => ({ item, order: Math.random() }))
+    .sort((a, b) => a.order - b.order)
+    .slice(0, count)
+    .map(({ item }) => item);
 }

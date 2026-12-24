@@ -39,6 +39,8 @@ One comment on the pull request, updated on every push. This is an example: the 
 > - **Smallest drop this check can detect:** 22.5 points
 > - **Your limit:** 10 points
 >
+> The old prompt's answers were reused from an earlier run. CryWolf reran 5 old cases and found no clear difference.
+>
 > **16 of 50 cases changed**
 >
 > <details open><summary><code>Case 3: Wrong total</code> passed 3 of 3 before, 0 of 3 now</summary>
@@ -116,7 +118,7 @@ model:
   name: ibm-granite/granite-4.2-8b
 runs: 3 # how often each prompt answers each case
 biggest_ok_drop: 10 # in points
-max_calls: 600 # optional, stops a mistake from using up your quota
+max_calls: 700 # optional, stops a mistake from using up your quota
 ```
 
 **5. Add the workflow.**
@@ -125,16 +127,19 @@ max_calls: 600 # optional, stops a mistake from using up your quota
 # .github/workflows/crywolf.yml
 name: CryWolf
 
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [main] # saves answers for pull requests
 
 permissions:
   contents: read
   pull-requests: write
 
-# A new push replaces a check that is still running.
+# A new push to a pull request replaces its running check.
 concurrency:
-  group: crywolf-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: crywolf-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   crywolf:
@@ -200,7 +205,11 @@ The steady prompt is an assumption: it passes about 90% of the time. The unstead
 
 ## What a check costs
 
-A check makes `cases × runs × 2` model calls. With 50 cases and 3 runs, that is 300. Cases with questions need up to as many again for grading. The log says how many to expect before the first one.
+A check makes `cases × runs × 2` model calls. With 50 cases and 3 runs, that is 300.
+
+The old prompt's half can be saved. The workflow above also runs on pushes to `main`, where it stores that prompt's answers in GitHub's cache. Pull requests reuse them and rerun only five old cases, to see if the model has clearly changed. That makes 155 calls instead of 300. Saving takes 150, once for each change to the prompt, cases or settings on `main`. [More about saved answers](docs/configuration.md#saved-answers).
+
+Cases with questions need up to as many again for grading. The log says how many to expect before the first one.
 
 Set `max_calls` in the config to limit them. A check that could need more fails before it makes any. Failed calls and unreadable replies are tried again, with up to five requests per call. Neither number counts those repeats, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
 
@@ -216,7 +225,7 @@ A pull request that doesn't change the prompt makes no calls. CryWolf itself has
 
 ## What it can't do yet
 
-- **It doesn't reuse answers.** Every push that still changes the prompt runs both prompts again.
+- **It only notices large changes in the model.** Rerunning five cases can miss a small one, and then saved answers from the older model are compared with new ones.
 - **It hasn't been proven on real models.** Its tests use a stand-in for the model. We haven't yet checked the grader against people, or measured how often the verdict is right outside simulations.
 
 There is no release, so `@main` can change under you. For a fixed version, use a full commit hash instead of `main`.

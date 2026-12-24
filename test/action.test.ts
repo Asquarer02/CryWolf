@@ -1,6 +1,11 @@
-import { expect, test } from "vitest";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, onTestFinished, test } from "vitest";
 import { runAction } from "../src/action";
+import type { Context } from "../src/github/pull-request";
 import { shortenWaits } from "./short-waits";
+import { standInCache } from "./stand-in-cache";
 import { type Comment, type Files, standInGitHub } from "./stand-in-github";
 import {
   answer,
@@ -966,7 +971,7 @@ const SIX_QUESTIONS = Array.from(
   (_, n) => `- input: diff ${n + 1}\n  questions: Does it say why?\n`,
 ).join("");
 
-const isGrading = ({ body }: Received) => body.model === "grader";
+const isGrading = ({ body }: Received) => body.model.startsWith("grader");
 const promptOf = ({ body }: Received) => body.messages[0]?.content ?? "";
 
 /** A working setup with a grader. The new prompt's answers are "Roses". */
@@ -1479,6 +1484,534 @@ test("the comment compares typical response times, so one slow answer doesn't co
   expect(Number(old)).toBeLessThan(Number(now));
 });
 
+const fromOld = (calls: Received[]) =>
+  calls.filter((call) => promptOf(call).includes(OLD_PROMPT));
+
+test("answers saved on main are reused by any pull request", async () => {
+  const { push, merge, received, comments } = await setUp({
+    reply: goodOldBadNew,
+  });
+
+  const saving = await merge();
+  expect(saving.failures).toEqual([]);
+  // Six cases with three runs each.
+  expect(received.splice(0)).toHaveLength(18);
+
+  for (const number of [7, 8]) {
+    const check = await push({ "prompts/commit.md": NEW_PROMPT }, { number });
+
+    expect(check.failures.join()).toContain("Worse");
+    const calls = received.splice(0);
+    // Five old cases are rerun to see whether the saved answers still hold.
+    expect(fromOld(calls)).toHaveLength(5);
+    expect(new Set(fromOld(calls).map(promptOf)).size).toBe(5);
+    expect(calls).toHaveLength(18 + 5);
+  }
+  expect(comments[0]?.body).toContain("| Pass rate | 100% | 0% |");
+  expect(comments[0]?.body).toMatch(
+    /answers were reused.*5 .*no clear difference/,
+  );
+});
+
+test.each<[string, (baseUrl: string) => Files]>([
+  [
+    "the cases",
+    () => ({ "tests/cases.yml": `${SIX_CASES}# more\n${SIX_CASES}` }),
+  ],
+  ["a check", () => ({ "tests/cases.yml": SIX_CASES.replace("fix", "it") })],
+  [
+    "the model",
+    (url) => ({ "crywolf.yml": config(url).replace("writer", "w2") }),
+  ],
+  ["the model's address", (url) => ({ "crywolf.yml": config(`${url}/`) })],
+  [
+    "max_tokens",
+    (url) => ({ "crywolf.yml": config(url, "  max_tokens: 9\n") }),
+  ],
+  ["the runs", (url) => ({ "crywolf.yml": config(url, "runs: 2\n") })],
+])("saved answers are not reused after a change to %s", async (_, change) => {
+  const { push, merge, received, comments, baseUrl } = await setUp();
+  await merge();
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT, ...change(baseUrl) });
+
+  const old = fromOld(received);
+  expect(old.length).toBe(received.length / 2);
+  expect(comments[0]?.body).toMatch(/made for this check.*none were saved/);
+});
+
+test.each<[string, (baseUrl: string) => Files]>([
+  ["the grader's name", (url) => ({ "crywolf.yml": `${gradedConfig(url)}-2` })],
+  [
+    "the grader's address",
+    (url) => ({ "crywolf.yml": gradedConfig(url, `${url}/`) }),
+  ],
+  [
+    "a case's facts",
+    () => ({ "tests/cases.yml": `${SIX_QUESTIONS}  facts: It is late.\n` }),
+  ],
+  [
+    "the grader's max_tokens",
+    (url) => ({ "crywolf.yml": `${gradedConfig(url)}\n  max_tokens: 9` }),
+  ],
+  [
+    "a question",
+    () => ({ "tests/cases.yml": SIX_QUESTIONS.replace("why", "how") }),
+  ],
+])("saved gradings are not reused after a change to %s", async (_, change) => {
+  const { push, merge, received, baseUrl } = await setUp(withGrader(noToRoses));
+  await merge();
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT, ...change(baseUrl) });
+
+  // Both prompts, six cases, three runs, each written and graded.
+  expect(received).toHaveLength(72);
+});
+
+test("saved answers are not reused for another prompt", async () => {
+  const { push, merge, received } = await setUp();
+  await merge({ "prompts/commit.md": "Write a haiku." });
+  expect(received.splice(0)).toHaveLength(18);
+
+  // This pull request branched off before main got its haiku.
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(fromOld(received.splice(0))).toHaveLength(18);
+
+  await merge();
+  expect(received).toHaveLength(18);
+});
+
+test("another limit doesn't change the answers, so saved ones are reused", async () => {
+  const { push, merge, received, baseUrl } = await setUp();
+  await merge();
+  received.splice(0);
+
+  await push({
+    "prompts/commit.md": NEW_PROMPT,
+    "crywolf.yml": config(baseUrl, "biggest_ok_drop: 20"),
+  });
+
+  expect(fromOld(received)).toHaveLength(5);
+});
+
+test("saved answers keep their gradings", async () => {
+  const { push, merge, received, comments } = await setUp(
+    withGrader((prompt) =>
+      answer(prompt.includes("Roses") ? "1. Yes" : "1. No", "grader-1"),
+    ),
+  );
+  await merge();
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(received.filter(isGrading)).toHaveLength(18 + 5);
+  expect(comments[0]?.body).toContain("| Pass rate | 0% | 100% |");
+});
+
+test("a pull request makes missing answers itself, and reuses them on its next push", async () => {
+  const { push, merge, received, comments, cache } = await setUp({
+    reply: goodOldBadNew,
+  });
+  await merge();
+  cache.clear();
+  received.splice(0);
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(check.failures.join()).toContain("Worse");
+  expect(fromOld(received.splice(0))).toHaveLength(18);
+  expect(comments[0]?.body).toMatch(/made for this check.*none were saved/);
+  expect(cache.countOn("refs/pull/7/merge")).toBe(1);
+
+  await push({ "prompts/commit.md": `${NEW_PROMPT} Be brief.` });
+  expect(fromOld(received.splice(0))).toHaveLength(5);
+
+  // GitHub keeps a pull request's own cache out of reach for the others.
+  await push({ "prompts/commit.md": NEW_PROMPT }, { number: 8 });
+  expect(fromOld(received)).toHaveLength(18);
+});
+
+test("damaged saved answers are made again", async () => {
+  const { push, merge, received, cache } = await setUp({
+    reply: goodOldBadNew,
+  });
+  await merge();
+  cache.damage();
+  received.splice(0);
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(check.failures.join()).toContain("Worse");
+  expect(fromOld(received)).toHaveLength(18);
+});
+
+test("trouble with the cache never stops a check", async () => {
+  const { push, merge, received, cache } = await setUp({
+    reply: goodOldBadNew,
+  });
+  cache.breakDown();
+
+  const saving = await merge();
+  expect(saving.failures).toEqual([]);
+  expect(saving.warnings.join()).toMatch(/commit\.md.*not saved/);
+  received.splice(0);
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(check.failures).toHaveLength(1);
+  expect(check.failures.join()).toContain("Worse");
+  expect(fromOld(received)).toHaveLength(18);
+});
+
+/** Main saves passing answers. Later, the model fails this many old cases. */
+const afterSaving = async (failing: number, options = {}) => {
+  let saved = false;
+  let reruns = 0;
+  const all = await setUp({
+    reply: (_, call) => {
+      if (!saved || !promptOf(call).includes(OLD_PROMPT)) {
+        return answer("fix: it");
+      }
+      reruns += 1;
+      // Settles after the reruns, so the last answers can be told apart.
+      return answer(reruns <= failing ? "Roses" : "fix: again");
+    },
+    ...options,
+  });
+  await all.merge();
+  saved = true;
+  all.received.splice(0);
+  return all;
+};
+
+test("saved answers are replaced when the rerun cases pass less often", async () => {
+  // Chance alone would fail three of five always-passing cases 1 time in 64.
+  const { push, received, comments } = await afterSaving(3);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(fromOld(received.splice(0))).toHaveLength(5 + 18);
+  expect(comments[0]?.body).toMatch(
+    /made for this check.*reran 5 old cases, and they passed more or less often/,
+  );
+  // The reruns that raised the alarm are left out: they are the unlucky ones.
+  expect(comments[0]?.body).toContain("| Pass rate | 100% | 100% |");
+
+  // The new answers were saved, and hide the ones from main.
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(fromOld(received)).toHaveLength(5);
+});
+
+test("saved answers can be replaced more than once in a pull request", async () => {
+  let version = 1;
+  const { push, merge, received } = await setUp({
+    reply: () => answer("fix: it", `writer-${version}`),
+  });
+  await merge();
+  for (version = 2; version <= 3; version += 1) {
+    received.splice(0);
+    await push({ "prompts/commit.md": NEW_PROMPT });
+    expect(fromOld(received.splice(0))).toHaveLength(5 + 18);
+
+    await push({ "prompts/commit.md": NEW_PROMPT });
+    expect(fromOld(received)).toHaveLength(5);
+  }
+});
+
+test("a difference that chance explains doesn't replace saved answers", async () => {
+  // Two of five is 1 time in 16.
+  const { push, received, comments } = await afterSaving(2);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(fromOld(received)).toHaveLength(5);
+  expect(comments[0]?.body).toContain("| Pass rate | 100% | 100% |");
+});
+
+test("saved answers are replaced when the rerun cases pass more often", async () => {
+  let saved = false;
+  const { push, merge, received } = await setUp({
+    reply: () => answer(saved ? "fix: it" : "Roses"),
+  });
+  await merge();
+  saved = true;
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(fromOld(received)).toHaveLength(5 + 18);
+});
+
+test.each(["writer", "grader"])(
+  "saved answers are replaced when the %s returns another model name",
+  async (changed) => {
+    let version = 1;
+    const { push, merge, received, comments } = await setUp({
+      ...withGrader(noToRoses),
+      reply: (_, call) => {
+        const role = isGrading(call) ? "grader" : "writer";
+        const model = `${role}-${role === changed ? version : 1}`;
+        return answer(role === "grader" ? "1. Yes" : "fix: it", model);
+      },
+    });
+    await merge();
+    version = 2;
+    received.splice(0);
+
+    await push({ "prompts/commit.md": NEW_PROMPT });
+
+    const written = received.filter((call) => !isGrading(call));
+    expect(fromOld(written)).toHaveLength(5 + 18);
+    expect(comments[0]?.body).toContain(
+      "a model with another name answers now",
+    );
+    expect(comments[0]?.body).not.toContain(`${changed}-1`);
+  },
+);
+
+test("saved answers of one model are never compared with new ones of another", async () => {
+  let failing = 0;
+  let version = 1;
+  const { push, merge, received, comments } = await setUp({
+    reply: () => {
+      failing -= 1;
+      return failing >= 0
+        ? { status: 400, body: { error: { message: "No" } } }
+        : answer("fix: it", `writer-${version}`);
+    },
+  });
+  await merge();
+  version = 2;
+  // The reruns can't show the change, because they all fail.
+  failing = 5;
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(received).toHaveLength(5 + 18 + 18);
+  expect(comments[0]?.body).toContain("a model with another name answers now");
+  expect(comments[0]?.body).not.toContain("writer-1");
+});
+
+test("the comment admits when no rerun gave an answer", async () => {
+  let saved = false;
+  const { push, merge, comments } = await setUp({
+    reply: (_, call) =>
+      saved && promptOf(call).includes(OLD_PROMPT)
+        ? { status: 400, body: { error: { message: "No" } } }
+        : answer("fix: it"),
+  });
+  await merge();
+  saved = true;
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toMatch(/were reused.*but those calls failed/);
+});
+
+test("reuse can be turned off, for fresh answers every time", async () => {
+  const { push, merge, received, comments } = await setUp({
+    repo: (baseUrl) => ({
+      "crywolf.yml": config(baseUrl, "reuse_answers: false"),
+    }),
+  });
+
+  await merge();
+  expect(received).toHaveLength(0);
+
+  for (let n = 0; n < 2; n += 1) {
+    await push({ "prompts/commit.md": NEW_PROMPT });
+    expect(fromOld(received.splice(0))).toHaveLength(18);
+    expect(comments[0]?.body).toContain("because reuse is turned off");
+  }
+});
+
+test("the expected calls count only what saved answers don't cover", async () => {
+  const { push, merge } = await setUp(
+    withGrader(noToRoses, SIX_CASES + SIX_QUESTIONS),
+  );
+
+  const saving = await merge();
+  expect(saving.log).toContain(
+    "prompts/commit.md needs up to 54 model calls: 36 to write answers and up to 18 to grade them, not counting repeats",
+  );
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(check.log).toContain(
+    "prompts/commit.md needs up to 64 model calls: 41 to write answers and up to 23 to grade them, not counting repeats. If the saved answers no longer hold, add up to 54 model calls: 36 to write answers and up to 18 to grade them, not counting repeats",
+  );
+});
+
+test("a check never goes over max_calls to replace saved answers", async () => {
+  // 36 calls without saved answers. 41 to rerun five and then replace them all.
+  const limited = (limit: number) => ({
+    repo: (url: string) => ({
+      "crywolf.yml": config(url, `max_calls: ${limit}`),
+    }),
+  });
+
+  const enough = await afterSaving(5, limited(41));
+  await enough.push({ "prompts/commit.md": NEW_PROMPT });
+  expect(enough.received).toHaveLength(41);
+
+  const tight = await afterSaving(0, limited(40));
+  const check = await tight.push({ "prompts/commit.md": NEW_PROMPT });
+  expect(check.failures).toEqual([]);
+  expect(tight.received).toHaveLength(36);
+  expect(tight.comments[0]?.body).toContain("max_calls leaves no room");
+  // A second set could not be reused under this limit either.
+  expect(tight.cache.countOn("refs/pull/7/merge")).toBe(0);
+});
+
+test("saving answers on main respects max_calls", async () => {
+  const { merge, received } = await setUp({
+    repo: (url) => ({ "crywolf.yml": config(url, "max_calls: 17") }),
+  });
+
+  const check = await merge();
+
+  expect(check.failures.join()).toContain(
+    "max_calls is 17, but prompts/commit.md needs 18 model calls",
+  );
+  expect(received).toHaveLength(0);
+});
+
+test("a push to main that changed nothing costs no calls", async () => {
+  const { merge, received } = await setUp();
+  await merge();
+  received.splice(0);
+
+  const again = await merge({ "README.md": "Hello" });
+
+  expect(received).toHaveLength(0);
+  expect(again.log.join()).toContain("already saved");
+});
+
+test("a push to another branch saves nothing", async () => {
+  const { merge, received } = await setUp();
+
+  const check = await merge({}, "feature");
+
+  expect(received).toHaveLength(0);
+  expect(check.failures).toEqual([]);
+  expect(check.notices.join()).toContain("only saves answers on main");
+});
+
+test("answers with gaps are not saved", async () => {
+  const { push, merge, received } = await setUp({
+    reply: (call) =>
+      call === 4
+        ? { status: 400, body: { error: { message: "No" } } }
+        : answer("fix: it"),
+  });
+
+  const saving = await merge();
+  expect(saving.failures).toEqual([]);
+  expect(saving.warnings.join()).toMatch(/not saved.*1 model call failed/);
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(fromOld(received)).toHaveLength(18);
+});
+
+test("answers with a failed grading are not saved", async () => {
+  const { push, merge, received } = await setUp(
+    withGrader((prompt) =>
+      answer(prompt.includes("diff 1") ? "I can't say" : "1. Yes"),
+    ),
+  );
+
+  const saving = await merge();
+  expect(saving.warnings.join()).toMatch(/not saved.*failed/);
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  const written = received.filter((call) => !isGrading(call));
+  expect(fromOld(written).length).toBeGreaterThan(5);
+});
+
+test("saving stops at the first gap, because the set can't be saved any more", async () => {
+  const { merge, received } = await setUp({
+    reply: () => ({ status: 401, body: { error: { message: "Bad key" } } }),
+  });
+
+  await merge();
+
+  // Only the calls that had already started.
+  expect(received.length).toBeLessThanOrEqual(4);
+});
+
+test("failed reruns don't make a check Incomplete, but missing new answers do", async () => {
+  const failed = { status: 400, body: { error: { message: "No" } } };
+  let failing = "";
+  const { push, merge, comments } = await setUp({
+    reply: (_, call) =>
+      failing && promptOf(call).includes(failing) ? failed : answer("fix: it"),
+  });
+  await merge();
+
+  failing = OLD_PROMPT;
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(comments[0]?.body).toContain("| Pass rate | 100% | 100% |");
+
+  failing = NEW_PROMPT;
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(comments[0]?.body).toContain("CryWolf: Incomplete");
+});
+
+test("reruns whose grading failed say nothing about the saved answers", async () => {
+  let gradingFails = false;
+  const { push, merge, comments } = await setUp({
+    ...withGrader(() => answer("1. Yes")),
+    reply: (_, call) => {
+      if (!isGrading(call)) {
+        const old = promptOf(call).includes(OLD_PROMPT);
+        return answer(old ? "fix: old" : "fix: new");
+      }
+      return answer(
+        gradingFails && promptOf(call).includes("fix: old")
+          ? "I can't say"
+          : "1. Yes",
+      );
+    },
+  });
+  await merge();
+  gradingFails = true;
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toMatch(/were reused.*but those calls failed/);
+  expect(comments[0]?.body).toContain("| Pass rate | 100% | 100% |");
+});
+
+test("a check that stops early saves nothing and compares nothing", async () => {
+  const { push, received, comments, cache } = await setUp({
+    reply: (_, call) =>
+      promptOf(call).includes(NEW_PROMPT)
+        ? { status: 400, body: { error: { message: "No" } } }
+        : goodOldBadNew(0, call),
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(fromOld(received).length).toBeLessThan(18);
+  expect(comments[0]?.body).toContain("CryWolf: Incomplete");
+  expect(comments[0]?.body).not.toContain("Pass rate");
+  expect(cache.countOn("refs/pull/7/merge")).toBe(0);
+});
+
+test("a mistake in the setup on main is explained before any model call", async () => {
+  const { merge, received } = await setUp();
+
+  const check = await merge({ "crywolf.yml": "reuse_answers: perhaps" });
+
+  expect(check.failures.join()).toContain(
+    "crywolf.yml: reuse_answers must be true or false",
+  );
+  expect(received).toHaveLength(0);
+});
+
 /** A repo whose `main` uses CryWolf, and a pull request that can be pushed to. */
 async function setUp({
   repo = () => ({}),
@@ -1504,22 +2037,14 @@ async function setUp({
     ...repo(provider.baseUrl),
   };
   const github = await standInGitHub(files, { comments, canComment });
+  const cache = standInCache();
+  const temp = await mkdtemp(join(tmpdir(), "crywolf-test-"));
+  onTestFinished(() => rm(temp, { recursive: true }));
 
-  /** Pushes changes to the pull request and runs the whole action on it. */
-  const push = async (
-    changes: Files,
-    {
-      configs = ["crywolf.yml"],
-      fork = false,
-      log = [],
-      ...context
-    }: {
-      fork?: boolean;
-      configs?: string[];
-      eventName?: string;
-      /** Filled while the action runs, so a reply can look at it. */
-      log?: string[];
-    } = {},
+  const run = async (
+    context: Context,
+    configs = ["crywolf.yml"],
+    log: string[] = [],
   ) => {
     const notices: string[] = [];
     const warnings: string[] = [];
@@ -1540,13 +2065,45 @@ async function setUp({
         getInput: (name) => inputs[name] ?? "",
         getMultilineInput: (name) => (name === "config" ? configs : []),
       },
-      { ...github.push({ ...files, ...changes }, { fork }), ...context },
-      { ACCOUNT_ID: "account-1" },
+      context,
+      { ACCOUNT_ID: "account-1", RUNNER_TEMP: temp },
+      cache.on(context.ref.replace("refs/heads/", "")),
     );
     return { log, notices, warnings, failures, secrets };
   };
+  /** Pushes changes to the pull request and runs the whole action on it. */
+  const push = (
+    changes: Files,
+    {
+      configs,
+      fork,
+      number,
+      log,
+      ...context
+    }: {
+      fork?: boolean;
+      number?: number;
+      /** Filled while the action runs, so a reply can look at it. */
+      log?: string[];
+      configs?: string[];
+      eventName?: string;
+    } = {},
+  ) =>
+    run(
+      {
+        ...github.push({ ...files, ...changes }, { fork, number }),
+        ...context,
+      },
+      configs,
+      log,
+    );
+  /** Runs the whole action after a push to a branch, normally `main`. */
+  const merge = (changes: Files = {}, branch?: string) =>
+    run(github.merge({ ...files, ...changes }, branch));
   return {
     push,
+    merge,
+    cache,
     baseUrl: provider.baseUrl,
     comments,
     received: provider.received,

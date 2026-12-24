@@ -1,4 +1,5 @@
 import { seededRandom } from "../seeded-random.ts";
+import { printModelChanges } from "./model-change.ts";
 import {
   compareUnchanged,
   isClearPass,
@@ -37,6 +38,8 @@ export function printDetectableDrops({
       log(`| ${[cases, ...drops, cells[1]?.clearPass].join(" | ")} |`);
     }
   }
+  // Far cheaper to simulate than a verdict, and small shares need more trials.
+  printModelChanges(500 * trials, random, log);
 }
 
 /** Compares unchanged prompts and reports what the verdict says about them. */

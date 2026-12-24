@@ -5,25 +5,43 @@ import {
   parseConfig,
   type TestCase,
 } from "../core/config.ts";
-import type { PullRequest } from "./pull-request.ts";
+import type { PullRequest, RepoFiles } from "./pull-request.ts";
 
-/** What one config file sets up, as the pull request leaves it. */
+/** What one config file sets up. */
 export interface PromptSetup {
   file: string;
   config: Config;
   cases: TestCase[];
-  newPrompt: string;
+  prompt: string;
+}
+
+/** A setup as the pull request leaves it, with the prompt it had before. */
+export interface PromptChange extends PromptSetup {
   /** Undefined when none was found, usually because the prompt is new. */
   oldPrompt: string | undefined;
 }
 
-export async function readSetup(
+export async function readChange(
   pullRequest: PullRequest,
   file: string,
-): Promise<PromptSetup> {
+): Promise<PromptChange> {
   const { oldCommit, newCommit } = pullRequest;
+  const setup = await readSetup(pullRequest, newCommit, file);
+  return {
+    ...setup,
+    oldPrompt:
+      (await promptOfOldConfig(pullRequest, file)) ??
+      (await pullRequest.readFile(setup.config.prompt, oldCommit)),
+  };
+}
+
+export async function readSetup(
+  repo: RepoFiles,
+  commit: string,
+  file: string,
+): Promise<PromptSetup> {
   const read = async (path: string, askedBy = "") => {
-    const text = await pullRequest.readFile(path, newCommit);
+    const text = await repo.readFile(path, commit);
     if (text !== undefined) return text;
     throw new ConfigError(
       askedBy
@@ -46,10 +64,7 @@ export async function readSetup(
     file,
     config,
     cases,
-    newPrompt: await read(config.prompt, "prompt"),
-    oldPrompt:
-      (await promptOfOldConfig(pullRequest, file)) ??
-      (await pullRequest.readFile(config.prompt, oldCommit)),
+    prompt: await read(config.prompt, "prompt"),
   };
 }
 

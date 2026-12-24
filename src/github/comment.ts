@@ -1,10 +1,9 @@
+import { passed, type Run, runResults } from "../core/answers.ts";
 import {
   type ComparedCase,
   type ComparisonResult,
   MOST_MISSING_SHARE,
-  passed,
-  type Run,
-  runResults,
+  type OldAnswers,
 } from "../core/comparison.ts";
 import type { TestCase } from "../core/config.ts";
 import type { Grade } from "../core/grader.ts";
@@ -85,7 +84,7 @@ function renderResult(
   result: ComparisonResult,
   space: number,
 ): string {
-  const { verdict, cases, calls, failedCalls } = result;
+  const { verdict, cases, oldAnswers, calls, failedCalls } = result;
   const limit = config.biggest_ok_drop;
   const parts = [
     `## ${ICONS[verdict.check]} CryWolf: ${verdict.verdict}`,
@@ -118,6 +117,7 @@ ${renderUsage(cases)}`,
       `${failedCalls.length} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`,
     );
   }
+  parts.push(explainOldAnswers(oldAnswers));
 
   const runs = cases.flatMap((c) => [...c.old, ...c.new]);
   const models = new Set(runs.map((run) => run.answer.model));
@@ -190,6 +190,31 @@ function explain({ verdict, check, numbers }: Verdict, limit: number): string {
     case "Incomplete":
       return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
   }
+}
+
+function explainOldAnswers(answers: OldAnswers): string {
+  const made = "The old prompt's answers were made for this check";
+  const reused = "The old prompt's answers were reused from an earlier run.";
+  switch (answers.status) {
+    case "turned off":
+      return `${made}, because reuse is turned off.`;
+    case "none saved":
+      return `${made}, because none were saved for this prompt with these cases and settings.`;
+    case "call limit":
+      return `${made}. There were saved ones, but max_calls leaves no room to check whether they still hold.`;
+    case "new model":
+      return `${made}. There were saved ones, but a model with another name answers now.`;
+    case "new pass rate":
+      return `${made}. There were saved ones, but CryWolf reran ${counted(answers.rerunCases, "old case")}, and they passed more or less often than chance explains.`;
+    case "reused":
+      return answers.rerunCases > 0
+        ? `${reused} CryWolf reran ${counted(answers.rerunCases, "old case")} and found no clear difference.`
+        : `${reused} CryWolf tried to rerun a few old cases to see if they still hold, but those calls failed.`;
+  }
+}
+
+function counted(count: number, what: string): string {
+  return `${count} ${what}${count === 1 ? "" : "s"}`;
 }
 
 /** The biggest drops first, then the gains. Leaves out those that don't fit. */

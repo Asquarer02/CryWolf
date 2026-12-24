@@ -7,7 +7,11 @@ export interface Context {
   eventName: string;
   apiUrl: string;
   repo: { owner: string; repo: string };
+  /** For a push, the branch as `refs/heads/main`, and its new commit. */
+  ref: string;
+  sha: string;
   payload: {
+    repository?: { name: string; default_branch?: string };
     // Partly optional, because GitHub's own type only promises the number.
     pull_request?: {
       number: number;
@@ -19,12 +23,15 @@ export interface Context {
   };
 }
 
-export interface PullRequest {
+export interface RepoFiles {
+  /** Undefined when the commit has no such file. */
+  readFile(path: string, commit: string): Promise<string | undefined>;
+}
+
+export interface PullRequest extends RepoFiles {
   /** Where it branched off, so changes made on main since then don't count. */
   oldCommit: string;
   newCommit: string;
-  /** Undefined when the commit has no such file. */
-  readFile(path: string, commit: string): Promise<string | undefined>;
   /** Replaces CryWolf's earlier comment, or adds one if there is none. */
   writeComment(body: string): Promise<void>;
   /** Replaces CryWolf's earlier comment. Does nothing if there is none. */
@@ -35,6 +42,32 @@ export interface PullRequest {
 export function isFromFork({ payload }: Context): boolean {
   const { head, base } = payload.pull_request ?? {};
   return !head?.repo || head.repo.full_name !== base?.repo.full_name;
+}
+
+export function openRepo(
+  { apiUrl, repo }: Pick<Context, "apiUrl" | "repo">,
+  token: string,
+): RepoFiles {
+  const github = getOctokit(token, { baseUrl: apiUrl });
+  return {
+    async readFile(path, commit) {
+      try {
+        const { data } = await github.rest.repos.getContent({
+          ...repo,
+          path: posix.normalize(path),
+          ref: commit,
+        });
+        if (Array.isArray(data) || data.type !== "file") return undefined;
+        if (data.encoding !== "base64") {
+          throw new ConfigError(`${path} is too large. The limit is 1 MB.`);
+        }
+        return Buffer.from(data.content, "base64").toString("utf8");
+      } catch (error) {
+        if ((error as { status?: number }).status === 404) return undefined;
+        throw error;
+      }
+    },
+  };
 }
 
 /** `commentId` tells CryWolf's comment apart from those of its other setups. */
@@ -84,24 +117,7 @@ export async function openPullRequest(
   return {
     oldCommit: comparison.merge_base_commit.sha,
     newCommit: head.sha,
-
-    async readFile(path, commit) {
-      try {
-        const { data } = await github.rest.repos.getContent({
-          ...repo,
-          path: posix.normalize(path),
-          ref: commit,
-        });
-        if (Array.isArray(data) || data.type !== "file") return undefined;
-        if (data.encoding !== "base64") {
-          throw new ConfigError(`${path} is too large. The limit is 1 MB.`);
-        }
-        return Buffer.from(data.content, "base64").toString("utf8");
-      } catch (error) {
-        if ((error as { status?: number }).status === 404) return undefined;
-        throw error;
-      }
-    },
+    ...openRepo({ apiUrl, repo }, token),
 
     async writeComment(body) {
       await explainRefusal(async () => {

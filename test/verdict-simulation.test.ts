@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { seededRandom } from "../lab/seeded-random";
-import { type Run, runResults } from "../src/core/comparison";
+import { type Run, runResults } from "../src/core/answers";
 import { type CaseResults, decideVerdict, mean } from "../src/core/verdict";
 
 const RUNS = 3;
