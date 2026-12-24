@@ -1,71 +1,9 @@
 import { mkdtemp, readdir, readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import { runProviderTest } from "../lab/provider-test/provider-test.ts";
-
-type Reply = {
-  status?: number;
-  headers?: Record<string, string>;
-  body: unknown;
-};
-type Received = {
-  url: string;
-  authorization: string | undefined;
-  body: { model: string };
-};
-
-const closers: (() => void)[] = [];
-afterEach(() => {
-  for (const close of closers.splice(0)) close();
-});
-
-/** A stand-in provider: a real HTTP server that speaks the OpenAI chat format. */
-async function standInProvider(reply: (call: number) => Reply) {
-  const received: Received[] = [];
-  const server = createServer(async (request, response) => {
-    let raw = "";
-    for await (const chunk of request) raw += chunk;
-    received.push({
-      url: request.url ?? "",
-      authorization: request.headers.authorization,
-      body: JSON.parse(raw),
-    });
-    const { status = 200, headers = {}, body } = reply(received.length);
-    response.writeHead(status, {
-      "content-type": "application/json",
-      ...headers,
-    });
-    response.end(JSON.stringify(body));
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  closers.push(() => server.close());
-  return {
-    baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`,
-    received,
-  };
-}
-
-function answer(text: string, model = "writer-2026-01"): Reply {
-  return {
-    body: {
-      id: "x",
-      object: "chat.completion",
-      created: 0,
-      model,
-      choices: [
-        {
-          index: 0,
-          finish_reason: "stop",
-          message: { role: "assistant", content: text },
-        },
-      ],
-      usage: { prompt_tokens: 120, completion_tokens: 15, total_tokens: 135 },
-    },
-  };
-}
+import { answer, standInProvider } from "./stand-in-provider.ts";
 
 async function run(
   baseUrl: string,

@@ -14,7 +14,8 @@
     "typecheck": "tsc",
     "build": "esbuild src/main.ts --bundle --platform=node --target=node24 --outfile=dist/index.cjs",
     "study-data": "node lab/study-data/main.ts",
-    "provider-test": "node lab/provider-test/main.ts"
+    "provider-test": "node lab/provider-test/main.ts",
+    "noise-test": "node lab/noise-test/main.ts"
   },
   "dependencies": {
     "@actions/core": "3.0.1",

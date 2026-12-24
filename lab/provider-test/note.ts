@@ -1,6 +1,5 @@
+import { NEURONS_HEADER, quote } from "../note-parts.ts";
 import type { CallResult, TestResults } from "./provider-test.ts";
-
-const NEURONS_HEADER = "cf-ai-neurons";
 
 /** Builds the note from saved results only, so it cannot claim anything that was not measured. */
 export function writeNote({ skipped, calls }: TestResults): string {
@@ -120,14 +119,4 @@ function quotaFacts(calls: CallResult[]): string[] {
 function readYesNo(text: string): "yes" | "no" | null {
   const word = text.match(/[a-z]+/i)?.[0].toLowerCase();
   return word === "yes" || word === "no" ? word : null;
-}
-
-/** Model output is untrusted, so it goes in a code block that it cannot close. */
-function quote(text: string): string {
-  const longestRun = Math.max(
-    2,
-    ...(text.match(/`+/g) ?? []).map((run) => run.length),
-  );
-  const fence = "`".repeat(longestRun + 1);
-  return `${fence}text\n${text.trim()}\n${fence}`;
 }
