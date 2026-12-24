@@ -24,7 +24,7 @@ Run on 24 December 2026. The results come from [note.md](note.md), which the com
 
 - **Limits:** its key endpoint reported 50 free-model requests a day for our account. While we were testing, it also refused a call for passing 20 free requests a minute, and retries counted towards that. Neither figure is in `results.json`.
 - **Gemma 4:** the refusal came from a pool shared with other users, not from our own limit, so it may work at another time.
-- **Nemotron:** it is a reasoning model, so it needs room to think. With a limit of 300 tokens it ran out before writing any message; with 1,500 it answered every time.
+- **Nemotron:** it is a reasoning model, so it needs room to think. In an earlier run, not saved here, a limit of 300 tokens ran out before it wrote any message. With 1,500 it answered every time.
 - **Use:** good enough for a small second opinion, but too limited for the main experiment.
 
 ## Mistral
