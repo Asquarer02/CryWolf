@@ -36,6 +36,8 @@ There is no checkout step, because CryWolf reads the files it needs through GitH
 | `config`         | `crywolf.yml`            | The config file. For several prompts, one file per line                              |
 | `github_token`   | the workflow's own token | Reads the files and writes the comment                                               |
 
+All config files share the two keys. If `grader_api_key` is set, every grader gets it, so prompts whose graders are at different providers need a workflow step each. Without it, `api_key` is used if the grader and the model have the same host.
+
 Leave `github_token` alone unless you use a GitHub App. With a personal token, CryWolf can't recognise its own comment and adds a new one on every push.
 
 Pull requests from forks are skipped, because GitHub doesn't share secrets with them. Dependabot's don't get your Actions secrets either, so they fail if they change a prompt.
@@ -134,7 +136,7 @@ grader:
 - **Code checks run first.** An answer that fails one is not sent to the grader.
 - **The grader sees** the input, the facts, the answer and the questions. It isn't told whether the old or the new prompt wrote the answer.
 - **An answer can try to talk the grader into a yes.** The grader is told to treat it as text to judge, but no model resists this every time.
-- **Replies must be a plain yes or no per question.** CryWolf asks up to three times. If the reply still can't be read, the answer is left out, not counted as failed.
+- **Replies must be a plain yes or no per question.** CryWolf asks up to three times. If the reply still can't be read, the answer is left out, not counted as failed. Many failed gradings can still lower a pass rate, because answers that failed a code check stay in.
 - **`max_tokens`** needs room for models that reason before they reply. 1,500 was enough in our tests.
 
 ## What gets compared

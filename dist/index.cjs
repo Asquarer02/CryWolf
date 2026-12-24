@@ -57561,11 +57561,12 @@ Reply with one line per question: its number, then "Yes" or "No". Write nothing 
 }
 var BLOCKS = ["input", "facts", "answer"];
 function blocksFor(texts) {
-  const all = texts.join("\n").toLowerCase();
+  const all = texts.join("\n");
+  const isTaken = (suffix2) => new RegExp(`<\\s*/?\\s*(${BLOCKS.join("|")})${suffix2}(?![\\w-])`, "i").test(
+    all
+  );
   let suffix = "";
-  for (let n = 2; BLOCKS.some((name) => all.includes(`${name}${suffix}>`)); n += 1) {
-    suffix = `-${n}`;
-  }
+  for (let n = 2; isTaken(suffix); n += 1) suffix = `-${n}`;
   return (name, text2) => `<${name}${suffix}>
 ${text2}
 </${name}${suffix}>`;
@@ -63977,14 +63978,26 @@ ${renderAnswer("New", compared.testCase, compared.new, !dropped)}
 
 </details>`;
 }
-function renderFailedQuestions({ testCase, ...runs }) {
-  const failed = testCase.questions.flatMap((question) => {
-    const [before, now] = [runs.old, runs.new].map(
-      (side) => side.filter((run) => failedQuestions(testCase, run).includes(question)).length
-    );
-    return before || now ? [`<li>${code(question)}: ${before} old, ${now} new</li>`] : [];
+function renderFailedQuestions(compared) {
+  const { questions } = compared.testCase;
+  const failed = questions.flatMap((question, n) => {
+    const old = countNo(compared.old, n);
+    const now = countNo(compared.new, n);
+    if (old.no + now.no === 0) return [];
+    const sides = [
+      old.graded > 0 ? `no for ${old.no} of ${old.graded} old` : "none of the old were graded",
+      now.graded > 0 ? `${old.graded > 0 ? "" : "no for "}${now.no} of ${now.graded} new` : "none of the new were graded"
+    ];
+    return [`<li>${code(question)}: ${sides.join(", ")}</li>`];
   });
-  return failed.length > 0 ? `<p>Answers that got a no from the grader:</p><ul>${failed.join("")}</ul>` : "";
+  return failed.length > 0 ? `<p>Questions that got a no from the grader:</p><ul>${failed.join("")}</ul>` : "";
+}
+function countNo(runs, question) {
+  const grades = runs.flatMap(({ grade }) => grade ?? []);
+  return {
+    graded: grades.length,
+    no: grades.filter(({ answers }) => !answers[question]).length
+  };
 }
 function failedQuestions({ questions }, { grade }) {
   return grade ? questions.filter((_, n) => !grade.answers[n]) : [];
