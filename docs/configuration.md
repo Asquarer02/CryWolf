@@ -107,7 +107,7 @@ Spaces and line breaks around an answer are ignored.
 - **Old** is the prompt where the pull request branched off, and **new** is the prompt at its latest commit. Changes made on `main` since then don't count.
 - Both use the cases, model and settings of the pull request.
 - If the pull request points the config at another prompt file, the old file is compared with the new one.
-- A new prompt has nothing to be compared with, so no calls are made.
+- A new prompt has nothing to be compared with, so no calls are made. The same happens if you move the config file and change the prompt in one pull request, so move the config on its own first.
 - Changing only the cases or the config doesn't start a check.
 
 The check takes `cases × runs × 2` model calls, plus up to four retries for a call that fails. [How CryWolf decides](statistics.md) explains the verdict.

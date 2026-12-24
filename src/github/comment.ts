@@ -27,7 +27,7 @@ export function renderError(message: string, commit: string): string {
 ${renderFooter(commit)}`;
 }
 
-/** One changed prompt. A new prompt has no result, as there was nothing to compare. */
+/** One changed prompt. Without an old version there is no result. */
 export interface Outcome {
   setup: PromptSetup;
   result: ComparisonResult | undefined;
@@ -37,7 +37,7 @@ export function renderComment(outcomes: Outcome[], commit: string): string {
   const footer = renderFooter(commit);
   const space = (LONGEST_COMMENT - footer.length) / outcomes.length;
   const sections = outcomes.map(({ setup, result }) =>
-    result ? renderResult(setup, result, space) : renderNewPrompt(setup),
+    result ? renderResult(setup, result, space) : renderNoOldPrompt(setup),
   );
   return [...sections, footer].join("\n\n");
 }
@@ -58,10 +58,10 @@ export function summarise(
   return `${prompt}: ${verdict.verdict}${change}`;
 }
 
-function renderNewPrompt({ config }: PromptSetup): string {
+function renderNoOldPrompt({ config }: PromptSetup): string {
   return `## CryWolf: nothing to compare
 
-<p>${code(config.prompt)} is new, so there is no old version to compare it with.</p>`;
+<p>No old version of ${code(config.prompt)} was found, so its answers were not checked. That is normal for a new prompt. If you moved the config file and changed the prompt together, move the config in a pull request of its own first.</p>`;
 }
 
 function renderResult(
@@ -93,7 +93,7 @@ function renderResult(
           ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed"
           : `${rounded(detectable)} points`
       }
-- **Your limit:** ${rounded(limit)} points`,
+- **Your limit:** ${limit} points`,
     );
   }
   if (failedCalls.length > 0) {
@@ -119,7 +119,7 @@ function renderResult(
 }
 
 function explain({ verdict, check, numbers }: Verdict, limit: number): string {
-  const yourLimit = `your limit of ${rounded(limit)} points`;
+  const yourLimit = `your limit of ${limit} points`;
   switch (verdict) {
     case "Worse":
       return `the drop is unlikely to be chance, and it is at or over ${yourLimit}.`;
@@ -141,7 +141,7 @@ function explain({ verdict, check, numbers }: Verdict, limit: number): string {
   }
 }
 
-/** The biggest drops first, then the gains, for as long as they fit. */
+/** The biggest drops first, then the gains. Leaves out those that don't fit. */
 function renderChangedCases(cases: ComparedCase[], space: number): string {
   const changed = cases
     .map((compared, index) => ({
@@ -160,7 +160,7 @@ function renderChangedCases(cases: ComparedCase[], space: number): string {
   const shown: string[] = [];
   for (const each of changed) {
     const block = renderCase(each);
-    if (block.length > left) break;
+    if (block.length > left) continue;
     left -= block.length;
     shown.push(block);
   }

@@ -94,8 +94,8 @@ export function parseConfig(source: string, file: string): Config {
 
 /**
  * The model's address, with each `${NAME}` filled in from `env`, because some
- * providers put an account id there. Only ask for it when the model is needed:
- * GitHub withholds secrets from some pull requests.
+ * providers put an account id there. Only ask for it when the model is needed,
+ * because those variables aren't always there.
  */
 export function modelAddress(
   { model }: Config,
