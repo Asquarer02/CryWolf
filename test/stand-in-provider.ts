@@ -1,9 +1,12 @@
+import { setTimeout } from "node:timers/promises";
 import { localServer } from "./local-server.ts";
 
 export type Reply = {
   status?: number;
   headers?: Record<string, string>;
   body: unknown;
+  /** How long the provider takes to reply. */
+  delayMs?: number;
 };
 export type Received = {
   url: string;
@@ -25,7 +28,13 @@ export async function standInProvider(
       body: JSON.parse(raw),
     };
     received.push(call);
-    const { status = 200, headers = {}, body } = reply(received.length, call);
+    const {
+      status = 200,
+      headers = {},
+      body,
+      delayMs = 0,
+    } = reply(received.length, call);
+    if (delayMs > 0) await setTimeout(delayMs);
     response.writeHead(status, {
       "content-type": "application/json",
       ...headers,
@@ -35,7 +44,15 @@ export async function standInProvider(
   return { baseUrl: `${origin}/v1`, received };
 }
 
-export function answer(text: string, model = "writer-2026-01"): Reply {
+export function answer(
+  text: string,
+  model = "writer-2026-01",
+  usage: object | null = {
+    prompt_tokens: 120,
+    completion_tokens: 15,
+    total_tokens: 135,
+  },
+): Reply {
   return {
     body: {
       id: "x",
@@ -49,7 +66,7 @@ export function answer(text: string, model = "writer-2026-01"): Reply {
           message: { role: "assistant", content: text },
         },
       ],
-      usage: { prompt_tokens: 120, completion_tokens: 15, total_tokens: 135 },
+      usage,
     },
   };
 }

@@ -125,12 +125,7 @@ export function createModelClient(settings: ModelSettings): ModelClient {
         return {
           text: hideOwnKey(text),
           model: completion.model ? hideOwnKey(completion.model) : null,
-          tokens: completion.usage
-            ? {
-                input: completion.usage.prompt_tokens,
-                output: completion.usage.completion_tokens,
-              }
-            : null,
+          tokens: readTokens(completion.usage),
           responseTimeMs,
           finishReason: finishReason && hideOwnKey(finishReason),
           attempts,
@@ -147,6 +142,16 @@ export function createModelClient(settings: ModelSettings): ModelClient {
       }
     },
   };
+}
+
+/** Null unless both counts are there. Not every compatible provider sends them. */
+function readTokens(
+  usage: Partial<OpenAI.CompletionUsage> | null | undefined,
+): ModelAnswer["tokens"] {
+  const { prompt_tokens: input, completion_tokens: output } = usage ?? {};
+  return typeof input === "number" && typeof output === "number"
+    ? { input, output }
+    : null;
 }
 
 /** OpenRouter puts the reason from the provider behind it in `metadata.raw`. */

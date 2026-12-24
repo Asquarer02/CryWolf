@@ -242,7 +242,7 @@ function passRate(results: boolean[]): number {
   return (100 * results.filter(Boolean).length) / results.length;
 }
 
-function mean(values: number[]): number {
+export function mean(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
