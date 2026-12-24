@@ -1,12 +1,20 @@
 import {
   type ComparedCase,
   type ComparisonResult,
+  MOST_MISSING_SHARE,
   passed,
   type Run,
+  runResults,
 } from "../core/comparison.ts";
 import type { TestCase } from "../core/config.ts";
+import type { Grade } from "../core/grader.ts";
 import { compareUsage, type Usage } from "../core/usage.ts";
-import type { Verdict } from "../core/verdict.ts";
+import {
+  mean,
+  type RunResult,
+  type Verdict,
+  type VerdictNumbers,
+} from "../core/verdict.ts";
 import { shorten } from "../untrusted-text.ts";
 import type { PromptSetup } from "./changed-prompts.ts";
 
@@ -54,11 +62,16 @@ export function summarise(
   prompt: string,
   { verdict }: ComparisonResult,
 ): string {
-  const { numbers } = verdict;
+  const numbers = trustedNumbers(verdict);
   const change = numbers
     ? ` (${percent(numbers.oldPassRate)} before, ${percent(numbers.newPassRate)} now)`
     : "";
   return `${prompt}: ${verdict.verdict}${change}`;
+}
+
+/** With too many answers missing, what is left could look like a real result. */
+function trustedNumbers({ verdict, numbers }: Verdict): VerdictNumbers | null {
+  return verdict === "Incomplete" ? null : numbers;
 }
 
 function renderNoOldPrompt({ config }: PromptSetup): string {
@@ -79,7 +92,7 @@ function renderResult(
     `<p>${code(config.prompt)}: ${explain(verdict, limit)}</p>`,
   ];
 
-  const { numbers } = verdict;
+  const numbers = trustedNumbers(verdict);
   if (numbers) {
     const { low, high } = numbers.interval;
     const detectable = numbers.smallestDetectableDrop;
@@ -102,14 +115,14 @@ ${renderUsage(cases)}`,
   }
   if (failedCalls.length > 0) {
     parts.push(
-      `${failedCalls.length} of ${calls} model calls failed. They are left out, not counted as failed answers. The log says why.`,
+      `${failedCalls.length} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`,
     );
   }
 
   const runs = cases.flatMap((c) => [...c.old, ...c.new]);
   const models = new Set(runs.map((run) => run.answer.model));
   const graders = new Set(
-    runs.flatMap(({ grade }) => (grade ? [grade.reply.model] : [])),
+    runs.flatMap((run) => gradeOf(run)?.reply.model ?? []),
   );
   const about = [
     `${cases.length} cases`,
@@ -175,17 +188,21 @@ function explain({ verdict, check, numbers }: Verdict, limit: number): string {
     case "Not enough tests":
       return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
     case "Incomplete":
-      return "model calls failed, and no case has an answer from both prompts.";
+      return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
   }
 }
 
 /** The biggest drops first, then the gains. Leaves out those that don't fit. */
 function renderChangedCases(cases: ComparedCase[], space: number): string {
+  const old = runResults(cases.map((c) => c.old));
+  const now = runResults(cases.map((c) => c.new));
+  const passShare = (results: RunResult[] | undefined) =>
+    mean((results ?? []).map(Number));
   const changed = cases
     .map((compared, index) => ({
       ...compared,
       name: `Case ${index + 1}${compared.testCase.name ? `: ${compared.testCase.name}` : ""}`,
-      change: passShare(compared.new) - passShare(compared.old),
+      change: passShare(now?.[index]) - passShare(old?.[index]),
     }))
     // A case with no answers on one side has no change to show.
     .filter(({ change }) => Math.abs(change) > 1e-9)
@@ -251,14 +268,19 @@ function renderFailedQuestions(compared: ComparedCase): string {
 }
 
 function countNo(runs: Run[], question: number) {
-  const grades = runs.flatMap(({ grade }) => grade ?? []);
+  const grades = runs.flatMap((run) => gradeOf(run) ?? []);
   return {
     graded: grades.length,
     no: grades.filter(({ answers }) => !answers[question]).length,
   };
 }
 
-function failedQuestions({ questions }: TestCase, { grade }: Run): string[] {
+function gradeOf({ grade }: Run): Grade | undefined {
+  return grade === "failed" ? undefined : grade;
+}
+
+function failedQuestions({ questions }: TestCase, run: Run): string[] {
+  const grade = gradeOf(run);
   return grade ? questions.filter((_, n) => !grade.answers[n]) : [];
 }
 
@@ -283,11 +305,9 @@ function renderAnswer(
 }
 
 function count(runs: Run[]): string {
-  return `${runs.filter(passed).length} of ${runs.length}`;
-}
-
-function passShare(runs: Run[]): number {
-  return runs.filter(passed).length / runs.length;
+  const ungraded = runs.filter((run) => run.grade === "failed").length;
+  const note = ungraded > 0 ? ` (${ungraded} could not be graded)` : "";
+  return `${runs.filter(passed).length} of ${runs.length}${note}`;
 }
 
 /** A short piece of untrusted text on one line. GitHub makes no links inside `<code>`. */

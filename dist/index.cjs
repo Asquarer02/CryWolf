@@ -57411,9 +57411,21 @@ var ModelCallError = class extends Error {
     this.limits = details.limits;
   }
 };
-var EmptyAnswerError = class extends ModelCallError {
+var UnusableReplyError = class extends ModelCallError {
 };
-var MAX_RETRIES = 4;
+async function askUntilUsable(call, tries = 3) {
+  let attempts = 0;
+  for (let tried = 1; ; tried += 1) {
+    try {
+      return await call({ maxAttempts: MAX_ATTEMPTS - attempts });
+    } catch (error3) {
+      if (!(error3 instanceof UnusableReplyError)) throw error3;
+      attempts += error3.attempts;
+      if (tried >= tries || attempts >= MAX_ATTEMPTS) throw error3;
+    }
+  }
+}
+var MAX_ATTEMPTS = 5;
 var TIMEOUT_MS = 6e4;
 var LONGEST_WAIT_MS = 6e4;
 var LIMIT_HEADER = /rate-?limit|retry-after|neuron/i;
@@ -57423,7 +57435,6 @@ function createModelClient(settings) {
   const client = new OpenAI({
     apiKey: settings.apiKey,
     baseURL: settings.baseUrl,
-    maxRetries: MAX_RETRIES,
     timeout: TIMEOUT_MS
   });
   const hideOwnKey = (text2) => settings.apiKey.length >= 8 ? text2.replaceAll(settings.apiKey, HIDDEN) : text2;
@@ -57445,7 +57456,10 @@ function createModelClient(settings) {
         return correctForRetries(response, body);
       };
       try {
-        const completion = await client.withOptions({ fetch: measuredFetch }).chat.completions.create({
+        const completion = await client.withOptions({
+          fetch: measuredFetch,
+          maxRetries: (options.maxAttempts ?? MAX_ATTEMPTS) - 1
+        }).chat.completions.create({
           model: settings.model,
           messages: [{ role: "user", content: prompt }],
           ...options.maxTokens !== void 0 && {
@@ -57456,7 +57470,7 @@ function createModelClient(settings) {
         const text2 = choice?.message?.content ?? "";
         const finishReason = choice?.finish_reason ?? null;
         if (text2.trim() === "") {
-          throw new EmptyAnswerError(
+          throw new UnusableReplyError(
             hideAnyKey(
               `The model gave an empty answer (finish reason: ${finishReason ?? "unknown"})`
             ),
@@ -57473,7 +57487,7 @@ function createModelClient(settings) {
           limits
         };
       } catch (error3) {
-        if (error3 instanceof EmptyAnswerError) throw error3;
+        if (error3 instanceof UnusableReplyError) throw error3;
         throw new ModelCallError(hideAnyKey(describeError(error3)), {
           status: error3 instanceof OpenAI.APIError ? error3.status : void 0,
           attempts,
@@ -57517,26 +57531,19 @@ function statusOfErrorBody(body) {
     const code2 = Number(error3.code);
     return code2 >= 400 && code2 <= 599 ? code2 : 502;
   } catch {
-    return void 0;
+    return 502;
   }
 }
 
 // src/core/grader.ts
-async function gradeAnswer(grader, request2, { tries = 3, ...options } = {}) {
+async function gradeAnswer(grader, request2, { tries, ...options } = {}) {
   const prompt = writePrompt(request2);
-  for (let tried = 1; ; tried += 1) {
-    try {
-      const reply = await grader.ask(prompt, options);
-      const answers = readAnswers(reply, request2.questions.length);
-      return { answers, passed: answers.every(Boolean), reply };
-    } catch (error3) {
-      const unreadable = error3 instanceof UnreadableReplyError || error3 instanceof EmptyAnswerError;
-      if (!unreadable || tried >= tries) throw error3;
-    }
-  }
+  return askUntilUsable(async (limit2) => {
+    const reply = await grader.ask(prompt, { ...options, ...limit2 });
+    const answers = readAnswers(reply, request2.questions.length);
+    return { answers, passed: answers.every(Boolean), reply };
+  }, tries);
 }
-var UnreadableReplyError = class extends ModelCallError {
-};
 function writePrompt({
   input,
   facts,
@@ -57586,10 +57593,10 @@ function readAnswers(reply, count2) {
   ).filter((answer) => answer !== void 0);
   if (lines.length === count2 && answers.length === count2) return answers;
   const start = JSON.stringify(reply.text.slice(0, 200));
-  throw new UnreadableReplyError(
-    `The grader's reply was unreadable: ${start}`,
-    { attempts: reply.attempts, limits: reply.limits }
-  );
+  throw new UnusableReplyError(`The grader's reply was unreadable: ${start}`, {
+    attempts: reply.attempts,
+    limits: reply.limits
+  });
 }
 
 // src/core/run-all.ts
@@ -57728,7 +57735,7 @@ function seededRandomBits() {
   };
 }
 function passRate(results) {
-  return 100 * results.filter(Boolean).length / results.length;
+  return 100 * mean(results.map(Number));
 }
 function mean(values) {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -57749,6 +57756,7 @@ function planCalls({
     toGrade: withQuestions.length * answersPerCase
   };
 }
+var MOST_MISSING_SHARE = 0.2;
 async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, { writer, grader }) {
   const compared = cases.map((testCase) => ({
     testCase,
@@ -57757,46 +57765,83 @@ async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, 
   }));
   const failedCalls = [];
   let calls = 0;
-  const collect = async (prompt, testCase, runs) => {
-    const { input, facts, checks, questions } = testCase;
-    try {
+  const planned = cases.length * config2.runs;
+  const isTooMany = (missing) => missing / planned > MOST_MISSING_SHARE;
+  const lost = { old: 0, new: 0 };
+  const collect = async (side, { testCase, ...runs }) => {
+    const prompt = side === "old" ? oldPrompt : newPrompt;
+    const attempt = async (call) => {
+      if (isTooMany(lost.old) || isTooMany(lost.new)) return void 0;
       calls += 1;
-      const answer = await writer.ask(fillIn(prompt, input), {
-        maxTokens: config2.model.max_tokens
-      });
-      const run = { answer, problems: findProblems(answer.text, checks) };
-      if (questions.length > 0 && run.problems.length === 0) {
-        if (!grader) throw new Error("A case has questions, but no grader");
-        calls += 1;
-        run.grade = await gradeAnswer(
+      try {
+        return await call();
+      } catch (error3) {
+        if (!(error3 instanceof ModelCallError)) throw error3;
+        failedCalls.push(error3.message);
+        lost[side] += 1;
+        return void 0;
+      }
+    };
+    const { input, facts, checks, questions } = testCase;
+    const answer = await attempt(
+      () => askUntilUsable(
+        (limit2) => writer.ask(fillIn(prompt, input), {
+          maxTokens: config2.model.max_tokens,
+          ...limit2
+        })
+      )
+    );
+    if (!answer) return;
+    const run = { answer, problems: findProblems(answer.text, checks) };
+    if (questions.length > 0 && run.problems.length === 0) {
+      if (!grader) throw new Error("A case has questions, but no grader");
+      run.grade = await attempt(
+        () => gradeAnswer(
           grader,
           { input, facts, answer: answer.text, questions },
           { maxTokens: config2.grader?.max_tokens }
-        );
-      }
-      runs.push(run);
-    } catch (error3) {
-      if (!(error3 instanceof ModelCallError)) throw error3;
-      failedCalls.push(error3.message);
+        )
+      ) ?? "failed";
     }
+    runs[side].push(run);
   };
   const tasks = Array.from(
     { length: config2.runs },
-    () => compared.flatMap((c) => [
-      () => collect(oldPrompt, c.testCase, c.old),
-      () => collect(newPrompt, c.testCase, c.new)
-    ])
+    () => compared.flatMap((c) => [() => collect("old", c), () => collect("new", c)])
   ).flat();
   await runAll(tasks);
-  const comparable = compared.some((c) => c.old.length > 0 && c.new.length > 0);
+  const old = runResults(compared.map((c) => c.old));
+  const now = runResults(compared.map((c) => c.new));
   const verdict = decideVerdict(
-    compared.map((c) => ({ old: c.old.map(passed), new: c.new.map(passed) })),
-    { biggestOkDrop: config2.biggest_ok_drop, incomplete: !comparable }
+    compared.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
+    {
+      biggestOkDrop: config2.biggest_ok_drop,
+      incomplete: isTooMany(lost.old) || isTooMany(lost.new) || !old || !now
+    }
   );
   return { verdict, cases: compared, calls, failedCalls };
 }
-function passed(run) {
-  return run.problems.length === 0 && run.grade?.passed !== false;
+function passed({ problems, grade }) {
+  if (problems.length > 0) return false;
+  if (grade === "failed") return void 0;
+  return grade?.passed ?? true;
+}
+function runResults(cases) {
+  const overall = yesShare(cases.flat());
+  const results = [];
+  for (const runs of cases) {
+    const estimate = yesShare(runs) ?? overall;
+    const known = runs.flatMap((run) => passed(run) ?? estimate ?? []);
+    if (known.length < runs.length) return void 0;
+    results.push(known);
+  }
+  return results;
+}
+function yesShare(runs) {
+  const grades = runs.flatMap(
+    ({ grade }) => grade && grade !== "failed" ? [Number(grade.passed)] : []
+  );
+  return grades.length > 0 ? mean(grades) : void 0;
 }
 function fillIn(prompt, input) {
   const filled = prompt.replaceAll(/\{\{\s*input\s*\}\}/g, () => input);
@@ -64264,9 +64309,12 @@ function renderFooter(commit) {
   return `<p><sub>Checked at ${commit}</sub></p>`;
 }
 function summarise(prompt, { verdict }) {
-  const { numbers } = verdict;
+  const numbers = trustedNumbers(verdict);
   const change = numbers ? ` (${percent(numbers.oldPassRate)} before, ${percent(numbers.newPassRate)} now)` : "";
   return `${prompt}: ${verdict.verdict}${change}`;
+}
+function trustedNumbers({ verdict, numbers }) {
+  return verdict === "Incomplete" ? null : numbers;
 }
 function renderNoOldPrompt({ config: config2 }) {
   return `## CryWolf: nothing to compare
@@ -64280,7 +64328,7 @@ function renderResult({ config: config2 }, result, space) {
     `## ${ICONS[verdict.check]} CryWolf: ${verdict.verdict}`,
     `<p>${code(config2.prompt)}: ${explain(verdict, limit2)}</p>`
   ];
-  const { numbers } = verdict;
+  const numbers = trustedNumbers(verdict);
   if (numbers) {
     const { low, high } = numbers.interval;
     const detectable = numbers.smallestDetectableDrop;
@@ -64299,13 +64347,13 @@ ${renderUsage(cases)}`,
   }
   if (failedCalls.length > 0) {
     parts.push(
-      `${failedCalls.length} of ${calls} model calls failed. They are left out, not counted as failed answers. The log says why.`
+      `${failedCalls.length} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`
     );
   }
   const runs = cases.flatMap((c) => [...c.old, ...c.new]);
   const models = new Set(runs.map((run) => run.answer.model));
   const graders = new Set(
-    runs.flatMap(({ grade }) => grade ? [grade.reply.model] : [])
+    runs.flatMap((run) => gradeOf(run)?.reply.model ?? [])
   );
   const about = [
     `${cases.length} cases`,
@@ -64359,14 +64407,17 @@ function explain({ verdict, check, numbers }, limit2) {
     case "Not enough tests":
       return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
     case "Incomplete":
-      return "model calls failed, and no case has an answer from both prompts.";
+      return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
   }
 }
 function renderChangedCases(cases, space) {
+  const old = runResults(cases.map((c) => c.old));
+  const now = runResults(cases.map((c) => c.new));
+  const passShare = (results) => mean((results ?? []).map(Number));
   const changed = cases.map((compared, index) => ({
     ...compared,
     name: `Case ${index + 1}${compared.testCase.name ? `: ${compared.testCase.name}` : ""}`,
-    change: passShare(compared.new) - passShare(compared.old)
+    change: passShare(now?.[index]) - passShare(old?.[index])
   })).filter(({ change }) => Math.abs(change) > 1e-9).sort((a, b) => a.change - b.change);
   if (changed.length === 0) return "No case changed.";
   const title = `### ${changed.length} of ${cases.length} cases changed`;
@@ -64409,13 +64460,17 @@ function renderFailedQuestions(compared) {
   return failed.length > 0 ? `<p>Questions that got a no from the grader:</p><ul>${failed.join("")}</ul>` : "";
 }
 function countNo(runs, question) {
-  const grades = runs.flatMap(({ grade }) => grade ?? []);
+  const grades = runs.flatMap((run) => gradeOf(run) ?? []);
   return {
     graded: grades.length,
     no: grades.filter(({ answers }) => !answers[question]).length
   };
 }
-function failedQuestions({ questions }, { grade }) {
+function gradeOf({ grade }) {
+  return grade === "failed" ? void 0 : grade;
+}
+function failedQuestions({ questions }, run) {
+  const grade = gradeOf(run);
   return grade ? questions.filter((_, n) => !grade.answers[n]) : [];
 }
 function renderAnswer(side, testCase, runs, showPass) {
@@ -64428,10 +64483,9 @@ function renderAnswer(side, testCase, runs, showPass) {
 <pre>${escapeText(shorten(run.answer.text, LONGEST_ANSWER))}</pre>`;
 }
 function count(runs) {
-  return `${runs.filter(passed).length} of ${runs.length}`;
-}
-function passShare(runs) {
-  return runs.filter(passed).length / runs.length;
+  const ungraded = runs.filter((run) => run.grade === "failed").length;
+  const note = ungraded > 0 ? ` (${ungraded} could not be graded)` : "";
+  return `${runs.filter(passed).length} of ${runs.length}${note}`;
 }
 function code(text2) {
   const line = text2.replaceAll(/\s+/g, " ");
