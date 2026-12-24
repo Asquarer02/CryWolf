@@ -12,7 +12,11 @@ You need Node 24. Run `npm ci` once, then:
 
 GitHub runs the action straight from `dist/`, so run `npm run build` and commit the result whenever you change `src/`, the version or a dependency. CI fails if `dist/` is out of date.
 
-Tests run the whole action through `runAction` and replace only the outside world, such as the GitHub runner. See `test/action.test.ts`. Lab commands are tested the same way, through the function behind the command and with a stand-in provider.
+Tests run the whole action through `runAction` and replace only the outside world: the GitHub runner, GitHub's API and the model provider. See `test/action.test.ts`. Lab commands are tested the same way, through the function behind the command and with a stand-in provider.
+
+[docs/configuration.md](docs/configuration.md) describes the config, the cases and the workflow. Update it when you change them.
+
+`src/core/` knows nothing about GitHub, so the lab can use it too. `src/github/` finds the changed prompts and writes the comment, and `src/action.ts` joins the two.
 
 The verdict statistics are also tested directly, because checking the false alarm rate takes thousands of comparisons. [docs/statistics.md](docs/statistics.md) explains the method.
 

@@ -1,5 +1,14 @@
 name: CryWolf
 description: Know when your prompt really got worse.
+inputs:
+  api_key:
+    description: The key for your model provider. Pass it from a repository secret.
+  config:
+    description: The config file. For several prompts, list one file per line.
+    default: crywolf.yml
+  github_token:
+    description: Reads the changed files and writes the comment.
+    default: ${{ github.token }}
 runs:
   using: node24
   main: dist/index.cjs

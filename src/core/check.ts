@@ -1,0 +1,106 @@
+import { findProblems } from "./checks.ts";
+import type { Config, TestCase } from "./config.ts";
+import {
+  type ModelAnswer,
+  ModelCallError,
+  type ModelClient,
+} from "./model-client.ts";
+import { decideVerdict, type Verdict } from "./verdict.ts";
+
+export interface Comparison {
+  oldPrompt: string;
+  newPrompt: string;
+  cases: TestCase[];
+  config: Config;
+}
+
+/** One answer. It passes only if there is no problem with it. */
+export interface Run {
+  answer: ModelAnswer;
+  problems: string[];
+}
+
+/** A case with its answers from both prompts. Failed calls leave no run. */
+export interface CheckedCase {
+  testCase: TestCase;
+  old: Run[];
+  new: Run[];
+}
+
+export interface CheckResult {
+  verdict: Verdict;
+  cases: CheckedCase[];
+  /** How many calls were made, not counting retries. */
+  calls: number;
+  /** Why each call without an answer failed. */
+  failedCalls: string[];
+}
+
+/** Few enough for free plans, and saves most of the waiting. */
+const CALLS_AT_ONCE = 4;
+
+/** Runs both prompts on every case and decides whether the new one got worse. */
+export async function checkPrompt(
+  { oldPrompt, newPrompt, cases, config }: Comparison,
+  writer: ModelClient,
+): Promise<CheckResult> {
+  const checked: CheckedCase[] = cases.map((testCase) => ({
+    testCase,
+    old: [],
+    new: [],
+  }));
+  const failedCalls: string[] = [];
+
+  const collect = async (
+    prompt: string,
+    { input, checks }: TestCase,
+    runs: Run[],
+  ) => {
+    try {
+      const answer = await writer.ask(fillIn(prompt, input), {
+        maxTokens: config.model.max_tokens,
+      });
+      runs.push({ answer, problems: findProblems(answer.text, checks) });
+    } catch (error) {
+      if (!(error instanceof ModelCallError)) throw error;
+      failedCalls.push(error.message);
+    }
+  };
+  // Old and new take turns, so provider trouble hits both alike.
+  const calls = Array.from({ length: config.runs }, () =>
+    checked.flatMap((c) => [
+      () => collect(oldPrompt, c.testCase, c.old),
+      () => collect(newPrompt, c.testCase, c.new),
+    ]),
+  ).flat();
+  await runAll(calls, CALLS_AT_ONCE);
+
+  const comparable = checked.some((c) => c.old.length > 0 && c.new.length > 0);
+  const verdict = decideVerdict(
+    checked.map((c) => ({ old: c.old.map(passed), new: c.new.map(passed) })),
+    { biggestOkDrop: config.biggest_ok_drop, incomplete: !comparable },
+  );
+  return { verdict, cases: checked, calls: calls.length, failedCalls };
+}
+
+export function passed(run: Run): boolean {
+  return run.problems.length === 0;
+}
+
+/** Puts the input where the prompt says `{{input}}`, or else after the prompt. */
+function fillIn(prompt: string, input: string): string {
+  const filled = prompt.replaceAll(/\{\{\s*input\s*\}\}/g, () => input);
+  return filled === prompt ? `${prompt.trimEnd()}\n\n${input}` : filled;
+}
+
+async function runAll(
+  tasks: (() => Promise<void>)[],
+  atOnce: number,
+): Promise<void> {
+  const queue = tasks.values();
+  await Promise.all(
+    Array.from({ length: atOnce }, async () => {
+      for (const task of queue) await task();
+    }),
+  );
+}

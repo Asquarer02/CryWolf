@@ -1,0 +1,165 @@
+import { parse } from "yaml";
+import * as z from "zod";
+
+/** A mistake in the user's own setup. The message says where to fix it. */
+export class ConfigError extends Error {
+  override name = "ConfigError";
+}
+
+export type Environment = Record<string, string | undefined>;
+
+const text = z.string().min(1);
+const oneOrMore = z
+  .union([text, z.array(text).min(1)], {
+    error: (issue) =>
+      issue.input === undefined
+        ? undefined
+        : "must be text or a list of texts. Put numbers in quotes",
+  })
+  .transform((value) => [value].flat());
+
+const configSchema = z.strictObject({
+  prompt: text,
+  cases: text,
+  model: z.strictObject({
+    base_url: text,
+    name: text,
+    max_tokens: z.int().min(1).optional(),
+  }),
+  runs: z.int().min(1).default(3),
+  /** In points, from 0 to 100. */
+  biggest_ok_drop: z.number().min(0).max(100).default(10),
+});
+
+const checksSchema = z
+  .strictObject({
+    contains: oneOrMore.optional(),
+    matches: oneOrMore
+      .superRefine((patterns, context) => {
+        for (const pattern of patterns) {
+          try {
+            new RegExp(pattern);
+          } catch (error) {
+            context.addIssue(
+              `is not a valid pattern: ${(error as Error).message}`,
+            );
+          }
+        }
+      })
+      .optional(),
+    valid_json: z.literal(true, { error: "can only be true" }).optional(),
+    length: z
+      .strictObject({
+        min: z.int().min(0).optional(),
+        max: z.int().min(0).optional(),
+      })
+      .refine(({ min, max }) => min !== undefined || max !== undefined, {
+        error: "needs a min, a max or both",
+      })
+      .refine(({ min = 0, max = Number.POSITIVE_INFINITY }) => min <= max, {
+        error: "has a min above its max",
+      })
+      .optional(),
+  })
+  .refine((checks) => Object.keys(checks).length > 0, {
+    error: "must have at least one check",
+  });
+
+const casesSchema = z
+  .array(
+    z.strictObject({
+      name: text.optional(),
+      input: text,
+      checks: checksSchema,
+    }),
+  )
+  .min(1);
+
+export type Config = z.infer<typeof configSchema>;
+export type Checks = z.infer<typeof checksSchema>;
+export type TestCase = z.infer<typeof casesSchema>[number];
+
+/**
+ * Reads a config file. `${NAME}` in the model's address is filled in from
+ * `env`, because some providers put an account id there.
+ */
+export function parseConfig(
+  source: string,
+  file: string,
+  env: Environment,
+): Config {
+  const config = validate(configSchema, source, file);
+  const fail = (problem: string): never => {
+    throw new ConfigError(`${file}: model.base_url ${problem}`);
+  };
+  const base_url = config.model.base_url.replaceAll(
+    /\$\{(\w+)\}/g,
+    (_, name) =>
+      env[name] || fail(`uses \${${name}}, but that variable is not set`),
+  );
+  if (!z.url({ protocol: /^https?$/ }).safeParse(base_url).success) {
+    fail("must be a web address, such as https://api.example.com/v1");
+  }
+  return { ...config, model: { ...config.model, base_url } };
+}
+
+export function parseCases(source: string, file: string): TestCase[] {
+  return validate(casesSchema, source, file);
+}
+
+function validate<T extends z.ZodType>(
+  schema: T,
+  source: string,
+  file: string,
+): z.infer<T> {
+  let value: unknown;
+  try {
+    value = parse(source);
+  } catch (error) {
+    throw new ConfigError(`${file}: ${(error as Error).message}`);
+  }
+  const result = schema.safeParse(value, { error: describe });
+  if (result.success) return result.data;
+  const problems = result.error.issues.flatMap((issue) =>
+    issue.code === "unrecognized_keys"
+      ? issue.keys.map(
+          (key) =>
+            `${place([...issue.path, key])} is not a field CryWolf knows`,
+        )
+      : [`${place(issue.path)} ${issue.message}`],
+  );
+  throw new ConfigError(problems.map((p) => `${file}: ${p}`).join("\n"));
+}
+
+/** Finishes a sentence that starts with the field's name. */
+function describe(issue: z.core.$ZodRawIssue): string | undefined {
+  if (issue.input === undefined) return "is missing";
+  switch (issue.code) {
+    case "invalid_type":
+      if (issue.expected === "string") {
+        return "must be text. Put numbers in quotes";
+      }
+      if (issue.expected === "array") return "must be a list";
+      if (issue.expected === "object") return "must be a group of fields";
+      return issue.expected === "int"
+        ? "must be a whole number"
+        : "must be a number";
+    case "too_small":
+      return issue.origin === "number" || issue.origin === "int"
+        ? `must be at least ${issue.minimum}`
+        : "must not be empty";
+    case "too_big":
+      return `must be at most ${issue.maximum}`;
+    default:
+      return undefined;
+  }
+}
+
+/** `model.base_url`, or `case 2: checks.length` inside a list of cases. */
+function place(path: PropertyKey[]): string {
+  const [first, ...rest] = path;
+  if (first === undefined) return "the file";
+  if (typeof first !== "number") return path.map(String).join(".");
+  const name = `case ${first + 1}`;
+  return rest.length > 0 ? `${name}: ${rest.map(String).join(".")}` : name;
+}

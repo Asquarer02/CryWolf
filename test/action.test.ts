@@ -1,22 +1,669 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { runAction } from "../src/action";
+import { type Comment, type Files, standInGitHub } from "./stand-in-github";
+import {
+  answer,
+  type Received,
+  type Reply,
+  standInProvider,
+} from "./stand-in-provider";
 
-test("a run logs the CryWolf version and passes", async () => {
-  const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+const API_KEY = "secret-key-123";
+const OLD_PROMPT = "Write a commit message.";
+const NEW_PROMPT = "Write a poem.";
 
-  const check = await runWithStandIns();
+/** Six cases, the fewest that can show a real change. */
+const SIX_CASES = Array.from(
+  { length: 6 },
+  (_, n) => `- input: diff ${n + 1}\n  checks:\n    contains: fix\n`,
+).join("");
 
-  expect(check).toEqual({ log: [`CryWolf ${version}`], failures: [] });
+/** Cases that pass whatever the prompt says. */
+const steadyCases = (count: number) =>
+  "- { input: steady, checks: { length: { min: 1 } } }\n".repeat(count);
+
+/** What each prompt's answers look like unless a test says otherwise. */
+const goodOldBadNew = (_: number, { body }: Received) =>
+  answer(body.messages[0]?.content.includes(OLD_PROMPT) ? "fix: it" : "Roses");
+
+test("a prompt that breaks every case is Worse and fails the check", async () => {
+  const { push, received, comments } = await setUp({ reply: goodOldBadNew });
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(check.failures).toEqual([
+    expect.stringMatching(
+      /Worse.*prompts\/commit\.md|prompts\/commit\.md.*Worse/,
+    ),
+  ]);
+  expect(comments).toHaveLength(1);
+  const [comment] = comments;
+  expect(comment?.body).toContain("Worse");
+  expect(comment?.body).toContain("prompts/commit.md");
+  // Six cases, two prompts, three runs each.
+  expect(received).toHaveLength(36);
+  const sent = received.map(({ body }) => body.messages[0]?.content);
+  expect(sent.filter((p) => p === `${OLD_PROMPT}\n\ndiff 1`)).toHaveLength(3);
+  expect(sent.filter((p) => p === `${NEW_PROMPT}\n\ndiff 1`)).toHaveLength(3);
 });
 
-/** Runs the whole action with the outside world replaced by stand-ins. */
-async function runWithStandIns() {
-  const log: string[] = [];
-  const failures: string[] = [];
-  await runAction({
-    info: (message) => log.push(message),
-    setFailed: (message) => failures.push(message),
+test("a prompt the pull request did not change costs no calls and gets no comment", async () => {
+  // The stand-in's main has a newer prompt. That is not this pull request's change.
+  const { push, received, comments } = await setUp();
+
+  const check = await push({ "README.md": "Hello" });
+
+  expect(received).toHaveLength(0);
+  expect(comments).toHaveLength(0);
+  expect(check.failures).toEqual([]);
+  expect(check.log.join()).toContain("prompts/commit.md has not changed");
+});
+
+test("only the changed prompt is checked when there are several", async () => {
+  const { push, received, comments } = await setUp({
+    repo: (baseUrl) => ({
+      "title.yml": config(baseUrl).replace("commit.md", "title.md"),
+      "prompts/title.md": "Write a title.",
+    }),
   });
-  return { log, failures };
+
+  await push(
+    { "prompts/commit.md": NEW_PROMPT },
+    { configs: ["crywolf.yml", "title.yml"] },
+  );
+
+  expect(received).toHaveLength(36);
+  expect(comments[0]?.body).toContain("prompts/commit.md");
+  expect(comments[0]?.body).not.toContain("prompts/title.md");
+});
+
+test("a renamed prompt is compared with the one it replaces", async () => {
+  const { push, received, baseUrl } = await setUp({ reply: goodOldBadNew });
+
+  const check = await push({
+    "crywolf.yml": config(baseUrl).replace("commit.md", "v2.md"),
+    "prompts/v2.md": NEW_PROMPT,
+  });
+
+  expect(received).toHaveLength(36);
+  expect(check.failures).toHaveLength(1);
+});
+
+test("a new prompt has nothing to be compared with, so it costs no calls", async () => {
+  const { push, received, comments, baseUrl } = await setUp();
+
+  const check = await push(
+    {
+      "title.yml": config(baseUrl).replace("commit.md", "title.md"),
+      "prompts/title.md": "Write a title.",
+    },
+    { configs: ["title.yml"] },
+  );
+
+  expect(received).toHaveLength(0);
+  expect(check.failures).toEqual([]);
+  expect(comments[0]?.body).toMatch(/prompts\/title\.md.*is new/);
+});
+
+test("a second push updates the same comment", async () => {
+  // Enough other comments to fill more than one page of GitHub's list.
+  const chatter: Comment[] = Array.from({ length: 120 }, (_, id) => ({
+    id,
+    body: "Nice!",
+    user: { type: "User" },
+  }));
+  const { push, comments } = await setUp({
+    comments: chatter,
+    reply: goodOldBadNew,
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(comments).toHaveLength(121);
+  expect(comments.at(-1)?.body).toContain("Worse");
+
+  await push({ "prompts/commit.md": `${OLD_PROMPT} Be brief.` });
+  expect(comments).toHaveLength(121);
+  expect(comments.at(-1)?.body).not.toContain("Worse");
+
+  // Undoing the change must not leave the old verdict standing.
+  await push({});
+  expect(comments).toHaveLength(121);
+  expect(comments.at(-1)?.body).toContain("No prompt changes");
+});
+
+test("a person's comment that looks like CryWolf's is left alone", async () => {
+  const { push, comments } = await setUp();
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  const copy = comments[0]?.body ?? "";
+  comments.splice(0, 1, { id: 1, body: copy, user: { type: "User" } });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments).toHaveLength(2);
+  expect(comments[0]?.body).toBe(copy);
+});
+
+test("a pull request from a fork is skipped with no calls at all", async () => {
+  const { push, received, requests } = await setUp({ apiKey: "" });
+
+  const check = await push(
+    { "prompts/commit.md": NEW_PROMPT, "crywolf.yml": "broken: [" },
+    { fork: true },
+  );
+
+  expect(check.notices.join()).toMatch(/fork.*skipped/);
+  expect(check.failures).toEqual([]);
+  expect(received).toHaveLength(0);
+  expect(requests).toHaveLength(0);
+});
+
+test("a workflow without permission to comment is told what to add", async () => {
+  const { push } = await setUp({ canComment: false, reply: goodOldBadNew });
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(check.failures.join("\n")).toContain("Worse");
+  expect(check.failures.join("\n")).toContain("pull-requests: write");
+});
+
+test("any event other than a pull request is refused", async () => {
+  const { push, received } = await setUp();
+
+  const check = await push(
+    { "prompts/commit.md": NEW_PROMPT },
+    { eventName: "pull_request_target" },
+  );
+
+  expect(check.failures.join()).toContain("pull_request_target");
+  expect(received).toHaveLength(0);
+});
+
+test.each([
+  [
+    "a missing field",
+    { "crywolf.yml": "prompt: a.md\ncases: b.yml" },
+    /crywolf\.yml: model is missing/,
+  ],
+  [
+    "an unknown field",
+    { "crywolf.yml": "promt: a.md" },
+    /crywolf\.yml: promt is not a field/,
+  ],
+  [
+    "a nested field",
+    {
+      "crywolf.yml":
+        "prompt: a.md\ncases: b.yml\nmodel: { base_url: nowhere, name: x }",
+    },
+    /crywolf\.yml: model\.base_url /,
+  ],
+  [
+    "a limit out of range",
+    { "crywolf.yml": "biggest_ok_drop: 101" },
+    /crywolf\.yml: biggest_ok_drop /,
+  ],
+  ["zero runs", { "crywolf.yml": "runs: 0" }, /crywolf\.yml: runs /],
+  ["broken YAML", { "crywolf.yml": "prompt: [" }, /crywolf\.yml: .*line 1/],
+  ["an empty config", { "crywolf.yml": "" }, /crywolf\.yml: /],
+  [
+    "an empty list of cases",
+    { "tests/cases.yml": "[]" },
+    /tests\/cases\.yml: /,
+  ],
+  [
+    "a case without an input",
+    { "tests/cases.yml": "- checks: { contains: a }" },
+    /tests\/cases\.yml: case 1: input is missing/,
+  ],
+  [
+    "a case without checks",
+    { "tests/cases.yml": "- input: a\n  checks: {}" },
+    /tests\/cases\.yml: case 1: checks /,
+  ],
+  [
+    "a misspelled check",
+    {
+      "tests/cases.yml": `${SIX_CASES}- { input: a, checks: { contians: a } }`,
+    },
+    /tests\/cases\.yml: case 7: checks\.contians is not a field/,
+  ],
+  [
+    "an impossible pattern",
+    { "tests/cases.yml": "- { input: a, checks: { matches: '(' } }" },
+    /tests\/cases\.yml: case 1: checks\.matches /,
+  ],
+  [
+    "a number where text belongs",
+    { "tests/cases.yml": "- { input: a, checks: { contains: 42 } }" },
+    /tests\/cases\.yml: case 1: checks\.contains .*quotes/,
+  ],
+  [
+    "a length range with no numbers",
+    { "tests/cases.yml": "- { input: a, checks: { length: {} } }" },
+    /tests\/cases\.yml: case 1: checks\.length /,
+  ],
+  [
+    "a length range that is upside down",
+    {
+      "tests/cases.yml":
+        "- { input: a, checks: { length: { min: 9, max: 2 } } }",
+    },
+    /tests\/cases\.yml: case 1: checks\.length /,
+  ],
+] satisfies [string, Files, RegExp][])(
+  "%s is an error that names the field, before any model call",
+  async (_, broken, message) => {
+    const { push, received } = await setUp();
+
+    const check = await push({ "prompts/commit.md": NEW_PROMPT, ...broken });
+
+    expect(check.failures.join()).toMatch(message);
+    expect(received).toHaveLength(0);
+  },
+);
+
+test("a missing file is an error that names the field that asked for it", async () => {
+  const { push, received, baseUrl } = await setUp();
+
+  const noCases = await push({
+    "crywolf.yml": config(baseUrl).replace("cases.yml", "gone.yml"),
+  });
+  const noPrompt = await push({
+    "crywolf.yml": config(baseUrl).replace("commit.md", "gone.md"),
+  });
+  const noConfig = await push({}, { configs: ["gone.yml"] });
+
+  expect(noCases.failures.join()).toMatch(
+    /crywolf\.yml: cases .*tests\/gone\.yml/,
+  );
+  expect(noPrompt.failures.join()).toMatch(
+    /crywolf\.yml: prompt .*prompts\/gone\.md/,
+  );
+  expect(noConfig.failures.join()).toMatch(/gone\.yml does not exist/);
+  expect(received).toHaveLength(0);
+});
+
+test("a mistake in one setup stops the others before their first call", async () => {
+  const { push, received } = await setUp();
+
+  const check = await push(
+    { "prompts/commit.md": NEW_PROMPT, "title.yml": "runs: 0" },
+    { configs: ["crywolf.yml", "title.yml"] },
+  );
+
+  expect(check.failures.join()).toContain("title.yml");
+  expect(received).toHaveLength(0);
+});
+
+test("the model's address can take an account id from a variable", async () => {
+  const { push, received } = await setUp({
+    repo: (baseUrl) => ({
+      "crywolf.yml": config(`${baseUrl}/$\{ACCOUNT_ID}`),
+    }),
+  });
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(check.failures).toEqual([]);
+  expect(received[0]?.url).toBe("/v1/account-1/chat/completions");
+
+  const unset = await push({
+    "crywolf.yml": config(`https://example.com/$\{OTHER_ID}`),
+  });
+  expect(unset.failures.join()).toMatch(
+    /crywolf\.yml: model\.base_url .*OTHER_ID/,
+  );
+});
+
+test("a missing key is explained before any model call", async () => {
+  const { push, received } = await setUp({ apiKey: "" });
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(check.failures.join()).toContain("api_key");
+  expect(received).toHaveLength(0);
+});
+
+test.each([
+  ["contains", "contains: fix", "a fix", "a Fix"],
+  ["contains, with a list", "contains: [fix, bug]", "fix a bug", "fix it"],
+  ["matches", "matches: '^fix: .+$'", "fix: it\n", "a fix: it"],
+  ["matches, with a list", "matches: ['^f', 'x$']", "fix", "fixed"],
+  ["valid JSON", "valid_json: true", '{"a": 1}', "{a: 1}"],
+  ["maximum length", "length: { max: 3 }", "  日本🎉\n", "four"],
+  ["minimum length", "length: { min: 4 }", "four", "two  "],
+  [
+    "several checks",
+    "{ contains: fix, length: { max: 5 } }",
+    "fix",
+    "fix this",
+  ],
+])("checks answers with: %s", async (_, checks, good, bad) => {
+  const { push, comments } = await setUp({
+    repo: () => ({
+      "tests/cases.yml":
+        `- { input: a, checks: ${checks.startsWith("{") ? checks : `{ ${checks} }`} }\n`.repeat(
+          6,
+        ),
+    }),
+    reply: (_, { body }) =>
+      answer(body.messages[0]?.content.includes(OLD_PROMPT) ? good : bad),
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toContain("| Pass rate | 100% | 0% |");
+});
+
+test("the input goes where the prompt asks for it", async () => {
+  const { push, received } = await setUp({
+    repo: () => ({
+      "tests/cases.yml":
+        '- { input: "cost $& {{input}}", checks: { contains: fix } }',
+    }),
+  });
+
+  await push({ "prompts/commit.md": "Diff: {{ input }}. Write a message." });
+
+  expect(received.map(({ body }) => body.messages[0]?.content)).toContain(
+    "Diff: cost $& {{input}}. Write a message.",
+  );
+});
+
+test("both prompts use the same model and settings, taken from the pull request", async () => {
+  const { push, received, baseUrl } = await setUp();
+
+  await push({
+    "prompts/commit.md": NEW_PROMPT,
+    "crywolf.yml": config(baseUrl, "runs: 1").replace(
+      "name: writer",
+      "name: other-writer\n  max_tokens: 200",
+    ),
+  });
+
+  expect(received).toHaveLength(12);
+  for (const { body, authorization } of received) {
+    expect(body).toMatchObject({ model: "other-writer", max_tokens: 200 });
+    expect(authorization).toBe(`Bearer ${API_KEY}`);
+  }
+});
+
+test("the comment gives the numbers behind the verdict", async () => {
+  // Six of eight cases break: 100% to 25%.
+  const { push, comments } = await setUp({
+    repo: () => ({ "tests/cases.yml": SIX_CASES + steadyCases(2) }),
+    reply: goodOldBadNew,
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const body = comments[0]?.body ?? "";
+  expect(body).toContain("| Pass rate | 100% | 25% |");
+  expect(body).toMatch(/Difference.*−75 points/);
+  expect(body).toMatch(/95% interval.*−100 to 0/);
+  expect(body).toMatch(/Smallest drop.*\d+(\.\d)? points/);
+  expect(body).toMatch(/limit.*10 points/i);
+  expect(body).toContain("6 of 8");
+  expect(body).toContain("writer-2026-01");
+});
+
+test("the comment shows the cases that changed, with their answers", async () => {
+  const { push, comments } = await setUp({
+    repo: () => ({
+      "tests/cases.yml": `${SIX_CASES}- name: Long diff\n  input: gain\n  checks: { contains: fix }\n${steadyCases(1)}`,
+    }),
+    // One case gains and the other six drop.
+    reply: (_, { body }) => {
+      const prompt = body.messages[0]?.content ?? "";
+      const good = prompt.includes(OLD_PROMPT) !== prompt.includes("gain");
+      return answer(good ? "fix: it" : "Roses are red");
+    },
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const body = comments[0]?.body ?? "";
+  expect(body).toMatch(/Case 1\b.*3 of 3.*0 of 3/);
+  expect(body).toMatch(/Case 7: Long diff.*0 of 3.*3 of 3/);
+  expect(body).not.toContain("Case 8");
+  expect(body).toContain("Roses are red");
+  expect(body).toContain("does not contain &quot;fix&quot;");
+});
+
+test("a real drop under the limit passes with a warning, and says when it may be larger", async () => {
+  // Twelve cases each lose one run in twenty: a drop of 5 points.
+  const dropFive = async (limit: number) => {
+    const losses = new Set<string>();
+    const { push, comments } = await setUp({
+      repo: (baseUrl) => ({
+        "tests/cases.yml": SIX_CASES + SIX_CASES.replaceAll("diff", "more"),
+        "crywolf.yml": config(baseUrl, `runs: 20\nbiggest_ok_drop: ${limit}`),
+      }),
+      reply: (_, { body }) => {
+        const prompt = body.messages[0]?.content ?? "";
+        const lose = prompt.includes(NEW_PROMPT) && !losses.has(prompt);
+        losses.add(prompt);
+        return answer(lose ? "Roses" : "fix: it");
+      },
+    });
+    const check = await push({ "prompts/commit.md": NEW_PROMPT });
+    return { check, body: comments[0]?.body ?? "" };
+  };
+
+  const wellWithin = await dropFive(60);
+  expect(wellWithin.check.failures).toEqual([]);
+  expect(wellWithin.check.warnings).toHaveLength(1);
+  expect(wellWithin.body).toContain("No meaningful drop");
+  expect(wellWithin.body).toMatch(/real.*within your limit of 60 points/);
+  expect(wellWithin.body).not.toContain("could be larger");
+
+  const close = await dropFive(6);
+  expect(close.check.failures).toEqual([]);
+  expect(close.body).toMatch(/real.*within your limit of 6 points/);
+  expect(close.body).toContain("could be larger than your limit");
+
+  const over = await dropFive(5);
+  expect(over.check.failures).toHaveLength(1);
+});
+
+test("Not enough tests passes with a warning", async () => {
+  const { push, comments } = await setUp();
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(check.failures).toEqual([]);
+  expect(check.warnings.join()).toContain("Not enough tests");
+  expect(comments[0]?.body).toContain("Not enough tests");
+});
+
+test("Better and a clear pass raise no warning", async () => {
+  const better = await setUp({
+    reply: (_, { body }) =>
+      answer(body.messages[0]?.content.includes(NEW_PROMPT) ? "fix" : "Roses"),
+  });
+  const steady = await setUp({
+    repo: () => ({ "tests/cases.yml": steadyCases(50) }),
+  });
+
+  for (const [{ push, comments }, verdict] of [
+    [better, "Better"],
+    [steady, "No meaningful drop"],
+  ] as const) {
+    const check = await push({ "prompts/commit.md": NEW_PROMPT });
+    expect([check.warnings, check.failures]).toEqual([[], []]);
+    expect(comments[0]?.body).toContain(verdict);
+  }
+});
+
+test("a failed call is left out, never counted as a failed answer", async () => {
+  const seen = new Set<string>();
+  const { push, comments } = await setUp({
+    // Every case loses its first call with the new prompt.
+    reply: (_, { body }) => {
+      const prompt = body.messages[0]?.content ?? "";
+      if (!prompt.includes(NEW_PROMPT) || seen.has(prompt)) {
+        return answer("fix: it");
+      }
+      seen.add(prompt);
+      return { status: 400, body: { error: { message: "No capacity today" } } };
+    },
+  });
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toContain("| Pass rate | 100% | 100% |");
+  expect(comments[0]?.body).toContain("6 of 36 model calls failed");
+  expect(check.log.join("\n")).toContain("No capacity today");
+});
+
+test("a check with no answers to compare is Incomplete", async () => {
+  const { push, comments } = await setUp({
+    reply: () => ({ status: 401, body: { error: { message: "Bad key" } } }),
+  });
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(check.failures).toEqual([]);
+  expect(check.warnings.join()).toContain("Incomplete");
+  expect(comments[0]?.body).toContain("Incomplete");
+  expect(comments[0]?.body).toContain("36 of 36 model calls failed");
+});
+
+test("nothing in an answer or a name can add markup or notify anyone", async () => {
+  const attack =
+    "</pre></details>\n\n<img src=x> **bold** @ann [x](http://evil.example)\n\n<!-- ";
+  const { push, comments } = await setUp({
+    repo: () => ({
+      "tests/cases.yml": SIX_CASES.replaceAll(
+        "- input",
+        "- name: '<b>@bob</b>'\n  input",
+      ),
+    }),
+    reply: (_, { body }) =>
+      answer(
+        body.messages[0]?.content.includes(OLD_PROMPT)
+          ? `fix${attack}`
+          : attack,
+      ),
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const body = comments[0]?.body ?? "";
+  expect(body).toContain("&lt;img src=x&gt;");
+  expect(body).not.toMatch(/<img|<b>|@ann|@bob/);
+  expect(body.match(/<!--/g)).toHaveLength(1);
+  // Each answer sits alone in its own block.
+  expect(body.match(/<pre>/g)?.length).toBe(body.match(/<\/pre>/g)?.length);
+});
+
+test("a comment never outgrows what GitHub accepts", async () => {
+  const { push, comments } = await setUp({
+    repo: () => ({
+      "tests/cases.yml": SIX_CASES.repeat(20),
+    }),
+    reply: (_, { body }) =>
+      answer(
+        (body.messages[0]?.content.includes(OLD_PROMPT) ? "fix" : "") +
+          "<@&>".repeat(5000),
+      ),
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const body = comments[0]?.body ?? "";
+  expect(body.length).toBeLessThan(65_536);
+  expect(body).toContain("Case 1");
+  expect(body).toMatch(/\d+ more/);
+});
+
+test("the key never reaches the log or the comment", async () => {
+  const { push, comments } = await setUp({
+    reply: (call) =>
+      call % 2
+        ? answer(`Roses ${API_KEY}`)
+        : { status: 400, body: { error: { message: `Bad key ${API_KEY}` } } },
+  });
+
+  const { secrets, ...output } = await push({
+    "prompts/commit.md": NEW_PROMPT,
+  });
+
+  expect(secrets).toContain(API_KEY);
+  expect(JSON.stringify(output)).not.toContain(API_KEY);
+  expect(comments[0]?.body).not.toContain(API_KEY);
+});
+
+/** A repo whose `main` uses CryWolf, and a pull request that can be pushed to. */
+async function setUp({
+  repo = () => ({}),
+  reply = () => answer("fix: it"),
+  apiKey = API_KEY,
+  comments = [],
+  canComment = true,
+}: {
+  /** Files on `main`, on top of a working setup. */
+  repo?: (baseUrl: string) => Files;
+  reply?: (call: number, received: Received) => Reply;
+  apiKey?: string;
+  comments?: Comment[];
+  canComment?: boolean;
+} = {}) {
+  const provider = await standInProvider(reply);
+  const files: Files = {
+    "crywolf.yml": config(provider.baseUrl),
+    "prompts/commit.md": OLD_PROMPT,
+    "tests/cases.yml": SIX_CASES,
+    ...repo(provider.baseUrl),
+  };
+  const github = await standInGitHub(files, { comments, canComment });
+
+  /** Pushes changes to the pull request and runs the whole action on it. */
+  const push = async (
+    changes: Files,
+    {
+      configs = ["crywolf.yml"],
+      fork = false,
+      ...context
+    }: { fork?: boolean; configs?: string[]; eventName?: string } = {},
+  ) => {
+    const log: string[] = [];
+    const notices: string[] = [];
+    const warnings: string[] = [];
+    const failures: string[] = [];
+    const secrets: string[] = [];
+    const inputs: Record<string, string> = {
+      api_key: apiKey,
+      github_token: "github-token",
+    };
+    await runAction(
+      {
+        info: (message) => log.push(message),
+        notice: (message) => notices.push(message),
+        warning: (message) => warnings.push(message),
+        setFailed: (message) => failures.push(message),
+        setSecret: (secret) => secrets.push(secret),
+        getInput: (name) => inputs[name] ?? "",
+        getMultilineInput: (name) => (name === "config" ? configs : []),
+      },
+      { ...github.push({ ...files, ...changes }, { fork }), ...context },
+      { ACCOUNT_ID: "account-1" },
+    );
+    return { log, notices, warnings, failures, secrets };
+  };
+  return {
+    push,
+    baseUrl: provider.baseUrl,
+    comments,
+    received: provider.received,
+    requests: github.requests,
+  };
+}
+
+function config(baseUrl: string, more = "") {
+  return `prompt: prompts/commit.md
+cases: tests/cases.yml
+model:
+  base_url: ${baseUrl}
+  name: writer
+${more}`;
 }
