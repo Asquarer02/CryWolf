@@ -307,6 +307,7 @@ test("the model's address can take an account id from a variable", async () => {
   expect(received[0]?.url).toBe("/v1/account-1/chat/completions");
 
   const unset = await push({
+    "prompts/commit.md": NEW_PROMPT,
     "crywolf.yml": config(`https://example.com/$\{OTHER_ID}`),
   });
   expect(unset.failures.join()).toMatch(
@@ -578,10 +579,16 @@ test("a comment never outgrows what GitHub accepts", async () => {
 
 test("the key never reaches the log or the comment", async () => {
   const { push, comments } = await setUp({
-    reply: (call) =>
-      call % 2
-        ? answer(`Roses ${API_KEY}`)
-        : { status: 400, body: { error: { message: `Bad key ${API_KEY}` } } },
+    reply: (call, received) => {
+      if (call % 5 === 0) {
+        return {
+          status: 400,
+          body: { error: { message: `Bad key ${API_KEY}` } },
+        };
+      }
+      const old = received.body.messages[0]?.content.includes(OLD_PROMPT);
+      return answer(`${old ? "fix" : "Roses"} ${API_KEY}`);
+    },
   });
 
   const { secrets, ...output } = await push({
@@ -590,7 +597,121 @@ test("the key never reaches the log or the comment", async () => {
 
   expect(secrets).toContain(API_KEY);
   expect(JSON.stringify(output)).not.toContain(API_KEY);
+  expect(output.log.join()).toContain("Bad key");
+  expect(comments[0]?.body).toContain("Roses");
   expect(comments[0]?.body).not.toContain(API_KEY);
+});
+
+test("an unchanged prompt passes even where GitHub withholds the secrets", async () => {
+  // Dependabot's pull requests get no secrets, though they are not from a fork.
+  const { push } = await setUp({
+    apiKey: "",
+    repo: () => ({ "crywolf.yml": config(`https://example.com/$\{OTHER_ID}`) }),
+  });
+
+  const check = await push({ "README.md": "Hello" });
+
+  expect(check.failures).toEqual([]);
+});
+
+test("an empty config input is an error, not a silent pass", async () => {
+  const { push } = await setUp();
+
+  const check = await push(
+    { "prompts/commit.md": NEW_PROMPT },
+    { configs: [] },
+  );
+
+  expect(check.failures.join()).toContain("config input");
+});
+
+test("a pull request can fix a broken config and change the prompt", async () => {
+  const { push, received, baseUrl } = await setUp({
+    repo: () => ({ "crywolf.yml": "prompt: [" }),
+  });
+
+  await push({
+    "crywolf.yml": config(baseUrl),
+    "prompts/commit.md": NEW_PROMPT,
+  });
+
+  expect(received).toHaveLength(36);
+});
+
+test("paths may start with ./", async () => {
+  const { push, received } = await setUp({
+    repo: (baseUrl) => ({
+      "crywolf.yml": config(baseUrl).replaceAll(/: (prompts|tests)/g, ": ./$1"),
+    }),
+  });
+
+  await push(
+    { "prompts/commit.md": NEW_PROMPT },
+    { configs: ["./crywolf.yml"] },
+  );
+
+  expect(received).toHaveLength(36);
+});
+
+test("a file too large for GitHub's API is named", async () => {
+  const { push } = await setUp();
+
+  const check = await push({ "tests/cases.yml": "x".repeat(1_000_001) });
+
+  expect(check.failures.join()).toMatch(/tests\/cases\.yml is too large/);
+});
+
+test("an error replaces the verdict of an earlier push", async () => {
+  const { push, comments } = await setUp({ reply: goodOldBadNew });
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  await push({ "prompts/commit.md": NEW_PROMPT, "crywolf.yml": "runs: 0" });
+
+  expect(comments).toHaveLength(1);
+  expect(comments[0]?.body).not.toContain("Worse");
+  expect(comments[0]?.body).toMatch(/could not check.*runs/s);
+});
+
+test("a drop just under the limit is not shown as equal to it", async () => {
+  // Ten of 67 cases lose two runs in three: a drop of 9.95 points.
+  const seen = new Set<string>();
+  const { push, comments } = await setUp({
+    repo: () => ({
+      "tests/cases.yml":
+        SIX_CASES +
+        SIX_CASES.replaceAll("diff", "more")
+          .split("- ")
+          .slice(0, 5)
+          .join("- ") +
+        steadyCases(57),
+    }),
+    reply: (_, { body }) => {
+      const prompt = body.messages[0]?.content ?? "";
+      const lose = prompt.includes(NEW_PROMPT) && seen.has(prompt);
+      seen.add(prompt);
+      return answer(lose ? "Roses" : "fix: it");
+    },
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toContain("10 of 67 cases changed");
+  expect(comments[0]?.body).toContain("within your limit of 10 points");
+  expect(comments[0]?.body).toContain("−9.95 points");
+});
+
+test("a provider's error can't start a workflow command in the log", async () => {
+  const { push } = await setUp({
+    reply: () => ({
+      status: 400,
+      body: { error: { message: "No\n::set-output name=a::b" } },
+    }),
+  });
+
+  const { log } = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(log.join("\n")).toContain("::set-output");
+  expect(log.join("\n")).not.toMatch(/^::/m);
 });
 
 /** A repo whose `main` uses CryWolf, and a pull request that can be pushed to. */

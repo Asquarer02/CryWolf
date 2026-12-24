@@ -1,6 +1,4 @@
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
-import { afterEach } from "vitest";
+import { localServer } from "./local-server.ts";
 
 export type Reply = {
   status?: number;
@@ -13,17 +11,12 @@ export type Received = {
   body: { model: string; messages: { content: string }[] };
 };
 
-const closers: (() => void)[] = [];
-afterEach(() => {
-  for (const close of closers.splice(0)) close();
-});
-
 /** A stand-in provider: a real HTTP server that speaks the OpenAI chat format. */
 export async function standInProvider(
   reply: (call: number, received: Received) => Reply,
 ) {
   const received: Received[] = [];
-  const server = createServer(async (request, response) => {
+  const origin = await localServer(async (request, response) => {
     let raw = "";
     for await (const chunk of request) raw += chunk;
     const call: Received = {
@@ -39,12 +32,7 @@ export async function standInProvider(
     });
     response.end(JSON.stringify(body));
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  closers.push(() => server.close());
-  return {
-    baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`,
-    received,
-  };
+  return { baseUrl: `${origin}/v1`, received };
 }
 
 export function answer(text: string, model = "writer-2026-01"): Reply {

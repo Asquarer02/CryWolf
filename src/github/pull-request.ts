@@ -1,10 +1,6 @@
+import { posix } from "node:path";
 import { getOctokit } from "@actions/github";
 import { ConfigError } from "../core/config.ts";
-
-interface Commit {
-  sha: string;
-  repo: { full_name: string } | null;
-}
 
 /** The parts of the runner's context that CryWolf reads. `@actions/github` provides it. */
 export interface Context {
@@ -13,7 +9,13 @@ export interface Context {
   repo: { owner: string; repo: string };
   payload: {
     // Partly optional, because GitHub's own type only promises the number.
-    pull_request?: { number: number; head?: Commit; base?: Commit };
+    pull_request?: {
+      number: number;
+      /** The repo is null when the fork has been deleted. */
+      head?: { sha: string; repo: { full_name: string } | null };
+      /** The ref is the branch it will be merged into. */
+      base?: { ref: string; repo: { full_name: string } };
+    };
   };
 }
 
@@ -32,8 +34,7 @@ export interface PullRequest {
 /** Fork pull requests get no secrets, and must never be given any. */
 export function isFromFork({ payload }: Context): boolean {
   const { head, base } = payload.pull_request ?? {};
-  // The repo is null when the fork has been deleted.
-  return !head?.repo || head.repo.full_name !== base?.repo?.full_name;
+  return !head?.repo || head.repo.full_name !== base?.repo.full_name;
 }
 
 /** `commentId` tells CryWolf's comment apart from those of its other setups. */
@@ -49,7 +50,8 @@ export async function openPullRequest(
   const { data: comparison } =
     await github.rest.repos.compareCommitsWithBasehead({
       ...repo,
-      basehead: `${base.sha}...${head.sha}`,
+      // Not base.sha, which GitHub doesn't always bring up to date.
+      basehead: `${base.ref}...${head.sha}`,
       per_page: 1,
     });
 
@@ -67,7 +69,7 @@ export async function openPullRequest(
     );
   }
 
-  async function updateComment(body: string) {
+  async function replaceComment(body: string) {
     const existing = await findComment();
     if (existing) {
       await github.rest.issues.updateComment({
@@ -87,12 +89,12 @@ export async function openPullRequest(
       try {
         const { data } = await github.rest.repos.getContent({
           ...repo,
-          path,
+          path: posix.normalize(path),
           ref: commit,
         });
         if (Array.isArray(data) || data.type !== "file") return undefined;
         if (data.encoding !== "base64") {
-          throw new Error(`${path} is too large. The limit is 1 MB.`);
+          throw new ConfigError(`${path} is too large. The limit is 1 MB.`);
         }
         return Buffer.from(data.content, "base64").toString("utf8");
       } catch (error) {
@@ -103,7 +105,7 @@ export async function openPullRequest(
 
     async writeComment(body) {
       await explainRefusal(async () => {
-        if (await updateComment(body)) return;
+        if (await replaceComment(body)) return;
         await github.rest.issues.createComment({
           ...repo,
           issue_number: number,
@@ -113,7 +115,7 @@ export async function openPullRequest(
     },
 
     async updateComment(body) {
-      await explainRefusal(() => updateComment(body));
+      await explainRefusal(() => replaceComment(body));
     },
   };
 }

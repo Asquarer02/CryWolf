@@ -35,7 +35,9 @@ There is no checkout step, because CryWolf reads the files it needs through GitH
 | `config`       | `crywolf.yml`            | The config file. For several prompts, one file per line   |
 | `github_token` | the workflow's own token | Reads the files and writes the comment                    |
 
-Pull requests from forks are skipped, because GitHub doesn't share secrets with them.
+Leave `github_token` alone unless you use a GitHub App. With a personal token, CryWolf can't recognise its own comment and adds a new one on every push.
+
+Pull requests from forks are skipped, because GitHub doesn't share secrets with them. Dependabot's don't get your Actions secrets either, so they fail if they change a prompt.
 
 ## The config
 
@@ -50,15 +52,15 @@ runs: 3
 biggest_ok_drop: 10
 ```
 
-| Field              | Default  | Meaning                                                                                    |
-| ------------------ | -------- | ------------------------------------------------------------------------------------------ |
-| `prompt`           | required | The prompt file, from the top of the repo                                                  |
-| `cases`            | required | The file with the cases                                                                    |
-| `model.base_url`   | required | Any OpenAI-compatible address, without `/chat/completions`                                 |
-| `model.name`       | required | The model name your provider expects                                                       |
-| `model.max_tokens` | none     | The longest answer to ask for. Without it, your provider's own limit applies               |
-| `runs`             | 3        | How often each prompt answers each case                                                    |
-| `biggest_ok_drop`  | 10       | The biggest drop you can accept, in points. A real drop this big or bigger fails the check |
+| Field              | Default  | Meaning                                                                                 |
+| ------------------ | -------- | --------------------------------------------------------------------------------------- |
+| `prompt`           | required | The prompt file, from the top of the repo                                               |
+| `cases`            | required | The file with the cases                                                                 |
+| `model.base_url`   | required | Any OpenAI-compatible address, without `/chat/completions`                              |
+| `model.name`       | required | The model name your provider expects                                                    |
+| `model.max_tokens` | none     | The longest answer to ask for. Without it, your provider's own limit applies            |
+| `runs`             | 3        | How often each prompt answers each case                                                 |
+| `biggest_ok_drop`  | 10       | In points. A real drop this big or bigger fails the check, and a smaller one only warns |
 
 `${NAME}` in `base_url` is replaced with the environment variable `NAME`. Cloudflare needs this, because its address contains your account ID:
 
@@ -108,4 +110,4 @@ Spaces and line breaks around an answer are ignored.
 - A new prompt has nothing to be compared with, so no calls are made.
 - Changing only the cases or the config doesn't start a check.
 
-The check takes `cases × runs × 2` model calls. [How CryWolf decides](statistics.md) explains the verdict.
+The check takes `cases × runs × 2` model calls, plus up to four retries for a call that fails. [How CryWolf decides](statistics.md) explains the verdict.

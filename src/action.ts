@@ -1,12 +1,13 @@
 import { version } from "../package.json";
-import { type CheckResult, checkPrompt } from "./core/check.ts";
-import { ConfigError, type Environment } from "./core/config.ts";
+import { type ComparisonResult, comparePrompts } from "./core/comparison.ts";
+import { ConfigError, type Environment, modelAddress } from "./core/config.ts";
 import { createModelClient } from "./core/model-client.ts";
-import { readSetup } from "./github/changed-prompts.ts";
+import { type PromptSetup, readSetup } from "./github/changed-prompts.ts";
 import {
   NO_CHANGES,
   type Outcome,
   renderComment,
+  renderError,
   summarise,
 } from "./github/comment.ts";
 import {
@@ -60,49 +61,46 @@ async function checkPullRequest(
   }
 
   const files = runner.getMultilineInput("config");
+  if (files.length === 0) {
+    throw new ConfigError("The config input is empty. Name a config file.");
+  }
   const pullRequest = await openPullRequest(context, {
     token: runner.getInput("github_token"),
     commentId: files.join(),
   });
-  // Every file is read before the first model call, so a mistake costs nothing.
-  const setups = await Promise.all(
-    files.map((file) => readSetup(pullRequest, file, env)),
-  );
-  const changed = setups.filter((setup) => {
-    if (setup.oldPrompt !== setup.newPrompt) return true;
-    runner.info(`${setup.config.prompt} has not changed`);
-    return false;
-  });
+
+  let changed: ChangedPrompt[];
+  try {
+    // Everything is read before the first model call, so a mistake costs nothing.
+    const setups = await Promise.all(
+      files.map((file) => readSetup(pullRequest, file)),
+    );
+    changed = setups
+      .filter(({ config, oldPrompt, newPrompt }) => {
+        if (oldPrompt !== newPrompt) return true;
+        runner.info(`${config.prompt} has not changed`);
+        return false;
+      })
+      .map((setup) => prepare(setup, runner, env));
+  } catch (error) {
+    if (error instanceof ConfigError) {
+      // Log it first, in case the comment can't be updated either.
+      runner.info(error.message);
+      await pullRequest.updateComment(
+        renderError(error.message, pullRequest.newCommit),
+      );
+    }
+    throw error;
+  }
   if (changed.length === 0) {
     await pullRequest.updateComment(NO_CHANGES);
     return;
   }
 
-  const apiKey = runner.getInput("api_key");
-  if (apiKey) runner.setSecret(apiKey);
-  else if (changed.some(({ oldPrompt }) => oldPrompt !== undefined)) {
-    throw new ConfigError(
-      "The api_key input is empty. Pass it from a repository secret that exists.",
-    );
-  }
-
   const outcomes: Outcome[] = [];
-  for (const setup of changed) {
-    const { config, cases, oldPrompt, newPrompt } = setup;
-    if (oldPrompt === undefined) {
-      outcomes.push({ setup });
-      continue;
-    }
-    const writer = createModelClient({
-      baseUrl: config.model.base_url,
-      apiKey,
-      model: config.model.name,
-    });
-    const result = await checkPrompt(
-      { config, cases, oldPrompt, newPrompt },
-      writer,
-    );
-    report(runner, config.prompt, result);
+  for (const { setup, compare } of changed) {
+    const result = await compare?.();
+    if (result) report(runner, setup.config.prompt, result);
     outcomes.push({ setup, result });
   }
   await pullRequest.writeComment(
@@ -110,8 +108,46 @@ async function checkPullRequest(
   );
 }
 
+interface ChangedPrompt {
+  setup: PromptSetup;
+  /** Makes the model calls. Missing when the prompt is new. */
+  compare?: () => Promise<ComparisonResult>;
+}
+
+/** Finds what a comparison still needs, so that no call is made without it. */
+function prepare(
+  setup: PromptSetup,
+  runner: Runner,
+  env: Environment,
+): ChangedPrompt {
+  const { file, config, cases, oldPrompt, newPrompt } = setup;
+  if (oldPrompt === undefined) return { setup };
+
+  const apiKey = runner.getInput("api_key");
+  if (!apiKey) {
+    throw new ConfigError(
+      "The api_key input is empty. Pass it from a repository secret that exists.",
+    );
+  }
+  runner.setSecret(apiKey);
+  const writer = createModelClient({
+    baseUrl: modelAddress(config, file, env),
+    apiKey,
+    model: config.model.name,
+  });
+  return {
+    setup,
+    compare: () =>
+      comparePrompts({ config, cases, oldPrompt, newPrompt }, writer),
+  };
+}
+
 /** Logs a result and sets the check. */
-function report(runner: Runner, prompt: string, result: CheckResult): void {
+function report(
+  runner: Runner,
+  prompt: string,
+  result: ComparisonResult,
+): void {
   for (const reason of new Set(result.failedCalls)) {
     // On one line, so that it can't start a line with a workflow command.
     runner.info(`A model call failed: ${reason.replaceAll(/\s+/g, " ")}`);

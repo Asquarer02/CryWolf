@@ -1,6 +1,4 @@
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
-import { afterEach } from "vitest";
+import { localServer } from "./local-server";
 
 /** File contents by path. */
 export type Files = Record<string, string>;
@@ -12,11 +10,6 @@ export type Comment = {
 
 const BOT = { type: "Bot" } as const;
 const PULL_REQUEST = 7;
-
-const closers: (() => void)[] = [];
-afterEach(() => {
-  for (const close of closers.splice(0)) close();
-});
 
 /**
  * A stand-in for GitHub's API: one repo with one pull request. `main` has
@@ -32,7 +25,7 @@ export async function standInGitHub(
   };
   const requests: string[] = [];
 
-  const server = createServer(async (request, response) => {
+  const origin = await localServer(async (request, response) => {
     let raw = "";
     for await (const chunk of request) raw += chunk;
     const sent = raw ? JSON.parse(raw) : undefined;
@@ -48,13 +41,16 @@ export async function standInGitHub(
     if (!canComment && route.includes("/comments")) {
       return send(403, { message: "Resource not accessible by integration" });
     }
-    if (route.startsWith(`GET ${repo}/compare/maintip...`)) {
+    if (route.startsWith(`GET ${repo}/compare/main...`)) {
       return send(200, { merge_base_commit: { sha: "branchpoint" } });
     }
     if (route.startsWith(`GET ${repo}/contents/`)) {
       const path = route.slice(`GET ${repo}/contents/`.length);
       const text = commits[url.searchParams.get("ref") ?? ""]?.[path];
       if (text === undefined) return send(404, { message: "Not Found" });
+      if (text.length > 1_000_000) {
+        return send(200, { type: "file", encoding: "none", content: "" });
+      }
       return send(200, {
         type: "file",
         encoding: "base64",
@@ -89,8 +85,6 @@ export async function standInGitHub(
     }
     send(404, { message: `The stand-in has no ${route}` });
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  closers.push(() => server.close());
 
   return {
     requests,
@@ -100,7 +94,7 @@ export async function standInGitHub(
       commits[sha] = files;
       return {
         eventName: "pull_request",
-        apiUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+        apiUrl: origin,
         repo: { owner: "ann", repo: "shop" },
         payload: {
           pull_request: {
@@ -109,7 +103,7 @@ export async function standInGitHub(
               sha,
               repo: { full_name: fork ? "stranger/shop" : "ann/shop" },
             },
-            base: { sha: "maintip", repo: { full_name: "ann/shop" } },
+            base: { ref: "main", repo: { full_name: "ann/shop" } },
           },
         },
       };
