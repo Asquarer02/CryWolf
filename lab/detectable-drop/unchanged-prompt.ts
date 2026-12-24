@@ -4,8 +4,12 @@ import {
   type Verdict,
 } from "../../src/core/verdict.ts";
 
-/** How many of its 10 runs each case passed in lab/noise-test/note.md. */
-const NOISE_TEST_PASSES = [4, 4, 2, 8, 8, 6, 4, 0, 4, 5];
+/**
+ * How many of its 10 runs each case passed in the noise test. A copy, because
+ * importing the raw results would send the generated messages to the website's
+ * visitors. A test checks that it matches them.
+ */
+export const NOISE_TEST_PASSES = [4, 4, 2, 8, 8, 6, 4, 0, 4, 5];
 
 export type PromptKind = "steady" | "unsteady";
 

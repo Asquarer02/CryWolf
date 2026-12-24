@@ -1,3 +1,4 @@
+import { DROP_LIMIT } from "../../../lab/noise-test/spread.ts";
 import {
   type CaseResults,
   decideVerdict,
@@ -34,7 +35,7 @@ export interface PromptRow extends Pick<PromptVersion, "name"> {
   result: Verdict;
   /** Whether the simple alarms people use today would fail the check. */
   anyDropFails: boolean;
-  fivePointDropFails: boolean;
+  limitDropFails: boolean;
 }
 
 export function promptRows({
@@ -51,7 +52,7 @@ export function promptRows({
       name,
       result,
       anyDropFails: change < 0,
-      fivePointDropFails: change <= -5,
+      limitDropFails: change <= -DROP_LIMIT,
     };
   });
 }

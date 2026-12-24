@@ -1,9 +1,4 @@
-import {
-  type CurvePoint,
-  MAX_CASES,
-  type Setup,
-  type SetupCheck,
-} from "./calculate.ts";
+import { type CurvePoint, MAX_CASES, type Setup } from "./calculate.ts";
 
 /** The words and positions the calculator shows, on the server and in the browser. */
 
@@ -14,11 +9,14 @@ export const defaultSetup: Setup = {
   biggestOkDrop: 10,
 };
 
-export function noticeText({ cases, runs }: Setup, check: SetupCheck): string {
+export function noticeText(
+  { cases, runs }: Setup,
+  detectableDrop: number | null,
+): string {
   const size = `With ${plural(cases, "case")} and ${plural(runs, "run")}`;
-  return check.detectableDrop === null
+  return detectableDrop === null
     ? `${size}, CryWolf would probably miss even a complete collapse.`
-    : `${size}, CryWolf notices a drop of about ${plural(check.detectableDrop, "point")}.`;
+    : `${size}, CryWolf notices a drop of about ${plural(Math.round(detectableDrop), "point")}.`;
 }
 
 export function neededText(
@@ -42,18 +40,21 @@ export function percent(share: number): string {
 }
 
 export function dropText({ detectableDrop }: CurvePoint): string {
-  return detectableDrop === null ? "None" : plural(detectableDrop, "point");
+  return detectableDrop === null
+    ? "None"
+    : plural(Math.round(detectableDrop), "point");
 }
 
 export function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-const MIN_CASES = 10;
-export const CASE_TICKS = [MIN_CASES, 20, 50, 100, 200, MAX_CASES];
+/** With fewer, no drop can be noticed, so nothing falls off the chart. */
+const MIN_CASES = 5;
+export const CASE_TICKS = [MIN_CASES, 10, 20, 50, 100, 200, MAX_CASES];
 /** The top of the chart, in points. */
-export const MAX_DROP = 80;
-export const DROP_TICKS = [0, 20, 40, 60, MAX_DROP];
+export const MAX_DROP = 100;
+export const DROP_TICKS = [0, 25, 50, 75, MAX_DROP];
 
 /** Positions on the chart, in percent from its left and top. */
 export function chartX(cases: number): number {

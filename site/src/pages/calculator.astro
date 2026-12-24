@@ -4,6 +4,7 @@ import {
   checkSetup,
   detectableDrops,
   MAX_CASES,
+  withPoint,
 } from "../calculator/calculate.ts";
 import {
   CASE_TICKS,
@@ -30,7 +31,8 @@ import { link, repoUrl } from "../site.ts";
 
 const setup = defaultSetup;
 const check = checkSetup(setup);
-const curve = [...detectableDrops(setup)];
+const sizes = [...detectableDrops(setup)];
+const curve = withPoint(sizes, { cases: setup.cases, ...check });
 const cases = noiseRuns[0]?.passed.length;
 
 const fields = [
@@ -74,7 +76,7 @@ const outcomes = [
   </div>
 
   <div class="wrap layout">
-    <form class="card" data-curve={JSON.stringify(curve)}>
+    <form class="card" data-curve={JSON.stringify(sizes)}>
       {
         fields.map(({ name, label, hint, max }) => (
           <div class="field">
@@ -137,7 +139,7 @@ const outcomes = [
 
     <div class="answers">
       <div role="status" class="stack">
-        <h2 id="notice">{noticeText(setup, check)}</h2>
+        <h2 id="notice">{noticeText(setup, check.detectableDrop)}</h2>
         <p id="needed" class="lead">
           {neededText(setup, casesNeeded(curve, setup.biggestOkDrop))}
         </p>
@@ -180,7 +182,8 @@ const outcomes = [
             <div
               class="you"
               id="you"
-              style={`left: ${chartX(setup.cases)}%; top: ${chartY(check.detectableDrop ?? MAX_DROP)}%`}
+              style={`left: ${chartX(setup.cases)}%; top: ${chartY(check.detectableDrop ?? 0)}%`}
+              hidden={check.detectableDrop === null}
             >
               <span>You</span>
             </div>
