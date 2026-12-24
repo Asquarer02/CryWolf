@@ -19,7 +19,7 @@ const website =
   "https://anonymous.4open.science/api/repo/4k8asu/file/datasets/";
 
 /** Outside any repository, so the data can't be committed by mistake. */
-const defaultFolder = join(homedir(), ".cache", "crywolf", "study-data");
+export const defaultFolder = join(homedir(), ".cache", "crywolf", "study-data");
 
 /** The version of each file that CryWolf's results use. */
 const sha256 = {
