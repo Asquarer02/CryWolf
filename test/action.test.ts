@@ -208,6 +208,11 @@ test.each([
     { "crywolf.yml": "biggest_ok_drop: 101" },
     /crywolf\.yml: biggest_ok_drop /,
   ],
+  [
+    "a yes where true belongs",
+    { "crywolf.yml": "stop_early: yes" },
+    /crywolf\.yml: stop_early must be true or false/,
+  ],
   ["zero runs", { "crywolf.yml": "runs: 0" }, /crywolf\.yml: runs /],
   [
     "a call limit of zero",
@@ -1375,6 +1380,155 @@ test("one prompt over its limit stops the others before their first call", async
   expect(received).toHaveLength(0);
 });
 
+/** Seven cases, the fewest that can show a real change after one run of three. */
+const SEVEN_CASES = `${SIX_CASES}- input: diff 7\n  checks:\n    contains: fix\n`;
+
+const stoppingEarly = (cases: string, more = "") => ({
+  repo: (baseUrl: string) => ({
+    "crywolf.yml": config(baseUrl, `stop_early: true\n${more}`),
+    "tests/cases.yml": cases,
+  }),
+});
+
+test("with stop_early, a clear drop stops the check after one run", async () => {
+  const { push, received, comments } = await setUp({
+    ...stoppingEarly(SEVEN_CASES),
+    reply: goodOldBadNew,
+  });
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(check.failures.join()).toContain("Worse");
+  // Seven cases, two prompts, one run each.
+  expect(received).toHaveLength(14);
+  expect(comments[0]?.body).toContain(
+    "**Runs:** stopped after 1 of 3, because the drop was already clear",
+  );
+  expect(comments[0]?.body).toContain("7 cases · 1 run each");
+});
+
+test("with stop_early, a clear gain and a clear pass stop the check too", async () => {
+  const gain = await setUp({
+    ...stoppingEarly(SEVEN_CASES),
+    reply: (_, { body }) =>
+      answer(
+        body.messages[0]?.content.includes(OLD_PROMPT) ? "Roses" : "fix: it",
+      ),
+  });
+  const same = await setUp(stoppingEarly(steadyCases(70)));
+
+  await gain.push({ "prompts/commit.md": NEW_PROMPT });
+  await same.push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(gain.received).toHaveLength(14);
+  expect(gain.comments[0]?.body).toContain(
+    "stopped after 1 of 3, because the gain was already clear",
+  );
+  expect(same.received).toHaveLength(140);
+  expect(same.comments[0]?.body).toContain(
+    "stopped after 1 of 3, because a drop as big as your limit was already unlikely",
+  );
+});
+
+test("with stop_early, an unclear result uses every run", async () => {
+  // Six cases going the same way are enough for one look, but not for three.
+  const { push, received, comments } = await setUp({
+    ...stoppingEarly(SIX_CASES),
+    reply: goodOldBadNew,
+  });
+
+  const check = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(received).toHaveLength(36);
+  expect(check.failures).toEqual([]);
+  expect(comments[0]?.body).toContain("Not enough tests");
+  expect(comments[0]?.body).toContain(
+    "**Runs:** used all 3, because the result was not clear sooner",
+  );
+});
+
+test("with stop_early, a real drop within the limit doesn't stop the check", async () => {
+  // Eight of twenty cases break. More runs could still take it over the limit.
+  const { push, received, comments } = await setUp({
+    ...stoppingEarly(
+      `${SEVEN_CASES}- { input: diff 8, checks: { contains: fix } }\n${steadyCases(12)}`,
+      "biggest_ok_drop: 50",
+    ),
+    reply: goodOldBadNew,
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(received).toHaveLength(120);
+  expect(comments[0]?.body).toContain("the drop is real, but within");
+});
+
+test("with stop_early, a look with too many missing answers doesn't stop the check", async () => {
+  const tenCases = `${SEVEN_CASES}${"- { input: more, checks: { contains: fix } }\n".repeat(3)}`;
+  let failed = 0;
+  const { push, received, comments } = await setUp({
+    ...stoppingEarly(tenCases),
+    reply: (call, request) => {
+      // Three of the new prompt's first ten answers go missing. Seven are left
+      // to show the drop, but 30% is too many to trust them.
+      if (promptOf(request).includes(NEW_PROMPT) && failed < 3) {
+        failed += 1;
+        return { status: 400, body: { error: { message: "No capacity" } } };
+      }
+      return goodOldBadNew(call, request);
+    },
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  // After two runs it is 3 of 20.
+  expect(received).toHaveLength(40);
+  expect(comments[0]?.body).toContain("CryWolf: Worse");
+  expect(comments[0]?.body).toContain("stopped after 2 of 3");
+});
+
+test("with stop_early and many runs, there are still only three looks", async () => {
+  const { push, received, comments } = await setUp({
+    ...stoppingEarly(SEVEN_CASES, "runs: 7"),
+    reply: goodOldBadNew,
+  });
+
+  const { log } = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  // The looks come after 3, 5 and 7 runs.
+  expect(received).toHaveLength(3 * 14);
+  expect(comments[0]?.body).toContain("stopped after 3 of 7");
+  expect(log.join("\n")).toContain("needs 42 to 98 model calls");
+});
+
+test("with stop_early, the expected number of calls is a range", async () => {
+  const { push, received, baseUrl } = await setUp(withGrader(noToRoses));
+  const early = (more = "") => ({
+    "prompts/commit.md": NEW_PROMPT,
+    "crywolf.yml": `stop_early: true\n${more}${gradedConfig(baseUrl)}`,
+  });
+
+  const { log } = await push(early());
+  expect(log).toContain(
+    "prompts/commit.md needs 12 to 72 model calls: 12 to 36 to write answers and up to 36 to grade them, not counting repeats. It stops early if the result is clear",
+  );
+
+  // The limit is held against the most it could need.
+  const before = received.length;
+  const over = await push(early("max_calls: 71\n"));
+  expect(over.failures.join()).toContain("max_calls is 71");
+  expect(received).toHaveLength(before);
+});
+
+test("without stop_early, the comment doesn't mention stopping", async () => {
+  const { push, comments } = await setUp({ reply: goodOldBadNew });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).not.toContain("**Runs:**");
+  expect(comments[0]?.body).toContain("6 cases · 3 runs each");
+});
+
 /** An answer that passes, with the tokens the provider reports for it. */
 const costing = (input: number, output: number) =>
   answer("fix: it", "writer", {
@@ -1998,6 +2152,79 @@ test("a check that stops early saves nothing and compares nothing", async () => 
   expect(fromOld(received).length).toBeLessThan(18);
   expect(comments[0]?.body).toContain("CryWolf: Incomplete");
   expect(comments[0]?.body).not.toContain("Pass rate");
+  expect(cache.countOn("refs/pull/7/merge")).toBe(0);
+});
+
+test("with stop_early, saved answers are reused and the expected calls say so", async () => {
+  const { push, merge, received, comments } = await setUp({
+    ...stoppingEarly(SEVEN_CASES),
+    reply: goodOldBadNew,
+  });
+  await merge();
+  // Saving never stops early: a later check may need every run.
+  expect(received.splice(0)).toHaveLength(21);
+
+  const { log } = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  // Five reruns, and one run of the new prompt.
+  expect(received).toHaveLength(5 + 7);
+  expect(comments[0]?.body).toContain("stopped after 1 of 3");
+  expect(log).toContain(
+    "prompts/commit.md needs 12 to 26 model calls to write answers, not counting repeats. If the saved answers no longer hold, add 7 to 21 model calls to write answers, not counting repeats. It stops early if the result is clear",
+  );
+});
+
+test("an early look compares only as many saved answers as new ones", async () => {
+  const asked = new Map<string, number>();
+  const { push, merge, comments } = await setUp({
+    ...stoppingEarly(SEVEN_CASES),
+    reply: (_, call) => {
+      // The old prompt passes only the first time it gets a case.
+      const prompt = promptOf(call);
+      const times = (asked.get(prompt) ?? 0) + 1;
+      asked.set(prompt, times);
+      const passes = prompt.includes(OLD_PROMPT) && times === 1;
+      return answer(passes ? "fix: it" : "Roses");
+    },
+  });
+  await merge();
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toContain("stopped after 1 of 3");
+  // All three saved answers would give 33.3%.
+  expect(comments[0]?.body).toContain("| Pass rate | 100% | 0% |");
+});
+
+test("a new model is noticed before the first early look", async () => {
+  let failing = 0;
+  let version = 1;
+  const { push, merge, received, comments, cache } = await setUp({
+    ...stoppingEarly(SEVEN_CASES),
+    reply: (_, call) => {
+      failing -= 1;
+      return failing >= 0
+        ? { status: 400, body: { error: { message: "No" } } }
+        : answer(
+            promptOf(call).includes(OLD_PROMPT) ? "fix: it" : "Roses",
+            `writer-${version}`,
+          );
+    },
+  });
+  await merge();
+  version = 2;
+  // The reruns can't show the change, because they all fail.
+  failing = 5;
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  // One run of the new prompt, and only one of the old to match it.
+  expect(received).toHaveLength(5 + 7 + 7);
+  expect(comments[0]?.body).toContain("stopped after 1 of 3");
+  expect(comments[0]?.body).toContain("a model with another name answers now");
+  expect(comments[0]?.body).not.toContain("writer-1");
+  // One run of three is not a full set.
   expect(cache.countOn("refs/pull/7/merge")).toBe(0);
 });
 

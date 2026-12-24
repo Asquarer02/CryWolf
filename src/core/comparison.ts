@@ -7,6 +7,7 @@ import {
   runResults,
 } from "./answers.ts";
 import type { Config, TestCase } from "./config.ts";
+import { runUntilClear } from "./early-stopping.ts";
 import { type OldAnswersPlan, RERUN_CASES } from "./plan.ts";
 import { runAll } from "./run-all.ts";
 import {
@@ -42,6 +43,8 @@ export type OldAnswers =
 export interface ComparisonResult {
   verdict: Verdict;
   cases: ComparedCase[];
+  /** How often each prompt was run on each case. Fewer if it stopped early. */
+  runs: number;
   oldAnswers: OldAnswers;
   /** How many calls were made, not counting retries. */
   calls: number;
@@ -72,12 +75,14 @@ export async function comparePrompts(
     new: [],
   }));
 
-  const planned = cases.length * config.runs;
-  const isTooMany = (lost: number) => lost / planned > MOST_MISSING_SHARE;
   const lost = { old: 0, new: 0 };
-  // The verdict can only be Incomplete then, whichever prompt it is.
-  const isIncomplete = () => isTooMany(lost.old) || isTooMany(lost.new);
-  const run = (side: "old" | "new", c: ComparedCase) =>
+  /** Whether either prompt lost too many, out of this many runs of each case. */
+  const lostTooMany = (runs: number) =>
+    Math.max(lost.old, lost.new) / (cases.length * runs) > MOST_MISSING_SHARE;
+  // The final verdict can only be Incomplete then, so more calls are a waste.
+  const isHopeless = () => lostTooMany(config.runs);
+  type Side = "old" | "new";
+  const run = (side: Side, c: ComparedCase) =>
     collect(
       answerer,
       side === "old" ? oldPrompt : newPrompt,
@@ -87,7 +92,7 @@ export async function comparePrompts(
         add: () => {
           lost[side] += 1;
         },
-        isTooMany: isIncomplete,
+        isTooMany: isHopeless,
       },
     );
 
@@ -96,24 +101,46 @@ export async function comparePrompts(
         answerer.answer(oldPrompt, cases[n] as TestCase, UNCOUNTED),
       )
     : { status: plan.because };
-  if (plan.reuse && oldAnswers.status === "reused") {
-    await runAll(everyRun(config, compared, (c) => [run("new", c)]));
-    const answersNow = compared.flatMap((c) => c.new);
-    if (!isIncomplete() && hasNewModel(plan.runs.flat(), answersNow)) {
-      // A comparison must never mix models.
-      oldAnswers = { status: "new model" };
-      await runAll(everyRun(config, compared, (c) => [run("old", c)]));
-    } else {
-      compared.forEach((c, n) => {
-        c.old = plan.runs[n] ?? [];
-      });
-    }
-  } else {
-    // Old and new take turns, so provider trouble hits both alike.
-    await runAll(
-      everyRun(config, compared, (c) => [run("old", c), run("new", c)]),
-    );
-  }
+  const addRuns = (times: number, sides: Side[]) =>
+    runAll(everyRun(times, compared, (c) => sides.map((side) => run(side, c))));
+  let runsDone = 0;
+  const { verdict, runs } = await runUntilClear(
+    config,
+    async (total, looks) => {
+      const more = total - runsDone;
+      runsDone = total;
+      if (plan.reuse && oldAnswers.status === "reused") {
+        await addRuns(more, ["new"]);
+        const answersNow = compared.flatMap((c) => c.new);
+        if (!isHopeless() && hasNewModel(plan.runs.flat(), answersNow)) {
+          // A comparison must never mix models.
+          oldAnswers = { status: "new model" };
+          for (const c of compared) c.old = [];
+          await addRuns(total, ["old"]);
+        } else {
+          compared.forEach((c, n) => {
+            // As many as the new prompt has had, to keep the two sides even.
+            c.old = plan.runs[n]?.slice(0, total) ?? [];
+          });
+        }
+      } else {
+        // Old and new take turns, so provider trouble hits both alike.
+        await addRuns(more, ["old", "new"]);
+      }
+
+      const old = runResults(compared.map((c) => c.old));
+      const now = runResults(compared.map((c) => c.new));
+      return decideVerdict(
+        compared.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
+        {
+          biggestOkDrop: config.biggest_ok_drop,
+          incomplete: lostTooMany(total) || !old || !now,
+          looks,
+        },
+      );
+    },
+  );
+  // A check that stopped early has too few runs to save.
   if (oldAnswers.status !== "reused" && "store" in plan) {
     await saveIfComplete(
       plan.store,
@@ -122,17 +149,8 @@ export async function comparePrompts(
     );
   }
 
-  const old = runResults(compared.map((c) => c.old));
-  const now = runResults(compared.map((c) => c.new));
-  const verdict = decideVerdict(
-    compared.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
-    {
-      biggestOkDrop: config.biggest_ok_drop,
-      incomplete: isIncomplete() || !old || !now,
-    },
-  );
   const { calls, failedCalls } = answerer;
-  return { verdict, cases: compared, oldAnswers, calls, failedCalls };
+  return { verdict, cases: compared, runs, oldAnswers, calls, failedCalls };
 }
 
 /** For reruns. They are not part of the verdict, so none has to succeed. */
@@ -162,7 +180,7 @@ export async function saveAnswers(
     isTooMany: () => lost > 0,
   };
   await runAll(
-    everyRun(config, answered, ({ testCase, runs }) => [
+    everyRun(config.runs, answered, ({ testCase, runs }) => [
       collect(answerer, prompt, testCase, runs, losses),
     ]),
   );
@@ -180,7 +198,7 @@ type Task = () => Promise<void>;
 
 /** Goes through all the cases once for each run. */
 function everyRun<T>(
-  { runs }: Config,
+  runs: number,
   cases: T[],
   tasks: (each: T) => Task[],
 ): Task[] {

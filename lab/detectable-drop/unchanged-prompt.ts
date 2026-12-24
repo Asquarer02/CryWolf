@@ -39,16 +39,30 @@ export interface Setup {
 
 /** Compares a prompt with itself on simulated answers. */
 export function compareUnchanged(
-  { prompt, cases, runs, biggestOkDrop }: Setup,
+  { biggestOkDrop, ...setup }: Setup,
   random: () => number,
 ): Verdict {
-  const results = Array.from({ length: cases }, (): CaseResults => {
+  return decideVerdict(simulateAnswers(setup, random), { biggestOkDrop });
+}
+
+/** Simulated answers to an old and a new prompt that break `broken` of the cases. */
+export function simulateAnswers(
+  {
+    prompt,
+    cases,
+    runs,
+    broken = 0,
+  }: Omit<Setup, "biggestOkDrop"> & { broken?: number },
+  random: () => number,
+): CaseResults[] {
+  return Array.from({ length: cases }, () => {
     const passChance = passChances[prompt](random);
-    const answers = () =>
-      Array.from({ length: runs }, () => random() < passChance);
-    return { old: answers(), new: answers() };
+    // Draws nothing for an unchanged prompt, which keeps docs/statistics.md as is.
+    const newChance = broken > 0 && random() < broken ? 0 : passChance;
+    const answers = (chance: number) =>
+      Array.from({ length: runs }, () => random() < chance);
+    return { old: answers(passChance), new: answers(newChance) };
   });
-  return decideVerdict(results, { biggestOkDrop });
 }
 
 /** The median smallest detectable drop, or null if it is usually none. */

@@ -105965,19 +105965,29 @@ function readAnswers(reply, count2) {
 }
 
 // src/core/verdict.ts
-var MIN_CHANGED_CASES = 6;
+function barFor(looks) {
+  const threshold = 0.05 / looks;
+  return {
+    threshold,
+    minChangedCases: Math.ceil(Math.log2(2 / threshold)),
+    // 0.84 for the 80%, plus what it takes to reach the threshold.
+    detectableErrors: 0.84 + { 1: 1.96, 2: 2.24, 3: 2.39 }[looks]
+  };
+}
 var MAX_SUBSETS = 1e4;
 function decideVerdict(cases, settings) {
+  const bar = barFor(settings.looks ?? 1);
   const numbers = compare(
-    cases.filter((c) => c.old.length > 0 && c.new.length > 0)
+    cases.filter((c) => c.old.length > 0 && c.new.length > 0),
+    bar
   );
-  return { ...judge(numbers, settings), numbers };
+  return { ...judge(numbers, settings, bar), numbers };
 }
-function judge(numbers, { biggestOkDrop, incomplete }) {
+function judge(numbers, { biggestOkDrop, incomplete }, bar) {
   if (incomplete) return { verdict: "Incomplete", check: "warn" };
   if (!numbers) return { verdict: "Not enough tests", check: "warn" };
-  const { change, interval } = numbers;
-  if (isReal(numbers)) {
+  const { change, interval, pValue } = numbers;
+  if (isReal(pValue, bar)) {
     if (change > 0) return { verdict: "Better", check: "pass" };
     if (-change >= biggestOkDrop) return { verdict: "Worse", check: "fail" };
     return { verdict: "No meaningful drop", check: "warn" };
@@ -105987,17 +105997,17 @@ function judge(numbers, { biggestOkDrop, incomplete }) {
   }
   return { verdict: "Not enough tests", check: "warn" };
 }
-function isReal({ pValue }) {
-  return pValue <= 0.05;
+function isReal(pValue, { threshold }) {
+  return pValue <= threshold;
 }
-function compare(cases) {
+function compare(cases, bar) {
   if (cases.length === 0) return null;
   const changes = cases.map((c) => round(passRate(c.new) - passRate(c.old))).sort((a, b) => a - b);
   const oldPassRate = round(mean(cases.map((c) => passRate(c.old))));
   const change = round(mean(changes));
   const pValue = chanceIfEqual(changes);
-  const interval = likelyRange(changes);
-  if (isReal({ pValue })) {
+  const interval = likelyRange(changes, bar);
+  if (isReal(pValue, bar)) {
     if (change < 0) interval.high = Math.min(interval.high, 0);
     else interval.low = Math.max(interval.low, 0);
   }
@@ -106008,7 +106018,7 @@ function compare(cases) {
     change,
     interval,
     pValue,
-    smallestDetectableDrop: detectableDrop(cases)
+    smallestDetectableDrop: detectableDrop(cases, bar)
   };
 }
 function chanceIfEqual(changes) {
@@ -106017,40 +106027,40 @@ function chanceIfEqual(changes) {
   const up = means.filter((m) => m <= 0).length;
   return Math.min(1, 2 * (1 + Math.min(down, up)) / (1 + means.length));
 }
-function likelyRange(changes) {
+function likelyRange(changes, { threshold }) {
   const lows = subsetMeans([...changes, -100]);
   const highs = subsetMeans([...changes, 100]);
-  const leftOut = Math.floor(0.025 * (lows.length + 1)) - 1;
+  const leftOut = Math.floor(threshold / 2 * (lows.length + 1)) - 1;
   return {
     low: lows[leftOut] ?? -100,
     high: highs[highs.length - 1 - leftOut] ?? 100
   };
 }
-function detectableDrop(cases) {
+function detectableDrop(cases, { minChangedCases, detectableErrors }) {
   const oldRates = cases.map((c) => passRate(c.old) / 100);
   const changes = cases.map((c) => (passRate(c.new) - passRate(c.old)) / 100);
   const oldRate = mean(oldRates);
-  if (cases.length < MIN_CHANGED_CASES || oldRate === 0) return null;
+  if (cases.length < minChangedCases || oldRate === 0) return null;
   const change = mean(changes);
   const noise = mean(changes.map((c) => (c - change) ** 2));
   const oldRateSquared = mean(oldRates.map((rate) => rate ** 2));
-  const perCase = 2.8 ** 2 / (cases.length - 3);
+  const perCase = detectableErrors ** 2 / (cases.length - 3);
   const a = oldRate ** 2 * (1 + perCase);
   const b = perCase * oldRateSquared;
   const aboveNoise = (b + Math.sqrt(b * b + 4 * a * perCase * noise)) / (2 * a);
   const canBreak = mean(oldRates.map((rate) => rate > 0 ? 1 : 0));
-  const enoughCases = shareThatBreaksEnough(cases.length) / canBreak;
+  const enoughCases = shareThatBreaksEnough(cases.length, minChangedCases) / canBreak;
   const share = Math.max(aboveNoise, enoughCases);
   return share <= 1 ? round(100 * share * oldRate) : null;
 }
-function shareThatBreaksEnough(cases) {
+function shareThatBreaksEnough(cases, enough) {
   let low = 0;
   let high = 1;
   for (let step = 0; step < 40; step++) {
     const share = (low + high) / 2;
     let chance = (1 - share) ** cases;
     let tooFew = chance;
-    for (let broken = 1; broken < MIN_CHANGED_CASES; broken++) {
+    for (let broken = 1; broken < enough; broken++) {
       chance *= (cases - broken + 1) / broken * share / (1 - share);
       tooFew += chance;
     }
@@ -106172,11 +106182,37 @@ function fillIn(prompt, input) {
 ${input}` : filled;
 }
 
+// src/core/early-stopping.ts
+function planLooks({ runs, stop_early }) {
+  if (!stop_early || runs === 1) return [runs];
+  if (runs === 2) return [1, 2];
+  return [Math.ceil(runs / 3), Math.ceil(2 * runs / 3), runs];
+}
+function isClear({ check }) {
+  return check !== "warn";
+}
+async function runUntilClear(settings, lookAfter) {
+  const plan = planLooks(settings);
+  const [first, ...later] = plan;
+  let runs = first;
+  let verdict = await lookAfter(runs, plan.length);
+  for (const next of later) {
+    if (isClear(verdict)) break;
+    runs = next;
+    verdict = await lookAfter(runs, plan.length);
+  }
+  return { verdict, runs };
+}
+
 // src/core/plan.ts
 var RERUN_CASES = 5;
 async function planComparison(setup, store) {
   const { cases, config: config2 } = setup;
-  const oneSide = planSaving(setup);
+  const [firstLook] = planLooks(config2);
+  const oneSide = {
+    ...planSaving(setup),
+    fewestToWrite: cases.length * firstLook
+  };
   const bothSides = add(oneSide, oneSide);
   if (!config2.reuse_answers) {
     return {
@@ -106191,8 +106227,10 @@ async function planComparison(setup, store) {
       oldAnswers: { reuse: false, because: "none saved", store }
     };
   }
+  const rerunCases = Math.min(RERUN_CASES, cases.length);
   const reruns = {
-    toWrite: Math.min(RERUN_CASES, cases.length),
+    toWrite: rerunCases,
+    fewestToWrite: rerunCases,
     toGrade: Math.min(RERUN_CASES, withQuestions(cases))
   };
   if (isOverLimit(add(bothSides, reruns), config2)) {
@@ -106207,8 +106245,10 @@ async function planComparison(setup, store) {
   };
 }
 function planSaving({ cases, config: config2 }) {
+  const toWrite = cases.length * config2.runs;
   return {
-    toWrite: cases.length * config2.runs,
+    toWrite,
+    fewestToWrite: toWrite,
     toGrade: withQuestions(cases) * config2.runs
   };
 }
@@ -106219,7 +106259,11 @@ function withQuestions(cases) {
   return cases.filter((c) => c.questions.length > 0).length;
 }
 function add(a, b) {
-  return { toWrite: a.toWrite + b.toWrite, toGrade: a.toGrade + b.toGrade };
+  return {
+    toWrite: a.toWrite + b.toWrite,
+    fewestToWrite: a.fewestToWrite + b.fewestToWrite,
+    toGrade: a.toGrade + b.toGrade
+  };
 }
 
 // src/core/run-all.ts
@@ -112530,10 +112574,9 @@ async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, 
     old: [],
     new: []
   }));
-  const planned = cases.length * config2.runs;
-  const isTooMany = (lost2) => lost2 / planned > MOST_MISSING_SHARE;
   const lost = { old: 0, new: 0 };
-  const isIncomplete = () => isTooMany(lost.old) || isTooMany(lost.new);
+  const lostTooMany = (runs2) => Math.max(lost.old, lost.new) / (cases.length * runs2) > MOST_MISSING_SHARE;
+  const isHopeless = () => lostTooMany(config2.runs);
   const run = (side, c) => collect(
     answerer,
     side === "old" ? oldPrompt : newPrompt,
@@ -112543,29 +112586,47 @@ async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, 
       add: () => {
         lost[side] += 1;
       },
-      isTooMany: isIncomplete
+      isTooMany: isHopeless
     }
   );
   let oldAnswers = plan.reuse ? await rerunSome(
     plan.runs,
     (n) => answerer.answer(oldPrompt, cases[n], UNCOUNTED)
   ) : { status: plan.because };
-  if (plan.reuse && oldAnswers.status === "reused") {
-    await runAll(everyRun(config2, compared, (c) => [run("new", c)]));
-    const answersNow = compared.flatMap((c) => c.new);
-    if (!isIncomplete() && hasNewModel(plan.runs.flat(), answersNow)) {
-      oldAnswers = { status: "new model" };
-      await runAll(everyRun(config2, compared, (c) => [run("old", c)]));
-    } else {
-      compared.forEach((c, n) => {
-        c.old = plan.runs[n] ?? [];
-      });
+  const addRuns = (times, sides) => runAll(everyRun(times, compared, (c) => sides.map((side) => run(side, c))));
+  let runsDone = 0;
+  const { verdict, runs } = await runUntilClear(
+    config2,
+    async (total, looks) => {
+      const more = total - runsDone;
+      runsDone = total;
+      if (plan.reuse && oldAnswers.status === "reused") {
+        await addRuns(more, ["new"]);
+        const answersNow = compared.flatMap((c) => c.new);
+        if (!isHopeless() && hasNewModel(plan.runs.flat(), answersNow)) {
+          oldAnswers = { status: "new model" };
+          for (const c of compared) c.old = [];
+          await addRuns(total, ["old"]);
+        } else {
+          compared.forEach((c, n) => {
+            c.old = plan.runs[n]?.slice(0, total) ?? [];
+          });
+        }
+      } else {
+        await addRuns(more, ["old", "new"]);
+      }
+      const old = runResults(compared.map((c) => c.old));
+      const now = runResults(compared.map((c) => c.new));
+      return decideVerdict(
+        compared.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
+        {
+          biggestOkDrop: config2.biggest_ok_drop,
+          incomplete: lostTooMany(total) || !old || !now,
+          looks
+        }
+      );
     }
-  } else {
-    await runAll(
-      everyRun(config2, compared, (c) => [run("old", c), run("new", c)])
-    );
-  }
+  );
   if (oldAnswers.status !== "reused" && "store" in plan) {
     await saveIfComplete(
       plan.store,
@@ -112573,17 +112634,8 @@ async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, 
       config2
     );
   }
-  const old = runResults(compared.map((c) => c.old));
-  const now = runResults(compared.map((c) => c.new));
-  const verdict = decideVerdict(
-    compared.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
-    {
-      biggestOkDrop: config2.biggest_ok_drop,
-      incomplete: isIncomplete() || !old || !now
-    }
-  );
   const { calls, failedCalls } = answerer;
-  return { verdict, cases: compared, oldAnswers, calls, failedCalls };
+  return { verdict, cases: compared, runs, oldAnswers, calls, failedCalls };
 }
 var UNCOUNTED = { add: () => {
 }, isTooMany: () => false };
@@ -112599,7 +112651,7 @@ async function saveAnswers(prompt, { cases, config: config2 }, models, store) {
     isTooMany: () => lost > 0
   };
   await runAll(
-    everyRun(config2, answered, ({ testCase, runs }) => [
+    everyRun(config2.runs, answered, ({ testCase, runs }) => [
       collect(answerer, prompt, testCase, runs, losses)
     ])
   );
@@ -112612,7 +112664,7 @@ async function saveAnswers(prompt, { cases, config: config2 }, models, store) {
     failedCalls: answerer.failedCalls
   };
 }
-function everyRun({ runs }, cases, tasks) {
+function everyRun(runs, cases, tasks) {
   return Array.from({ length: runs }, () => cases.flatMap(tasks)).flat();
 }
 function collect(answerer, prompt, testCase, runs, losses) {
@@ -112683,6 +112735,8 @@ var configSchema = strictObject({
   /** Answers the questions about them. */
   grader: modelSchema.optional(),
   runs: int().min(1).default(3),
+  /** Skips the runs that are left once the result is clear. */
+  stop_early: boolean2().default(false),
   /** In points, from 0 to 100. */
   biggest_ok_drop: number2().min(0).max(100).default(10),
   /** A check that could need more calls than this makes none. */
@@ -112976,7 +113030,8 @@ function renderResult({ config: config2 }, result, space) {
 ${renderUsage(cases)}`,
       `- **Difference:** ${difference[0]} points (95% interval: ${difference[1]} to ${difference[2]})
 - **Smallest drop this check can detect:** ${detectable === null ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed" : `${rounded(detectable)} points`}
-- **Your limit:** ${limit2} points`
+- **Your limit:** ${limit2} points${planLooks(config2).length > 1 ? `
+${explainRuns(result, config2.runs)}` : ""}`
     );
   }
   if (failedCalls.length > 0) {
@@ -112992,7 +113047,7 @@ ${renderUsage(cases)}`,
   );
   const about = [
     `${cases.length} cases`,
-    `${config2.runs} runs each`,
+    `${result.runs} ${result.runs === 1 ? "run" : "runs"} each`,
     ...credit("answers by", models),
     ...credit("graded by", graders)
   ];
@@ -113000,6 +113055,13 @@ ${renderUsage(cases)}`,
   const used = [...parts, end].join("\n\n").length;
   if (numbers) parts.push(renderChangedCases(cases, space - used));
   return [...parts, end].join("\n\n");
+}
+function explainRuns({ runs, verdict }, most) {
+  if (runs === most) {
+    return `- **Runs:** used all ${most}, because the result was not clear sooner`;
+  }
+  const why = verdict.verdict === "Worse" ? "the drop was already clear" : verdict.verdict === "Better" ? "the gain was already clear" : "a drop as big as your limit was already unlikely";
+  return `- **Runs:** stopped after ${runs} of ${most}, because ${why}`;
 }
 function renderUsage(cases) {
   const usage = compareUsage(cases);
@@ -113387,7 +113449,10 @@ async function prepareComparison(setup, action5) {
   const { calls, oldAnswers } = await planComparison(setup, store);
   holdToLimit(setup, calls);
   const more = oldAnswers.reuse ? `. If the saved answers no longer hold, add ${describeCalls(oldAnswers.toReplace)}` : "";
-  action5.runner.info(`${config2.prompt} needs ${describeCalls(calls)}${more}`);
+  const early = calls.fewestToWrite < calls.toWrite ? ". It stops early if the result is clear" : "";
+  action5.runner.info(
+    `${config2.prompt} needs ${describeCalls(calls)}${more}${early}`
+  );
   return () => comparePrompts({ config: config2, cases, oldPrompt, newPrompt }, models, oldAnswers);
 }
 function holdToLimit({ file, config: config2 }, planned) {
@@ -113434,8 +113499,16 @@ function prepare(setup, storedPrompt, { runner, env, cache }) {
     )
   };
 }
-function describeCalls({ toWrite, toGrade }) {
-  return toGrade === 0 ? `${toWrite} model calls to write answers, not counting repeats` : `up to ${toWrite + toGrade} model calls: ${toWrite} to write answers and up to ${toGrade} to grade them, not counting repeats`;
+function describeCalls({
+  toWrite,
+  fewestToWrite,
+  toGrade
+}) {
+  const canStop = fewestToWrite < toWrite;
+  const writing = canStop ? `${fewestToWrite} to ${toWrite}` : `${toWrite}`;
+  const most = toWrite + toGrade;
+  const calls = toGrade === 0 ? `${writing} model calls to write answers` : `${canStop ? `${fewestToWrite} to` : "up to"} ${most} model calls: ${writing} to write answers and up to ${toGrade} to grade them`;
+  return `${calls}, not counting repeats`;
 }
 function prepareGrader({ file, config: config2, cases }, runner, env, model) {
   if (!config2.grader || cases.every((c) => c.questions.length === 0)) {
