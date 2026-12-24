@@ -1,0 +1,3 @@
+- input: Fix the total
+  checks:
+    length: { max: 72 }

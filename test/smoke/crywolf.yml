@@ -1,0 +1,7 @@
+# CI runs the built action on this. A pull request that leaves prompt.md alone
+# makes no model calls.
+prompt: test/smoke/prompt.md
+cases: test/smoke/cases.yml
+model:
+  base_url: https://example.com/v1
+  name: none
