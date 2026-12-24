@@ -1,0 +1,3629 @@
+{
+  "startedAt": "2026-12-24T19:55:00.482Z",
+  "settings": {
+    "writer": "@cf/ibm-granite/granite-4.0-h-micro",
+    "grader": "@cf/openai/gpt-oss-20b",
+    "prompt": "Write a git commit message for this change. Say what changed and why. Reply with the message only.",
+    "questions": [
+      "Does the message say what changed?",
+      "Does the message explain why the change was made?",
+      "Is every claim in the message supported by the change?"
+    ],
+    "runs": 10,
+    "cases": [
+      "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "92799aaabdea3646fd95943454f3cc78180b092e",
+      "f2c640673e2768259c6915063ebb9b490328700a",
+      "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "057591835ca09c9769ee5e376efa61ebb320c167"
+    ]
+  },
+  "answers": [
+    {
+      "run": 1,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Changed magic number comparison to use bytes literal for better compatibility. Updated file opening mode in test cases to \"rb\" for reading in binary mode.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 30
+        },
+        "responseTimeMs": 1577,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.06"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 629,
+            "output": 196
+          },
+          "responseTimeMs": 1123,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "16.78"
+          }
+        }
+      }
+    },
+    {
+      "run": 1,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Refactor the method to be static and remove unnecessary parameters. This change improves code readability and adheres to best practices.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 25
+        },
+        "responseTimeMs": 1245,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.70"
+        }
+      },
+      "grade": {
+        "answers": [false, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No\n2 Yes\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 414,
+            "output": 382
+          },
+          "responseTimeMs": 1840,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "17.95"
+          }
+        }
+      }
+    },
+    {
+      "run": 1,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Update setup.py to include 'sdist' command for building source distribution before uploading to PyPI. This allows distribution of source files along with wheel files.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 32
+        },
+        "responseTimeMs": 1388,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.58"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 302,
+            "output": 232
+          },
+          "responseTimeMs": 1311,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "11.82"
+          }
+        }
+      }
+    },
+    {
+      "run": 1,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Commit Message: \"Update endpoint URL to use HTTPS protocol for Azure Storage DFS\"\n\nChanges:\n- Modified the endpoint URL in the AppendFlushExample.java sample code to use HTTPS protocol instead of HTTP for Azure Storage DFS service. This ensures secure communication between the application and the Azure Storage service.\n\nReason:\nHTTPS is a more secure protocol compared to HTTP, as it encrypts the data in transit, protecting it from potential eavesdropping or tampering. Using HTTPS is a best practice for transmitting sensitive data over the network, especially when dealing with cloud services like Azure Storage. This change enhances the security of the sample code and aligns with industry standards for secure data transmission.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 135
+        },
+        "responseTimeMs": 4462,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.84"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 543,
+            "output": 188
+          },
+          "responseTimeMs": 1019,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.00"
+          }
+        }
+      }
+    },
+    {
+      "run": 1,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "Commit Message: \"Add setFormatter method to MultiProcessingHandler for consistent logging formatting\"\n\nReason: The change involves adding a `setFormatter` method to the `MultiProcessingHandler` class. This method allows for consistent formatting of log messages across the handler and its sub-handler, ensuring that all logged messages adhere to a standard format. This change improves the maintainability and readability of the logging output.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 80
+        },
+        "responseTimeMs": 3016,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.10"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 371,
+            "output": 185
+          },
+          "responseTimeMs": 1179,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "11.79"
+          }
+        }
+      }
+    },
+    {
+      "run": 1,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "Add '--special' option to include special cards in search results",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 13
+        },
+        "responseTimeMs": 1166,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.61"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 428,
+            "output": 377
+          },
+          "responseTimeMs": 1582,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.06"
+          }
+        }
+      }
+    },
+    {
+      "run": 1,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "Fixed regex issue for Android compatibility in AbstractRequest.java.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 12
+        },
+        "responseTimeMs": 937,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.54"
+        }
+      },
+      "grade": {
+        "answers": [false, true, true],
+        "passed": false,
+        "reply": {
+          "text": "1 No\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 397,
+            "output": 197
+          },
+          "responseTimeMs": 1082,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "12.59"
+          }
+        }
+      }
+    },
+    {
+      "run": 1,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Add MPContextProp1_1_Test class to the FATSuite for testing purposes.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 18
+        },
+        "responseTimeMs": 1127,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.81"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No  \n2 No  \n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 522,
+            "output": 397
+          },
+          "responseTimeMs": 1869,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "20.32"
+          }
+        }
+      }
+    },
+    {
+      "run": 1,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "\"Add wagtailmedia and wagtail.contrib.settings to INSTALLED_APPS for enhanced media handling and settings management\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 23
+        },
+        "responseTimeMs": 1237,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.62"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 376,
+            "output": 246
+          },
+          "responseTimeMs": 1272,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.55"
+          }
+        }
+      }
+    },
+    {
+      "run": 1,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "Refactor scenario_risk_test.py to include platform-specific conditional testing",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 14
+        },
+        "responseTimeMs": 1080,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.74"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1. Yes\n2. No\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 518,
+            "output": 263
+          },
+          "responseTimeMs": 1139,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "16.59"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Change: Updated the file opening mode in read_roi function and test cases from 'r' to 'rb' to correctly handle binary files.\n\nReason: The file read operation is dealing with binary data ('Iout' magic number), hence the file mode should be changed to 'rb' to open the file in binary read mode. This ensures that the data is read correctly without any unexpected interpretation.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 80
+        },
+        "responseTimeMs": 4010,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.57"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No  \n2 No  \n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 679,
+            "output": 494
+          },
+          "responseTimeMs": 2302,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "25.82"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Update DynamicConfigurationAwareConfig class to make checkStaticConfigDoesNotExist method static.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 17
+        },
+        "responseTimeMs": 979,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.62"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 407,
+            "output": 128
+          },
+          "responseTimeMs": 804,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "10.89"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Added sdist command to build source distribution before building wheel distribution. This ensures that a source distribution is created before the wheel is uploaded.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 28
+        },
+        "responseTimeMs": 1438,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.54"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 298,
+            "output": 270
+          },
+          "responseTimeMs": 1327,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "12.78"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Commit Message: \"Update endpoint URL format to use HTTPS in AppendFlushExample sample\"\n\nChange Description: The endpoint URL format in the AppendFlushExample sample has been updated from HTTP to HTTPS. This change was made to ensure secure communication with the Azure Storage service, as HTTPS provides encryption and authentication for data transmission.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 63
+        },
+        "responseTimeMs": 2670,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.11"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 472,
+            "output": 189
+          },
+          "responseTimeMs": 999,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.74"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "Commit Message: \"Add setFormatter method to MultiProcessingHandler for consistent formatting across handlers\"\n\nReason: This change allows for consistent formatting of log messages across all handlers in the MultiProcessingHandler. It extends the functionality of the handler by providing a method to set a formatter, which can be useful for ensuring that all log messages are formatted in a uniform manner.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 72
+        },
+        "responseTimeMs": 2766,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.02"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 363,
+            "output": 295
+          },
+          "responseTimeMs": 1213,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "14.65"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "Add '--special' option to include special cards (e.g. planes) in search results; modify main() function to append '&special=true' to URL when '--special' option is provided.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 40
+        },
+        "responseTimeMs": 1797,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.88"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 454,
+            "output": 254
+          },
+          "responseTimeMs": 1061,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.18"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "\"Fix regex issue causing '}' character failure on Android\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 13
+        },
+        "responseTimeMs": 1092,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.55"
+        }
+      },
+      "grade": {
+        "answers": [false, true, true],
+        "passed": false,
+        "reply": {
+          "text": "1 No  \n2 Yes  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 398,
+            "output": 239
+          },
+          "responseTimeMs": 1159,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.75"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Refactored FATSuite to include MPContextProp1_1_Test class.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 17
+        },
+        "responseTimeMs": 987,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.80"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1. No\n2. No\n3. No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 521,
+            "output": 580
+          },
+          "responseTimeMs": 2280,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "25.29"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "Refactor: Added 'wagtailmedia' and 'wagtail.contrib.settings' to INSTALLED_APPS for enhanced media handling and settings management.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 31
+        },
+        "responseTimeMs": 1571,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.70"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 384,
+            "output": 367
+          },
+          "responseTimeMs": 1844,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "16.99"
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "Change: Added platform-specific check for the assertion of aggregated losses with taxonomy.\n\nReason: The existing code was not compatible with the 'darwin' platform, causing potential failures in tests running on macOS. This modification ensures that the assertion only runs when the platform is not 'darwin', thereby maintaining the integrity of the tests across different operating systems.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 68
+        },
+        "responseTimeMs": 2299,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.29"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 574,
+            "output": 324
+          },
+          "responseTimeMs": 1570,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "19.27"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Update ROI reading function to handle both float32 and int16 data types and modify test cases accordingly.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 21
+        },
+        "responseTimeMs": 1600,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.97"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 620,
+            "output": 147
+          },
+          "responseTimeMs": 788,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.28"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Refactor `checkStaticConfigDoesNotExist` method to make it static and remove unnecessary parameters.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 20
+        },
+        "responseTimeMs": 1289,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.65"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No\n2 No\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 410,
+            "output": 530
+          },
+          "responseTimeMs": 2159,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "21.91"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Add sdist command to the BuildAndUploadCommand for better packaging and distribution",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 16
+        },
+        "responseTimeMs": 1627,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.42"
+        }
+      },
+      "grade": {
+        "answers": [true, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 287,
+            "output": 538
+          },
+          "responseTimeMs": 2452,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "19.89"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Change: Updated endpoint string format to use HTTPS protocol instead of HTTP.\n\nReason: HTTPS is a more secure protocol compared to HTTP, and it is the recommended protocol for accessing Azure Storage services.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 39
+        },
+        "responseTimeMs": 1683,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.87"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 448,
+            "output": 289
+          },
+          "responseTimeMs": 1276,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "16.03"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "Commit Message: \n```\nAdd formatter method to MultiProcessingHandler\n\nThis commit introduces a new method `setFormatter` to the MultiProcessingHandler class. This method allows setting a custom formatter for the handler and its sub_handler. This is useful for customizing the output format of log messages in a multiprocessing environment.\n\nReason: \nThe addition of this method enhances the functionality of the MultiProcessingHandler by providing more control over how log messages are formatted. It allows for more flexibility in handling logs in a multiprocessing context, making the logging system more adaptable to different requirements.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 114
+        },
+        "responseTimeMs": 3715,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.45"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 404,
+            "output": 245
+          },
+          "responseTimeMs": 1232,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "14.03"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "feat: Add --special option to include special cards (e.g. planes) in search results",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 20
+        },
+        "responseTimeMs": 1113,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.68"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 435,
+            "output": 194
+          },
+          "responseTimeMs": 1087,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.20"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "Refactor replaceAll method to include double backslashes for Android compatibility",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 14
+        },
+        "responseTimeMs": 1148,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.56"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes  \n2. Yes  \n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 400,
+            "output": 286
+          },
+          "responseTimeMs": 1464,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.07"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Refactor: Moved MPContextProp1_1_Test class to the end of the @SuiteClasses list",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 22
+        },
+        "responseTimeMs": 1265,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.85"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 528,
+            "output": 181
+          },
+          "responseTimeMs": 979,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "14.54"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "\"Add wagtailmedia and wagtail.contrib.settings apps\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 13
+        },
+        "responseTimeMs": 1231,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.52"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 365,
+            "output": 334
+          },
+          "responseTimeMs": 1690,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.75"
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "Commit Message: \"Add platform-specific conditional statement for file comparison in scenario_risk_test.py\"\n\nChange Description: The commit introduces a conditional statement to compare the output file ('agglosses_taxo.txt') with the expected file ('expected/agglosses_taxo.txt') only if the platform is not Darwin (macOS). This change ensures that the test doesn't fail on macOS due to differences in file comparison behavior.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 86
+        },
+        "responseTimeMs": 2873,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.47"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 590,
+            "output": 276
+          },
+          "responseTimeMs": 1231,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.25"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Fixed magic number comparison to handle binary data, updated file opening mode to 'rb' for reading binary files.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 23
+        },
+        "responseTimeMs": 1031,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.99"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 622,
+            "output": 213
+          },
+          "responseTimeMs": 1087,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "17.12"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Change: Refactored `checkStaticConfigDoesNotExist` method to be static and removed unnecessary parameter.\n\nReason: This change improves code readability and maintainability by making the method static, which can be invoked without creating an instance of the class. It also simplifies the method signature by removing the unnecessary parameter.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 63
+        },
+        "responseTimeMs": 2469,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.08"
+        }
+      },
+      "grade": {
+        "answers": [true, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 452,
+            "output": 458
+          },
+          "responseTimeMs": 2138,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "20.71"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Implement sdist and bdist_wheel commands for packaging and uploading.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 14
+        },
+        "responseTimeMs": 1038,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.40"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No\n2 No\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 285,
+            "output": 430
+          },
+          "responseTimeMs": 1848,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "16.91"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Change: Updated endpoint URL to use HTTPS protocol.\n\nReason: HTTPS protocol is more secure than HTTP and is the recommended way to access Azure Storage services.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 31
+        },
+        "responseTimeMs": 1948,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.79"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 440,
+            "output": 215
+          },
+          "responseTimeMs": 930,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.86"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "Change: Added a method to set a formatter for the MultiProcessingHandler and applied it to a sub_handler. This ensures consistent formatting of log messages across the handler and its sub_handler.\n\nWhy: This change improves the consistency and readability of log messages, making them easier to analyze and debug. It also allows for more flexible and customized logging formats as needed.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 72
+        },
+        "responseTimeMs": 2720,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.02"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 363,
+            "output": 342
+          },
+          "responseTimeMs": 1462,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.93"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "Commit Message: Implement '--special' option to include special cards (e.g. planes) in the search results",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 23
+        },
+        "responseTimeMs": 1287,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.71"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes  \n2 No  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 438,
+            "output": 199
+          },
+          "responseTimeMs": 982,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.39"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "Fix regex issue causing failure on Android due to missing double backslashes in replaceAll method",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 18
+        },
+        "responseTimeMs": 1406,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.60"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 404,
+            "output": 318
+          },
+          "responseTimeMs": 1939,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "16.02"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Change: Added MPContextProp1_1_Test.class to the list of test classes in FATSuite.java.\n\nReason: The test class MPContextProp1_1_Test was moved to the end of the list of test classes in FATSuite.java. This change was made to ensure proper execution order of the tests and to resolve potential conflicts that occurred when @RepeatTests annotation was added to this class.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 81
+        },
+        "responseTimeMs": 2786,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.45"
+        }
+      },
+      "grade": {
+        "answers": [false, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No  \n2 Yes  \n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 585,
+            "output": 461
+          },
+          "responseTimeMs": 3040,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "23.21"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "\"Add wagtailmedia and wagtail.contrib.settings to INSTALLED_APPS for media handling and settings management\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 22
+        },
+        "responseTimeMs": 1384,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.61"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 375,
+            "output": 300
+          },
+          "responseTimeMs": 1683,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.00"
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "Refactor scenario_risk_test.py to include sys import for conditional testing based on platform",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 18
+        },
+        "responseTimeMs": 1101,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.78"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes  \n2. Yes  \n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 522,
+            "output": 228
+          },
+          "responseTimeMs": 1291,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.71"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Fixed magic number check for file reading in ijroi.py and updated tests accordingly.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 17
+        },
+        "responseTimeMs": 1137,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.93"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 616,
+            "output": 198
+          },
+          "responseTimeMs": 942,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "16.60"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Refactor DynamicConfigurationAwareConfig class for code clarity and modularity.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 15
+        },
+        "responseTimeMs": 905,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.59"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 404,
+            "output": 239
+          },
+          "responseTimeMs": 1178,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.86"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Update setup.py to include sdist and bdist_wheel commands for distribution",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 15
+        },
+        "responseTimeMs": 896,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.41"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1. Yes\n2. No\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 287,
+            "output": 480
+          },
+          "responseTimeMs": 2412,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.31"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Commit Message: Update endpoint URL to use HTTPS protocol for Azure Data Lake Storage Gen2 samples.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 20
+        },
+        "responseTimeMs": 2581,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.67"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 429,
+            "output": 206
+          },
+          "responseTimeMs": 1092,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.42"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "\"Add setFormatter method to MultiProcessingHandler to propagate formatter to sub_handler\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 17
+        },
+        "responseTimeMs": 983,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.46"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 308,
+            "output": 215
+          },
+          "responseTimeMs": 1128,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "11.46"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "\"Add --special option to include special cards in search results\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 14
+        },
+        "responseTimeMs": 997,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.62"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 428,
+            "output": 288
+          },
+          "responseTimeMs": 1271,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.64"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "Fix regex handling issue in AbstractRequest to ensure compatibility with Android's regex implementation.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 17
+        },
+        "responseTimeMs": 1067,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.59"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 402,
+            "output": 401
+          },
+          "responseTimeMs": 1743,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.25"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Refactor: Moved MPContextProp1_1_Test class to the end of the @SuiteClasses list",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 22
+        },
+        "responseTimeMs": 1231,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.85"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 528,
+            "output": 313
+          },
+          "responseTimeMs": 1357,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.14"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "\"Add wagtailmedia and wagtail.contrib.settings to INSTALLED_APPS for additional functionality\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 19
+        },
+        "responseTimeMs": 1161,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.58"
+        }
+      },
+      "grade": {
+        "answers": [true, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 372,
+            "output": 252
+          },
+          "responseTimeMs": 1484,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.64"
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "Update scenario_risk_test.py with sys import and conditional test execution based on platform",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 17
+        },
+        "responseTimeMs": 1321,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.77"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 521,
+            "output": 195
+          },
+          "responseTimeMs": 1449,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "14.79"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Refactor read_roi function to handle both 'Iout' and 'Iout' magic numbers, and update test cases accordingly.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 27
+        },
+        "responseTimeMs": 1312,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.03"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No\n2 No\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 626,
+            "output": 447
+          },
+          "responseTimeMs": 1833,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "23.57"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Fixed method signature and added 'static' keyword for clarity and consistency.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 15
+        },
+        "responseTimeMs": 996,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.59"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes  \n2. Yes  \n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 404,
+            "output": 529
+          },
+          "responseTimeMs": 2260,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "21.77"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Add sdist command to build and upload process.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 11
+        },
+        "responseTimeMs": 1406,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.37"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 281,
+            "output": 270
+          },
+          "responseTimeMs": 1400,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "12.47"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Commit Message: \"Update endpoint URL to use HTTPS for Azure Data Lake Storage Gen2\" \n\nReason: The endpoint URL was previously using HTTP, which is deprecated for Azure Data Lake Storage Gen2. Switching to HTTPS ensures secure communication with the service.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 52
+        },
+        "responseTimeMs": 1882,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.00"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 460,
+            "output": 155
+          },
+          "responseTimeMs": 721,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "12.59"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "Commit Message:\n```\nAdd setFormatter method to MultiProcessingHandler and propagate formatter to sub_handler\n\nThis commit adds a setFormatter method to the MultiProcessingHandler class, which allows for setting a formatter for the handler. Additionally, it ensures that the formatter is also set for the sub_handler. This is done to maintain consistent formatting across the handler and its sub_handler, improving the readability and consistency of log messages in a multiprocessing environment.\n```",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 89
+        },
+        "responseTimeMs": 3298,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.20"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 381,
+            "output": 228
+          },
+          "responseTimeMs": 1087,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.15"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "Change: Added '--special' option to include special cards (e.g. planes) in the search results.\n\nReason: This change allows users to specify whether they want to include special cards in the search results, providing more flexibility and control over the search output.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 53
+        },
+        "responseTimeMs": 4558,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.01"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 467,
+            "output": 323
+          },
+          "responseTimeMs": 1305,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "17.30"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "Fix regex issue in path parameter replacement for Android compatibility",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 11
+        },
+        "responseTimeMs": 870,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.53"
+        }
+      },
+      "grade": {
+        "answers": [false, true, true],
+        "passed": false,
+        "reply": {
+          "text": "1 No\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 397,
+            "output": 347
+          },
+          "responseTimeMs": 1678,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "16.68"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Add MPContextProp1_1_Test.class to FATSuite for testing.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 16
+        },
+        "responseTimeMs": 958,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.79"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No  \n2 No  \n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 520,
+            "output": 362
+          },
+          "responseTimeMs": 1615,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "19.33"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "Refactoring settings/base.py: Added 'wagtailmedia' and 'wagtail.contrib.settings' to INSTALLED_APPS for improved media handling and settings management.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 34
+        },
+        "responseTimeMs": 2144,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.73"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 387,
+            "output": 180
+          },
+          "responseTimeMs": 897,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "11.95"
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "Commit Message: \"Add compatibility check for Darwin platform in agg_losses test\"\n\nReason: The change introduces an if statement to check if the current platform is not 'darwin' before executing the assertEqualFiles function. This ensures that the test runs without errors on the Darwin platform, which was causing issues previously.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 62
+        },
+        "responseTimeMs": 2541,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.23"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 566,
+            "output": 295
+          },
+          "responseTimeMs": 1609,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.34"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Change: Updated file opening mode from 'r' to 'rb' in both main script and tests to ensure binary mode is used for reading ROI files. This change ensures compatibility with binary data and avoids potential issues with text mode interpretation. Reason: Ensuring proper handling of binary data for ROI files.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 61
+        },
+        "responseTimeMs": 2222,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.38"
+        }
+      },
+      "grade": {
+        "answers": [true, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 660,
+            "output": 383
+          },
+          "responseTimeMs": 1795,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "22.45"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Commit Message: \"Refactor DynamicConfigurationAwareConfig to use static method for checking static config existence\"\n\nChanges:\n1. The method `checkStaticConfigDoesNotExist` was refactored to be a static method, improving code readability and reusability.\n2. The method signature was updated to include the `static` keyword and added parameter types for clarity.\n3. The method body remained unchanged as it only calls another method with the same logic.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 91
+        },
+        "responseTimeMs": 3709,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.37"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 481,
+            "output": 158
+          },
+          "responseTimeMs": 943,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.05"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Update setup.py to include sdist and bdist_wheel commands for distribution.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 16
+        },
+        "responseTimeMs": 1108,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.42"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1. No\n2. No\n3. No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 287,
+            "output": 372
+          },
+          "responseTimeMs": 1827,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.36"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Commit Message: \"Update endpoint URL to use HTTPS protocol for Azure Data Lake Storage Gen2\"\n\nReason: The endpoint URL in the example code was using HTTP protocol, which is deprecated for Azure Data Lake Storage Gen2. Updating it to use HTTPS protocol ensures secure communication between the application and Azure storage services.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 62
+        },
+        "responseTimeMs": 2283,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.10"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 471,
+            "output": 243
+          },
+          "responseTimeMs": 1393,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.19"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "Change: Added setFormatter method to MultiProcessingHandler class to allow custom formatting of log messages. This allows for more flexibility in how log messages are displayed.\n\nWhy: Providing a setFormatter method enables developers to customize the output of log messages according to their specific needs. This improves the readability and usability of logs, making it easier to diagnose issues and track application behavior.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 74
+        },
+        "responseTimeMs": 2668,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.04"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 365,
+            "output": 412
+          },
+          "responseTimeMs": 2060,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "17.87"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "feat: Add --special option to include special cards (e.g. planes) in search results",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 20
+        },
+        "responseTimeMs": 1210,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.68"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 435,
+            "output": 206
+          },
+          "responseTimeMs": 1233,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.53"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "Refactor replaceAll method in AbstractRequest to ensure proper handling of escape characters in regex pattern",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 19
+        },
+        "responseTimeMs": 1263,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.61"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes  \n2 No  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 405,
+            "output": 500
+          },
+          "responseTimeMs": 1971,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "21.00"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Change: Added MPContextProp1_1_Test.class to the list of test classes in the FATSuite.java file.\n\nReason: This change was made to include the MPContextProp1_1_Test class in the suite of tests for the FATSuite class. This addition ensures that this test, along with others, is executed as part of the FATSuite.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 73
+        },
+        "responseTimeMs": 2600,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.37"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No\n2 No\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 577,
+            "output": 393
+          },
+          "responseTimeMs": 2074,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "21.21"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "Update settings/base.py to include wagtailmedia and wagtail.contrib.settings apps.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 17
+        },
+        "responseTimeMs": 1213,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.56"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 369,
+            "output": 228
+          },
+          "responseTimeMs": 1476,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "12.93"
+          }
+        }
+      }
+    },
+    {
+      "run": 7,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "Refactor test case to include platform check for 'darwin'",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 13
+        },
+        "responseTimeMs": 830,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.73"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 517,
+            "output": 209
+          },
+          "responseTimeMs": 1083,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.10"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Commit Message: \"Update magic number check to use bytes literal for compatibility and consistency\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 18
+        },
+        "responseTimeMs": 1507,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.94"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 617,
+            "output": 333
+          },
+          "responseTimeMs": 1385,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "20.30"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Refactor DynamicConfigurationAwareConfig class to move checkStaticConfigDoesNotExist method to static context",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 19
+        },
+        "responseTimeMs": 1333,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.64"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes  \n2 No  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 410,
+            "output": 184
+          },
+          "responseTimeMs": 1342,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "12.47"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Update setup.py to include 'sdist' command and upload distribution files using twine.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 19
+        },
+        "responseTimeMs": 1333,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.45"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 289,
+            "output": 287
+          },
+          "responseTimeMs": 1721,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.08"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Commit Message: \"Update endpoint to use HTTPS for Azure Data Lake Storage Gen2 samples\"\n\nReason: The endpoint URL for Azure Data Lake Storage Gen2 should use HTTPS protocol instead of HTTP to ensure secure communication. This change ensures that the samples are using the correct protocol for secure data transfer.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 59
+        },
+        "responseTimeMs": 2291,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.07"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 468,
+            "output": 233
+          },
+          "responseTimeMs": 1194,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "14.86"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "\"Add setFormatter method to MultiProcessingHandler for consistent logging formatting\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 15
+        },
+        "responseTimeMs": 1149,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.44"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 306,
+            "output": 246
+          },
+          "responseTimeMs": 1153,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "12.27"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "Added '--special' option to include special cards (e.g. planes) in card search results. This change enhances the functionality of the program by allowing users to filter results based on special card types.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 41
+        },
+        "responseTimeMs": 1771,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.89"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 455,
+            "output": 272
+          },
+          "responseTimeMs": 1120,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.69"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "Refactor StringBuilder usage in path parameter replacement for AbstractRequest to prevent regex issue on Android.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 19
+        },
+        "responseTimeMs": 2818,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.61"
+        }
+      },
+      "grade": {
+        "answers": [false, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No  \n2 Yes  \n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 405,
+            "output": 402
+          },
+          "responseTimeMs": 1748,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.33"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Refactor: Moved MPContextProp1_1_Test class to the end of the list in FATSuite.java.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 24
+        },
+        "responseTimeMs": 2051,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.87"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 529,
+            "output": 420
+          },
+          "responseTimeMs": 1817,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "21.07"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "Changed: Added 'wagtailmedia' and 'wagtail.contrib.settings' to INSTALLED_APPS in base.py.\n\nReason: These two modules are needed for media handling and settings management in the Wagtail CMS, which are essential for the application's functionality and user experience.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 57
+        },
+        "responseTimeMs": 2041,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.96"
+        }
+      },
+      "grade": {
+        "answers": [true, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 410,
+            "output": 366
+          },
+          "responseTimeMs": 1532,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "17.44"
+          }
+        }
+      }
+    },
+    {
+      "run": 8,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "Commit Message: \"Add platform check for file comparison in scenario_risk_test.py\"\n\nThis commit introduces a platform check for file comparison in the scenario_risk_test.py file. The reason for this change is to ensure that the test behaves consistently across different operating systems, specifically addressing a potential issue on the 'darwin' platform. By adding the condition `if sys.platform != 'darwin':`, the test will only apply the file comparison logic when the platform is not Darwin, preventing any potential failures on other platforms.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 103
+        },
+        "responseTimeMs": 3357,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.65"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 608,
+            "output": 247
+          },
+          "responseTimeMs": 1316,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "17.79"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Fixed magic number check and updated file opening mode to 'rb' for binary reading in read_roi function and corresponding tests. Updated file opening mode to ensure proper handling of binary data.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 37
+        },
+        "responseTimeMs": 1567,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.13"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 636,
+            "output": 551
+          },
+          "responseTimeMs": 2499,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "26.59"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Refactor `checkStaticConfigDoesNotExist` method to be static and remove unnecessary method parameters.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 20
+        },
+        "responseTimeMs": 1403,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.65"
+        }
+      },
+      "grade": {
+        "answers": [true, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes  \n2 No  \n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 410,
+            "output": 372
+          },
+          "responseTimeMs": 1620,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "17.60"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Update setup.py to include sdist and bdist_wheel commands for building and uploading packages.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 19
+        },
+        "responseTimeMs": 1373,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.45"
+        }
+      },
+      "grade": {
+        "answers": [true, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 290,
+            "output": 506
+          },
+          "responseTimeMs": 2267,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "19.07"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Change: Updated endpoint URL to use HTTPS instead of HTTP.\nReason: HTTPS is a secure protocol and is recommended for data transmission, ensuring data integrity and confidentiality.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 33
+        },
+        "responseTimeMs": 1677,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.81"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 442,
+            "output": 744
+          },
+          "responseTimeMs": 3245,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "28.33"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "Commit Message: `Add setFormatter method to MultiProcessingHandler`\n\nChanges:\n1. Added a new method `setFormatter` to the `MultiProcessingHandler` class. This method allows setting a formatter for the handler and its sub-handler, providing more control over the formatting of log records.\n\nReason:\nThe original code did not include a method to set a formatter for the `MultiProcessingHandler`. By adding this method, users of this class can now customize the formatting of log records emitted by the handler, enhancing the flexibility and usability of the logging system. This change aligns with best practices in logging libraries, where users can easily customize the formatting of log output to suit their needs.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 138
+        },
+        "responseTimeMs": 5612,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.69"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 428,
+            "output": 215
+          },
+          "responseTimeMs": 1103,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.65"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "Add '--special' option to include special cards in card search results.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 15
+        },
+        "responseTimeMs": 1077,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.63"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 429,
+            "output": 182
+          },
+          "responseTimeMs": 1243,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "12.76"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "Fixed regex replacement issue in AbstractRequest.java to ensure proper handling of backslashes in Android environment.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 20
+        },
+        "responseTimeMs": 1005,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.62"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1. Yes\n2. Yes\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 405,
+            "output": 346
+          },
+          "responseTimeMs": 1693,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "16.80"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Change: Added MPContextProp1_1_Test.class to the FATSuite test classes.\n\nReason: The MPContextProp1_1_Test class was previously omitted from the list of test classes in the FATSuite. It is now included to ensure that all relevant tests are executed during the build process.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 61
+        },
+        "responseTimeMs": 2254,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.25"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No\n2 No\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 565,
+            "output": 497
+          },
+          "responseTimeMs": 1968,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "23.83"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "\"Add wagtailmedia and wagtail.contrib.settings to INSTALLED_APPS\"\n\nThis commit message indicates that the files base.py have been updated to include 'wagtailmedia' and 'wagtail.contrib.settings' in the INSTALLED_APPS list. This change was likely made to incorporate media handling and settings management capabilities into the project, which are provided by these specific Wagtail apps.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 78
+        },
+        "responseTimeMs": 2695,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.18"
+        }
+      },
+      "grade": {
+        "answers": [true, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 Yes\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 433,
+            "output": 386
+          },
+          "responseTimeMs": 1718,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.40"
+          }
+        }
+      }
+    },
+    {
+      "run": 9,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "Commit Message: \"Add platform check for assertEqualFiles in scenario_risk_test.py\"\n\nChange Description: \nThis commit introduces a platform check using `sys.platform` to conditionally execute `assertEqualFiles` in the `ScenarioRiskTestCase` class. The check is necessary because the assertion method might behave differently or have different requirements on various operating systems, particularly between 'darwin' (macOS) and other platforms. This modification ensures that the test behaves consistently across different platforms, enhancing the robustness of the test suite.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 106
+        },
+        "responseTimeMs": 3901,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.68"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 610,
+            "output": 255
+          },
+          "responseTimeMs": 1226,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.05"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87",
+      "message": {
+        "text": "Update ROI reading function to handle byte magic number and update test cases accordingly.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 491,
+          "output": 16
+        },
+        "responseTimeMs": 1236,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.92"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 615,
+            "output": 258
+          },
+          "responseTimeMs": 1405,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "18.22"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "2cf04f9564299554014987d8c70a8eaeceedf8db",
+      "message": {
+        "text": "Commit Message: \"Refactor DynamicConfigurationAwareConfig to move checkStaticConfigDoesNotExist method to static scope\"\n\nReason: The checkStaticConfigDoesNotExist method was moved from an instance method to a static method for better utility and reusability. This change allows the method to be called without creating an instance of DynamicConfigurationAwareConfig, making it more versatile and easier to integrate into other parts of the codebase.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 287,
+          "output": 84
+        },
+        "responseTimeMs": 4982,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.30"
+        }
+      },
+      "grade": {
+        "answers": [true, true, true],
+        "passed": true,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 475,
+            "output": 258
+          },
+          "responseTimeMs": 1312,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "15.67"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3",
+      "message": {
+        "text": "Fixed setup.py to include 'sdist' command for source distribution and 'twine upload' for uploading to PyPI.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 167,
+          "output": 26
+        },
+        "responseTimeMs": 2520,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.52"
+        }
+      },
+      "grade": {
+        "answers": [true, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 296,
+            "output": 347
+          },
+          "responseTimeMs": 1521,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "14.85"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "96492f344c4c11ecbb95253ba9d57481b091a5d5",
+      "message": {
+        "text": "Change: Updated the connection string format to use HTTPS instead of HTTP for the Azure Data Lake Storage Gen2 endpoint.\n\nReason: HTTPS is the recommended and secure protocol for accessing Azure Storage services, including Data Lake Storage Gen2. This change ensures that data transmitted between the application and Azure Storage is encrypted, enhancing security and compliance.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 305,
+          "output": 66
+        },
+        "responseTimeMs": 2374,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "1.14"
+        }
+      },
+      "grade": {
+        "answers": [true, true, false],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes  \n2 Yes  \n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 475,
+            "output": 381
+          },
+          "responseTimeMs": 1762,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "19.03"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a",
+      "message": {
+        "text": "Commit Message:\n```cpp\nImplement setFormatter method for MultiProcessingHandler and propagate formatting to sub_handler\n```",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 189,
+          "output": 23
+        },
+        "responseTimeMs": 1437,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.53"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 315,
+            "output": 193
+          },
+          "responseTimeMs": 1143,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "10.99"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "92799aaabdea3646fd95943454f3cc78180b092e",
+      "message": {
+        "text": "Add '--special' option to include special cards (e.g. planes) in search results.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 309,
+          "output": 20
+        },
+        "responseTimeMs": 1292,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.68"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 434,
+            "output": 197
+          },
+          "responseTimeMs": 1716,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.26"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "f2c640673e2768259c6915063ebb9b490328700a",
+      "message": {
+        "text": "Refactor replaceAll regex to handle special characters in path parameters",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 271,
+          "output": 13
+        },
+        "responseTimeMs": 876,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.55"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1. Yes\n2. No\n3. Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 399,
+            "output": 263
+          },
+          "responseTimeMs": 1499,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "14.43"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "9740d0623c049b22370111e18fdf125faa1d24a6",
+      "message": {
+        "text": "Add MPContextProp1_1_Test class to the FATSuite test classes.",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 409,
+          "output": 17
+        },
+        "responseTimeMs": 1069,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.80"
+        }
+      },
+      "grade": {
+        "answers": [false, false, false],
+        "passed": false,
+        "reply": {
+          "text": "1 No\n2 No\n3 No",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 521,
+            "output": 506
+          },
+          "responseTimeMs": 2731,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "23.27"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0",
+      "message": {
+        "text": "\"Add wagtailmedia and wagtail.contrib.settings to INSTALLED_APPS\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 249,
+          "output": 16
+        },
+        "responseTimeMs": 992,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.55"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes\n2 No\n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 369,
+            "output": 164
+          },
+          "responseTimeMs": 852,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "11.18"
+          }
+        }
+      }
+    },
+    {
+      "run": 10,
+      "case": "057591835ca09c9769ee5e376efa61ebb320c167",
+      "message": {
+        "text": "\"Added sys import and conditional check for Darwin platform in test case\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 389,
+          "output": 15
+        },
+        "responseTimeMs": 1840,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.75"
+        }
+      },
+      "grade": {
+        "answers": [true, false, true],
+        "passed": false,
+        "reply": {
+          "text": "1 Yes  \n2 No  \n3 Yes",
+          "model": "@cf/openai/gpt-oss-20b",
+          "tokens": {
+            "input": 518,
+            "output": 164
+          },
+          "responseTimeMs": 988,
+          "finishReason": "stop",
+          "attempts": 1,
+          "limits": {
+            "cf-ai-neurons": "13.89"
+          }
+        }
+      }
+    }
+  ],
+  "failures": []
+}
