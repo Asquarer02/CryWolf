@@ -40,6 +40,25 @@ export interface ComparisonResult {
   failedCalls: string[];
 }
 
+export interface PlannedCalls {
+  toWrite: number;
+  /** The most there can be. An answer that fails a code check isn't graded. */
+  toGrade: number;
+}
+
+/** The most calls `comparePrompts` can make, not counting repeats. */
+export function planCalls({
+  cases,
+  config,
+}: Pick<Comparison, "cases" | "config">): PlannedCalls {
+  const answersPerCase = 2 * config.runs;
+  const withQuestions = cases.filter((c) => c.questions.length > 0);
+  return {
+    toWrite: cases.length * answersPerCase,
+    toGrade: withQuestions.length * answersPerCase,
+  };
+}
+
 /** Few enough for free plans, and saves most of the waiting. */
 const CALLS_AT_ONCE = 4;
 

@@ -43,6 +43,8 @@ const configSchema = z.strictObject({
   runs: z.int().min(1).default(3),
   /** In points, from 0 to 100. */
   biggest_ok_drop: z.number().min(0).max(100).default(10),
+  /** A check that could need more calls than this makes none. */
+  max_calls: z.int().min(1).optional(),
 });
 
 const checksSchema = z

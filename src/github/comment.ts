@@ -5,6 +5,7 @@ import {
   type Run,
 } from "../core/comparison.ts";
 import type { TestCase } from "../core/config.ts";
+import { compareUsage, type Usage } from "../core/usage.ts";
 import type { Verdict } from "../core/verdict.ts";
 import type { PromptSetup } from "./changed-prompts.ts";
 
@@ -87,7 +88,8 @@ function renderResult(
     parts.push(
       `| | Old prompt | New prompt |
 | --- | --- | --- |
-| Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |`,
+| Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |
+${renderUsage(cases)}`,
       `- **Difference:** ${difference[0]} points (95% interval: ${difference[1]} to ${difference[2]})
 - **Smallest drop this check can detect:** ${
         detectable === null
@@ -119,6 +121,31 @@ function renderResult(
   const used = [...parts, end].join("\n\n").length;
   if (numbers) parts.push(renderChangedCases(cases, space - used));
   return [...parts, end].join("\n\n");
+}
+
+/** Rows for the table under the verdict. */
+function renderUsage(cases: ComparedCase[]): string {
+  const usage = compareUsage(cases);
+  const row = (
+    name: string,
+    measure: keyof Usage,
+    show: (value: number) => string,
+  ) => {
+    const [old, now] = [usage.old, usage.new].map((side) => {
+      const value = side[measure];
+      return value === undefined ? "unknown" : show(value);
+    });
+    return `| ${name} | ${old} | ${now} |`;
+  };
+  return [
+    row("Tokens in, per answer", "tokensIn", (value) => rounded(value)),
+    row("Tokens out, per answer", "tokensOut", (value) => rounded(value)),
+    row(
+      "Typical response time",
+      "responseTimeMs",
+      (value) => `${rounded(value / 1000, 2)} s`,
+    ),
+  ].join("\n");
 }
 
 /** Names the models as the provider returned them. It may return no name. */
