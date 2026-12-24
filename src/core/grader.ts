@@ -1,5 +1,6 @@
 import {
   type AskOptions,
+  EmptyAnswerError,
   type ModelAnswer,
   ModelCallError,
   type ModelClient,
@@ -40,18 +41,20 @@ export async function gradeAnswer(
 ): Promise<Grade> {
   const prompt = writePrompt(request);
   for (let tried = 1; ; tried += 1) {
-    const reply = await grader.ask(prompt, options);
-    const answers = readAnswers(reply.text, request.questions.length);
-    if (answers) return { answers, passed: answers.every(Boolean), reply };
-    if (tried >= tries) {
-      const start = JSON.stringify(reply.text.slice(0, 200));
-      throw new ModelCallError(`The grader's reply was unreadable: ${start}`, {
-        attempts: reply.attempts,
-        limits: reply.limits,
-      });
+    try {
+      const reply = await grader.ask(prompt, options);
+      const answers = readAnswers(reply, request.questions.length);
+      return { answers, passed: answers.every(Boolean), reply };
+    } catch (error) {
+      const unreadable =
+        error instanceof UnreadableReplyError ||
+        error instanceof EmptyAnswerError;
+      if (!unreadable || tried >= tries) throw error;
     }
   }
 }
+
+class UnreadableReplyError extends ModelCallError {}
 
 function writePrompt({
   input,
@@ -77,6 +80,8 @@ Reply with one line per question: its number, then "Yes" or "No". Write nothing 
   return parts.join("\n\n");
 }
 
+const BLOCKS = ["input", "facts", "answer"] as const;
+
 /**
  * Returns a way to mark where each text starts and ends. The marks get a number
  * if a text already contains them, so that no text can end its own block.
@@ -86,14 +91,12 @@ function blocksFor(texts: string[]) {
   let suffix = "";
   for (
     let n = 2;
-    ["input", "facts", "answer"].some((name) =>
-      all.includes(`${name}${suffix}>`),
-    );
+    BLOCKS.some((name) => all.includes(`${name}${suffix}>`));
     n += 1
   ) {
     suffix = `-${n}`;
   }
-  return (name: "input" | "facts" | "answer", text: string) =>
+  return (name: (typeof BLOCKS)[number], text: string) =>
     `<${name}${suffix}>\n${text}\n</${name}${suffix}>`;
 }
 
@@ -101,18 +104,26 @@ const PLAIN_ANSWER =
   /^[^\p{L}\p{N}]*(\d+)[^\p{L}\p{N}]+(yes|no)[^\p{L}\p{N}]*$/iu;
 
 /**
- * Undefined unless the reply is one plain yes or no for every question and
- * nothing else. Marks around the words, such as `**Yes**`, are fine.
+ * Reads one plain yes or no for every question. Marks around the words, such as
+ * `**Yes**`, are fine, but anything else makes the reply unreadable.
  */
-function readAnswers(text: string, count: number): boolean[] | undefined {
+function readAnswers(reply: ModelAnswer, count: number): boolean[] {
   const given = new Map<number, boolean>();
-  const lines = text.split("\n").filter((line) => /[\p{L}\p{N}]/u.test(line));
+  const lines = reply.text
+    .split("\n")
+    .filter((line) => /[\p{L}\p{N}]/u.test(line));
   for (const line of lines) {
     const [, number, word] = PLAIN_ANSWER.exec(line) ?? [];
     if (word) given.set(Number(number), word.toLowerCase() === "yes");
   }
-  const answers = Array.from({ length: count }, (_, n) => given.get(n + 1));
-  return lines.length === count && answers.every((a) => a !== undefined)
-    ? answers
-    : undefined;
+  const answers = Array.from({ length: count }, (_, n) =>
+    given.get(n + 1),
+  ).filter((answer) => answer !== undefined);
+  if (lines.length === count && answers.length === count) return answers;
+
+  const start = JSON.stringify(reply.text.slice(0, 200));
+  throw new UnreadableReplyError(
+    `The grader's reply was unreadable: ${start}`,
+    { attempts: reply.attempts, limits: reply.limits },
+  );
 }
