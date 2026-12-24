@@ -159,7 +159,7 @@ function prepareGrader(
     return undefined;
   }
   const baseUrl = modelAddress(config.grader, "grader", file, env);
-  // One provider must never be sent another's key.
+  // Keeps the model's key from being sent to another address.
   const sameProvider =
     new URL(baseUrl).origin === new URL(model.baseUrl).origin;
   const apiKey =

@@ -84,18 +84,17 @@ const BLOCKS = ["input", "facts", "answer"] as const;
 
 /**
  * Returns a way to mark where each text starts and ends. The marks get a number
- * if a text already contains them, so that no text can end its own block.
+ * if a text contains anything like them, so that no text can end its own block.
  */
 function blocksFor(texts: string[]) {
-  const all = texts.join("\n").toLowerCase();
+  const all = texts.join("\n");
+  // Finds loose copies too, such as `</answer >`. A model may accept those.
+  const isTaken = (suffix: string) =>
+    new RegExp(`<\\s*/?\\s*(${BLOCKS.join("|")})${suffix}(?![\\w-])`, "i").test(
+      all,
+    );
   let suffix = "";
-  for (
-    let n = 2;
-    BLOCKS.some((name) => all.includes(`${name}${suffix}>`));
-    n += 1
-  ) {
-    suffix = `-${n}`;
-  }
+  for (let n = 2; isTaken(suffix); n += 1) suffix = `-${n}`;
   return (name: (typeof BLOCKS)[number], text: string) =>
     `<${name}${suffix}>\n${text}\n</${name}${suffix}>`;
 }

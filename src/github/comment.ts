@@ -200,20 +200,34 @@ ${renderAnswer("New", compared.testCase, compared.new, !dropped)}
 }
 
 /** Counts over all runs, because only one answer from each side is shown. */
-function renderFailedQuestions({ testCase, ...runs }: ComparedCase): string {
-  const failed = testCase.questions.flatMap((question) => {
-    const [before, now] = [runs.old, runs.new].map(
-      (side) =>
-        side.filter((run) => failedQuestions(testCase, run).includes(question))
-          .length,
-    );
-    return before || now
-      ? [`<li>${code(question)}: ${before} old, ${now} new</li>`]
-      : [];
+function renderFailedQuestions(compared: ComparedCase): string {
+  const { questions } = compared.testCase;
+  const failed = questions.flatMap((question, n) => {
+    const old = countNo(compared.old, n);
+    const now = countNo(compared.new, n);
+    if (old.no + now.no === 0) return [];
+    // The totals keep answers that were never graded from looking good.
+    const sides = [
+      old.graded > 0
+        ? `no for ${old.no} of ${old.graded} old`
+        : "none of the old were graded",
+      now.graded > 0
+        ? `${old.graded > 0 ? "" : "no for "}${now.no} of ${now.graded} new`
+        : "none of the new were graded",
+    ];
+    return [`<li>${code(question)}: ${sides.join(", ")}</li>`];
   });
   return failed.length > 0
-    ? `<p>Answers that got a no from the grader:</p><ul>${failed.join("")}</ul>`
+    ? `<p>Questions that got a no from the grader:</p><ul>${failed.join("")}</ul>`
     : "";
+}
+
+function countNo(runs: Run[], question: number) {
+  const grades = runs.flatMap(({ grade }) => grade ?? []);
+  return {
+    graded: grades.length,
+    no: grades.filter(({ answers }) => !answers[question]).length,
+  };
 }
 
 function failedQuestions({ questions }: TestCase, { grade }: Run): string[] {

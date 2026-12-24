@@ -109,9 +109,9 @@ export function parseConfig(source: string, file: string): Config {
 }
 
 /**
- * The address of the model or the grader, with each `${NAME}` filled in from `env`, because some
- * providers put an account id there. Only ask for it when the model is needed,
- * because those variables aren't always there.
+ * The address of the model or the grader, with each `${NAME}` filled in from
+ * `env`, because some providers put an account id there. Only ask for it when
+ * the model is needed, because those variables aren't always there.
  */
 export function modelAddress(
   { base_url }: ModelConfig,
