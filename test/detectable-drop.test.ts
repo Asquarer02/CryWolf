@@ -1,0 +1,19 @@
+import { expect, test } from "vitest";
+import { printDetectableDrops } from "../lab/detectable-drop/detectable-drop";
+
+test("prints how the detectable drop shrinks as cases are added", () => {
+  const lines: string[] = [];
+
+  printDetectableDrops({ trials: 3, log: (line) => lines.push(line) });
+
+  const rows = lines
+    .filter((line) => /^\| \d/.test(line))
+    .map((line) => line.split("|").map((cell) => Number.parseFloat(cell)))
+    .map(([, cases, , threeRuns]) => ({ cases, threeRuns }));
+  const steady = rows.slice(0, rows.length / 2);
+  expect(steady.map(({ cases }) => cases)).toEqual([10, 20, 30, 50, 100, 200]);
+  const drops = steady.map(({ threeRuns }) => threeRuns);
+  expect(drops).toEqual(drops.toSorted((a, b) => Number(b) - Number(a)));
+  // No drop below six cases in ten can be seen with ten cases.
+  expect(drops[0]).toBeGreaterThan(50);
+});
