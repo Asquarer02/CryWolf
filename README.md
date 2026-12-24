@@ -174,6 +174,8 @@ grader:
 
 An answer passes only if every check passes and every question gets a yes. The grader isn't told which prompt wrote the answer. [More about the grader](docs/configuration.md#the-grader).
 
+To see whether you can trust the grader, label some answers yourself and run `npx github:Asquarer02/CryWolf grader-report tests/labels.yml`. It shows how often the grader agrees with you, and where it doesn't. [How to label answers](docs/configuration.md#can-you-trust-the-grader).
+
 ## How it decides
 
 1. **It runs both prompts** on every case, several times each. The old prompt is the one your branch started from.
