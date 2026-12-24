@@ -1,0 +1,25 @@
+{
+  "name": "crywolf-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "SAMPLE_RESULTS=1 astro dev",
+    "build": "astro build",
+    "build:sample": "SAMPLE_RESULTS=1 astro build --outDir dist-sample",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

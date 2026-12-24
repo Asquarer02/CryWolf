@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>CryWolf</title>
+  <path fill="#1b2145" d="M22 12 Q25 4 33 10 L74 45 H126 L167 10 Q175 4 178 12 L190 76 V132 Q190 164 158 164 H96 L62 194 Q54 200 54 190 V164 H42 Q10 164 10 132 V76 Z"/>
+  <g fill="#ffc43d">
+    <path transform="translate(66 104)" d="M-21 -13 Q2 -10 20 9 Q-2 18 -17 5 Z"/>
+    <path transform="translate(134 104) scale(-1 1)" d="M-21 -13 Q2 -10 20 9 Q-2 18 -17 5 Z"/>
+  </g>
+</svg>
