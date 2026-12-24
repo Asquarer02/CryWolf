@@ -5,7 +5,9 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "types": ["node"],
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   },
-  "include": ["src", "test"]
+  "include": ["src", "lab", "test"]
 }
