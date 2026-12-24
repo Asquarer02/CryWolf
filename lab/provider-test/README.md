@@ -4,13 +4,14 @@ Run on 24 December 2026. The results come from [note.md](note.md), which the com
 
 **Both planned Cloudflare models are usable for the noise test.** Whether the grader is accurate enough for real use is for Part A of the experiment to settle.
 
-| Provider   | Model                           | Result                                                    |
-| ---------- | ------------------------------- | --------------------------------------------------------- |
-| Cloudflare | `granite-4.0-h-micro`           | 4 of 4 calls answered in about 1 second each              |
-| Cloudflare | `gpt-oss-20b`                   | 6 of 6 calls answered in under 1 second each              |
-| OpenRouter | `nemotron-3.5-lightning` (free) | 5 of 5 calls answered in 8 to 14 seconds each             |
-| OpenRouter | `gemma-4-31b-it` (free)         | No answer after 5 attempts: "rate-limited upstream"       |
-| Mistral    | `mistral-small-latest`          | Not tested, because there is no key and no free API usage |
+| Provider    | Model                           | Result                                                    |
+| ----------- | ------------------------------- | --------------------------------------------------------- |
+| Cloudflare  | `granite-4.0-h-micro`           | 4 of 4 calls answered in about 1 second each              |
+| Cloudflare  | `gpt-oss-20b`                   | 6 of 6 calls answered in under 1 second each              |
+| OpenRouter  | `nemotron-3.5-lightning` (free) | 5 of 5 calls answered in 8 to 14 seconds each             |
+| OpenRouter  | `gemma-4-31b-it` (free)         | No answer after 5 attempts: "rate-limited upstream"       |
+| Mistral     | `mistral-small-latest`          | Not tested, because there is no key and no free API usage |
+| SiliconFlow | `gpt-oss-20b`                   | Not tested, because it is a paid model                    |
 
 ## Cloudflare
 
@@ -30,3 +31,13 @@ Run on 24 December 2026. The results come from [note.md](note.md), which the com
 ## Mistral
 
 Mistral's [docs](https://docs.mistral.ai/admin/billing-usage/usage-limits), read on 24 December 2026, say the free plan has "no API usage", so its keys fail with status 402 until billing is turned on. That rules it out while the project stays on free limits.
+
+## SiliconFlow
+
+No answers were requested, because the calls would not be free. Checked on 24 December 2026:
+
+- **Price:** its [price list](https://www.siliconflow.com/pricing) shows `gpt-oss-20b` at $0.04 per million tokens in and $0.18 out, with no free models. It advertises $1 of free credit for new accounts.
+- **Our account:** the key works and `gpt-oss-20b` is on its model list. We could not see whether the account has the $1, because the endpoint that reported the balance has been retired. An account without credit can [go overdue](https://docs.siliconflow.com/en/release-notes/overview).
+- **Estimate:** at the size of our test gradings, about 300 tokens each, 1,440 would cost about $0.04. The documented starting limit of [40,000 tokens a minute](https://docs.siliconflow.com/en/userguide/rate-limits/rate-limit-and-upgradation) would allow them in about 11 minutes. Real code changes are longer, so both figures would be higher. Neither was measured.
+
+It could hold all the grading if the credit is there. Until then, grading stays on Cloudflare.
