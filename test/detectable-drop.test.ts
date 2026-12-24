@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
 import { printDetectableDrops } from "../lab/detectable-drop/detectable-drop";
+import { NOISE_TEST_PASSES } from "../lab/detectable-drop/unchanged-prompt";
+import noiseTest from "../lab/noise-test/results.json" with { type: "json" };
 
 test("prints how the detectable drop shrinks as cases are added", () => {
   const lines: string[] = [];
@@ -18,4 +20,15 @@ test("prints how the detectable drop shrinks as cases are added", () => {
   expect(drops).toEqual(drops.toSorted((a, b) => Number(b) - Number(a)));
   // No drop below six cases in ten can be seen with ten cases.
   expect(drops[0]).toBeGreaterThan(50);
+});
+
+test("the unsteady prompt matches the noise test's results", () => {
+  const { answers, settings } = noiseTest;
+  const passes = settings.cases.map(
+    (hash) =>
+      answers.filter((answer) => answer.case === hash && answer.grade.passed)
+        .length,
+  );
+
+  expect(NOISE_TEST_PASSES).toEqual(passes);
 });

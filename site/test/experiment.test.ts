@@ -39,13 +39,13 @@ test("judges each prompt against the original, beside the simple alarms", () => 
     name: "Worse copy",
     result: { verdict: "Worse", check: "fail" },
     anyDropFails: true,
-    fivePointDropFails: true,
+    limitDropFails: true,
   });
   expect(worse?.result.numbers?.change).toBeCloseTo(-20);
   expect(same).toMatchObject({
     result: { check: "warn" },
     anyDropFails: true,
-    fivePointDropFails: false,
+    limitDropFails: false,
   });
 });
 

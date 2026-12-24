@@ -9,7 +9,7 @@ import { seededRandom } from "../../../lab/seeded-random.ts";
 export type { Setup };
 
 export interface SetupCheck {
-  /** In whole points, or null if even a complete collapse would probably be missed. */
+  /** In points, or null if even a complete collapse would probably be missed. */
   detectableDrop: number | null;
   /** What happens to a prompt that didn't change, as shares that add up to 1. */
   unchanged: {
@@ -34,7 +34,7 @@ export function checkSetup(
     ({ verdict }) => verdict === "Not enough tests",
   ).length;
   return {
-    detectableDrop: wholePoints(typicalDetectableDrop(verdicts)),
+    detectableDrop: typicalDetectableDrop(verdicts),
     unchanged: {
       clearPass: clearPass / trials,
       notEnoughTests: notEnoughTests / trials,
@@ -48,16 +48,13 @@ function trialsFor(cases: number, most: number): number {
   return Math.round(most * Math.min(1, Math.max(0.25, 75 / cases)));
 }
 
-function wholePoints(drop: number | null): number | null {
-  return drop === null ? null : Math.round(drop);
-}
-
 /** Test sizes on the calculator's curve. */
 const CASE_COUNTS = [10, 20, 30, 40, 50, 75, 100, 150, 200, 300, 400, 500];
 export const MAX_CASES = 500;
 
 export interface CurvePoint {
   cases: number;
+  /** In points, or null if no drop would be noticed. */
   detectableDrop: number | null;
 }
 
@@ -75,10 +72,36 @@ export function* detectableDrops(
   }
 }
 
-/** The smallest size on the curve that notices the drop, or null if none does. */
+/** Adds the visitor's own setup, so that every figure on the page agrees. */
+export function withPoint(
+  curve: CurvePoint[],
+  { cases, detectableDrop }: CurvePoint,
+): CurvePoint[] {
+  return [
+    ...curve.filter((point) => point.cases !== cases),
+    { cases, detectableDrop },
+  ].sort((a, b) => a.cases - b.cases);
+}
+
+/**
+ * About how many cases notice the drop, or null if the whole curve is too
+ * small. Between two sizes, it follows a straight line on logarithmic scales,
+ * because the drop shrinks with a power of the number of cases.
+ */
 export function casesNeeded(curve: CurvePoint[], drop: number): number | null {
-  const enough = curve.find(
-    ({ detectableDrop }) => detectableDrop !== null && detectableDrop <= drop,
+  // The page shows whole points, so 5.4 counts as noticing a 5-point drop.
+  const target = drop + 0.5;
+  const enough = curve.findIndex(
+    ({ detectableDrop }) => detectableDrop !== null && detectableDrop < target,
   );
-  return enough?.cases ?? null;
+  const above = curve[enough];
+  if (!above?.detectableDrop) return null;
+  const below = curve[enough - 1];
+  if (!below?.detectableDrop) return above.cases;
+  const share =
+    Math.log(below.detectableDrop / target) /
+    Math.log(below.detectableDrop / above.detectableDrop);
+  const cases = below.cases * (above.cases / below.cases) ** share;
+  const step = cases < 10 ? 1 : cases < 50 ? 5 : 10;
+  return Math.round(cases / step) * step;
 }

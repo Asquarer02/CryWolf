@@ -1,4 +1,5 @@
 ---
+import { DROP_LIMIT } from "../../../lab/noise-test/spread.ts";
 import Flock from "../components/Flock.astro";
 import VerdictList from "../components/VerdictList.astro";
 import Page from "../layouts/Page.astro";
@@ -45,7 +46,7 @@ const alarmRate = Math.round(100 * (alarm?.limitDrop ?? 0));
           } times on the same {cases} cases and changed nothing.
         </p>
         <p>
-          An alarm that rings for any 5-point drop would have blamed this
+          An alarm that rings for any {DROP_LIMIT}-point drop would have blamed this
           unchanged prompt {alarmRate}% of the time, even with {
             alarm?.runsPerCase
           } runs per case. After a few of those, people stop listening, and then

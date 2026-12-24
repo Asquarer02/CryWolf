@@ -1,4 +1,10 @@
-import { type CurvePoint, casesNeeded, type Setup } from "./calculate.ts";
+import {
+  type CurvePoint,
+  casesNeeded,
+  type Setup,
+  type SetupCheck,
+  withPoint,
+} from "./calculate.ts";
 import {
   callsText,
   chartX,
@@ -47,14 +53,14 @@ function update(): void {
   worker?.terminate();
   // The answers on the page no longer match the form.
   answers.classList.add("stale");
+  explainErrors();
   const setup = readSetup();
   if (!setup) return;
   // Wait for a pause in the typing.
   waiting = setTimeout(() => calculate(setup), 250);
 }
 
-/** Undefined if a field is wrong, which is then explained beside it. */
-function readSetup(): Setup | undefined {
+function explainErrors(): void {
   for (const input of inputs) {
     const valid = input.validity.valid;
     input.setAttribute("aria-invalid", String(!valid));
@@ -63,6 +69,10 @@ function readSetup(): Setup | undefined {
       valid ? "" : `Enter a whole number from ${input.min} to ${input.max}.`,
     );
   }
+}
+
+/** Undefined if a field is wrong. */
+function readSetup(): Setup | undefined {
   if (!form.checkValidity()) return undefined;
   const values = new FormData(form);
   return {
@@ -76,20 +86,27 @@ function readSetup(): Setup | undefined {
 function calculate(setup: Setup): void {
   const known = curves.get(curveKey(setup));
   const curve: CurvePoint[] = known ?? [];
+  let own: CurvePoint = { cases: setup.cases, detectableDrop: null };
+  const show = (done: boolean) => {
+    // Until the curve gets that far, the setup's own point would leave a gap.
+    const reached = done || setup.cases <= (curve.at(-1)?.cases ?? 0);
+    showCurve(setup, reached ? withPoint(curve, own) : curve, done);
+  };
   worker = new Worker(new URL("./worker.ts", import.meta.url), {
     type: "module",
   });
   worker.addEventListener("message", ({ data }: MessageEvent<Reply>) => {
     if ("check" in data) {
+      own = { ...own, detectableDrop: data.check.detectableDrop };
       showCheck(setup, data.check);
-      showCurve(setup, curve, known !== undefined);
+      show(known !== undefined);
       answers.classList.remove("stale");
     } else if ("point" in data) {
       curve.push(data.point);
-      showCurve(setup, curve, false);
+      show(false);
     } else {
       curves.set(curveKey(setup), curve);
-      showCurve(setup, curve, true);
+      show(true);
     }
   });
   worker.addEventListener("error", () => {
@@ -99,11 +116,8 @@ function calculate(setup: Setup): void {
   worker.postMessage({ setup, curve: !known } satisfies Question);
 }
 
-function showCheck(
-  setup: Setup,
-  check: Extract<Reply, { check: unknown }>["check"],
-): void {
-  setText("#notice", noticeText(setup, check));
+function showCheck(setup: Setup, check: SetupCheck): void {
+  setText("#notice", noticeText(setup, check.detectableDrop));
   setText("#calls", callsText(setup));
   find("#limit").style.top = `${chartY(setup.biggestOkDrop)}%`;
   const you = find("#you");

@@ -1,4 +1,5 @@
 ---
+import { DROP_LIMIT } from "../../../lab/noise-test/spread.ts";
 import {
   type Experiment,
   graderAccuracy,
@@ -50,12 +51,12 @@ const effects = {
         <th scope="col">CryWolf’s verdict</th>
         <th scope="col">Change in points (95% range)</th>
         <th scope="col">Fail on any drop</th>
-        <th scope="col">Fail on a 5-point drop</th>
+        <th scope="col">Fail on a {DROP_LIMIT}-point drop</th>
       </tr>
     </thead>
     <tbody>
       {
-        rows.map(({ name, result, anyDropFails, fivePointDropFails }) => (
+        rows.map(({ name, result, anyDropFails, limitDropFails }) => (
           <tr>
             <th scope="row">{name}</th>
             <td>
@@ -66,7 +67,7 @@ const effects = {
                 `${points(result.numbers.change)} (${points(result.numbers.interval.low)} to ${points(result.numbers.interval.high)})`}
             </td>
             <td>{alarm(anyDropFails)}</td>
-            <td>{alarm(fivePointDropFails)}</td>
+            <td>{alarm(limitDropFails)}</td>
           </tr>
         ))
       }
