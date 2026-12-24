@@ -20,7 +20,7 @@ export function findProblems(text: string, checks: Checks): string[] {
   if (checks.valid_json && !isJson(answer)) problems.push("is not valid JSON");
   if (checks.length) {
     const { min = 0, max = Number.POSITIVE_INFINITY } = checks.length;
-    // Counts an emoji as one character, not two.
+    // Counts code points, so that most emoji are one character, not two.
     const length = [...answer].length;
     if (length < min) problems.push(`has ${length} characters, under ${min}`);
     if (length > max) problems.push(`has ${length} characters, over ${max}`);

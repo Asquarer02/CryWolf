@@ -21,15 +21,15 @@ export interface Run {
 }
 
 /** A case with its answers from both prompts. Failed calls leave no run. */
-export interface CheckedCase {
+export interface ComparedCase {
   testCase: TestCase;
   old: Run[];
   new: Run[];
 }
 
-export interface CheckResult {
+export interface ComparisonResult {
   verdict: Verdict;
-  cases: CheckedCase[];
+  cases: ComparedCase[];
   /** How many calls were made, not counting retries. */
   calls: number;
   /** Why each call without an answer failed. */
@@ -40,11 +40,11 @@ export interface CheckResult {
 const CALLS_AT_ONCE = 4;
 
 /** Runs both prompts on every case and decides whether the new one got worse. */
-export async function checkPrompt(
+export async function comparePrompts(
   { oldPrompt, newPrompt, cases, config }: Comparison,
   writer: ModelClient,
-): Promise<CheckResult> {
-  const checked: CheckedCase[] = cases.map((testCase) => ({
+): Promise<ComparisonResult> {
+  const compared: ComparedCase[] = cases.map((testCase) => ({
     testCase,
     old: [],
     new: [],
@@ -68,19 +68,19 @@ export async function checkPrompt(
   };
   // Old and new take turns, so provider trouble hits both alike.
   const calls = Array.from({ length: config.runs }, () =>
-    checked.flatMap((c) => [
+    compared.flatMap((c) => [
       () => collect(oldPrompt, c.testCase, c.old),
       () => collect(newPrompt, c.testCase, c.new),
     ]),
   ).flat();
   await runAll(calls, CALLS_AT_ONCE);
 
-  const comparable = checked.some((c) => c.old.length > 0 && c.new.length > 0);
+  const comparable = compared.some((c) => c.old.length > 0 && c.new.length > 0);
   const verdict = decideVerdict(
-    checked.map((c) => ({ old: c.old.map(passed), new: c.new.map(passed) })),
+    compared.map((c) => ({ old: c.old.map(passed), new: c.new.map(passed) })),
     { biggestOkDrop: config.biggest_ok_drop, incomplete: !comparable },
   );
-  return { verdict, cases: checked, calls: calls.length, failedCalls };
+  return { verdict, cases: compared, calls: calls.length, failedCalls };
 }
 
 export function passed(run: Run): boolean {

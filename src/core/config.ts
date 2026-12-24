@@ -18,11 +18,20 @@ const oneOrMore = z
   })
   .transform((value) => [value].flat());
 
+const NOT_AN_ADDRESS =
+  "must be a web address, such as https://api.example.com/v1";
+const isAddress = (value: string) =>
+  z.url({ protocol: /^https?$/ }).safeParse(value).success;
+
 const configSchema = z.strictObject({
   prompt: text,
   cases: text,
   model: z.strictObject({
-    base_url: text,
+    base_url: text.refine(
+      // One with a variable can only be judged once that is filled in.
+      (value) => value.includes("${") || isAddress(value),
+      { error: NOT_AN_ADDRESS },
+    ),
     name: text,
     max_tokens: z.int().min(1).optional(),
   }),
@@ -79,28 +88,29 @@ export type Config = z.infer<typeof configSchema>;
 export type Checks = z.infer<typeof checksSchema>;
 export type TestCase = z.infer<typeof casesSchema>[number];
 
+export function parseConfig(source: string, file: string): Config {
+  return validate(configSchema, source, file);
+}
+
 /**
- * Reads a config file. `${NAME}` in the model's address is filled in from
- * `env`, because some providers put an account id there.
+ * The model's address, with each `${NAME}` filled in from `env`, because some
+ * providers put an account id there. Only ask for it when the model is needed:
+ * GitHub withholds secrets from some pull requests.
  */
-export function parseConfig(
-  source: string,
+export function modelAddress(
+  { model }: Config,
   file: string,
   env: Environment,
-): Config {
-  const config = validate(configSchema, source, file);
-  const fail = (problem: string): never => {
-    throw new ConfigError(`${file}: model.base_url ${problem}`);
-  };
-  const base_url = config.model.base_url.replaceAll(
-    /\$\{(\w+)\}/g,
-    (_, name) =>
-      env[name] || fail(`uses \${${name}}, but that variable is not set`),
-  );
-  if (!z.url({ protocol: /^https?$/ }).safeParse(base_url).success) {
-    fail("must be a web address, such as https://api.example.com/v1");
-  }
-  return { ...config, model: { ...config.model, base_url } };
+): string {
+  const address = model.base_url.replaceAll(/\$\{(\w+)\}/g, (_, name) => {
+    const value = env[name];
+    if (value) return value;
+    throw new ConfigError(
+      `${file}: model.base_url uses \${${name}}, but that variable is not set`,
+    );
+  });
+  if (isAddress(address)) return address;
+  throw new ConfigError(`${file}: model.base_url ${NOT_AN_ADDRESS}`);
 }
 
 export function parseCases(source: string, file: string): TestCase[] {

@@ -57648,10 +57648,10 @@ function round(points) {
   return Math.round(points * 1e6) / 1e6;
 }
 
-// src/core/check.ts
+// src/core/comparison.ts
 var CALLS_AT_ONCE = 4;
-async function checkPrompt({ oldPrompt, newPrompt, cases, config: config2 }, writer) {
-  const checked = cases.map((testCase) => ({
+async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, writer) {
+  const compared = cases.map((testCase) => ({
     testCase,
     old: [],
     new: []
@@ -57670,18 +57670,18 @@ async function checkPrompt({ oldPrompt, newPrompt, cases, config: config2 }, wri
   };
   const calls = Array.from(
     { length: config2.runs },
-    () => checked.flatMap((c) => [
+    () => compared.flatMap((c) => [
       () => collect(oldPrompt, c.testCase, c.old),
       () => collect(newPrompt, c.testCase, c.new)
     ])
   ).flat();
   await runAll(calls, CALLS_AT_ONCE);
-  const comparable = checked.some((c) => c.old.length > 0 && c.new.length > 0);
+  const comparable = compared.some((c) => c.old.length > 0 && c.new.length > 0);
   const verdict = decideVerdict(
-    checked.map((c) => ({ old: c.old.map(passed), new: c.new.map(passed) })),
+    compared.map((c) => ({ old: c.old.map(passed), new: c.new.map(passed) })),
     { biggestOkDrop: config2.biggest_ok_drop, incomplete: !comparable }
   );
-  return { verdict, cases: checked, calls: calls.length, failedCalls };
+  return { verdict, cases: compared, calls: calls.length, failedCalls };
 }
 function passed(run) {
   return run.problems.length === 0;
@@ -63591,11 +63591,17 @@ var text = string2().min(1);
 var oneOrMore = union([text, array(text).min(1)], {
   error: (issue3) => issue3.input === void 0 ? void 0 : "must be text or a list of texts. Put numbers in quotes"
 }).transform((value) => [value].flat());
+var NOT_AN_ADDRESS = "must be a web address, such as https://api.example.com/v1";
+var isAddress = (value) => url({ protocol: /^https?$/ }).safeParse(value).success;
 var configSchema = strictObject({
   prompt: text,
   cases: text,
   model: strictObject({
-    base_url: text,
+    base_url: text.refine(
+      // One with a variable can only be judged once that is filled in.
+      (value) => value.includes("${") || isAddress(value),
+      { error: NOT_AN_ADDRESS }
+    ),
     name: text,
     max_tokens: int().min(1).optional()
   }),
@@ -63635,19 +63641,19 @@ var casesSchema = array(
     checks: checksSchema
   })
 ).min(1);
-function parseConfig(source, file, env) {
-  const config2 = validate2(configSchema, source, file);
-  const fail = (problem) => {
-    throw new ConfigError(`${file}: model.base_url ${problem}`);
-  };
-  const base_url = config2.model.base_url.replaceAll(
-    /\$\{(\w+)\}/g,
-    (_, name) => env[name] || fail(`uses \${${name}}, but that variable is not set`)
-  );
-  if (!url({ protocol: /^https?$/ }).safeParse(base_url).success) {
-    fail("must be a web address, such as https://api.example.com/v1");
-  }
-  return { ...config2, model: { ...config2.model, base_url } };
+function parseConfig(source, file) {
+  return validate2(configSchema, source, file);
+}
+function modelAddress({ model }, file, env) {
+  const address = model.base_url.replaceAll(/\$\{(\w+)\}/g, (_, name) => {
+    const value = env[name];
+    if (value) return value;
+    throw new ConfigError(
+      `${file}: model.base_url uses \${${name}}, but that variable is not set`
+    );
+  });
+  if (isAddress(address)) return address;
+  throw new ConfigError(`${file}: model.base_url ${NOT_AN_ADDRESS}`);
 }
 function parseCases(source, file) {
   return validate2(casesSchema, source, file);
@@ -63695,34 +63701,32 @@ function place(path7) {
 }
 
 // src/github/changed-prompts.ts
-var import_node_path = require("node:path");
-async function readSetup(pullRequest, file, env) {
+async function readSetup(pullRequest, file) {
   const { oldCommit, newCommit } = pullRequest;
   const read = async (path7, askedBy = "") => {
-    const text2 = await pullRequest.readFile(import_node_path.posix.normalize(path7), newCommit);
+    const text2 = await pullRequest.readFile(path7, newCommit);
     if (text2 !== void 0) return text2;
     throw new ConfigError(
       askedBy ? `${file}: ${askedBy} names a file that does not exist: ${path7}` : `The config file ${path7} does not exist`
     );
   };
-  const config2 = parseConfig(await read(file), file, env);
+  const config2 = parseConfig(await read(file), file);
   return {
+    file,
     config: config2,
     cases: parseCases(await read(config2.cases, "cases"), config2.cases),
     newPrompt: await read(config2.prompt, "prompt"),
     oldPrompt: await pullRequest.readFile(
-      import_node_path.posix.normalize(
-        await oldPromptPath(pullRequest, file, env) ?? config2.prompt
-      ),
+      await oldPromptPath(pullRequest, file) ?? config2.prompt,
       oldCommit
     )
   };
 }
-async function oldPromptPath({ readFile, oldCommit }, file, env) {
-  const oldConfig = await readFile(import_node_path.posix.normalize(file), oldCommit);
+async function oldPromptPath({ readFile, oldCommit }, file) {
+  const oldConfig = await readFile(file, oldCommit);
   if (oldConfig === void 0) return void 0;
   try {
-    return parseConfig(oldConfig, file, env).prompt;
+    return parseConfig(oldConfig, file).prompt;
   } catch {
     return void 0;
   }
@@ -63736,13 +63740,23 @@ var ICONS = { pass: "\u2705", warn: "\u26A0\uFE0F", fail: "\u274C" };
 var NO_CHANGES = `## CryWolf
 
 No prompt changes are left in this pull request, so there is nothing to check.`;
+function renderError(message, commit) {
+  return `## \u274C CryWolf could not check this pull request
+
+<pre>${escapeText(shorten(message, LONGEST_ANSWER))}</pre>
+
+${renderFooter(commit)}`;
+}
 function renderComment(outcomes, commit) {
-  const footer = `<p><sub>Checked at ${commit}</sub></p>`;
+  const footer = renderFooter(commit);
   const space = (LONGEST_COMMENT - footer.length) / outcomes.length;
   const sections = outcomes.map(
     ({ setup, result }) => result ? renderResult(setup, result, space) : renderNewPrompt(setup)
   );
   return [...sections, footer].join("\n\n");
+}
+function renderFooter(commit) {
+  return `<p><sub>Checked at ${commit}</sub></p>`;
 }
 function summarise(prompt, { verdict }) {
   const { numbers } = verdict;
@@ -63765,11 +63779,14 @@ function renderResult({ config: config2 }, result, space) {
   if (numbers) {
     const { low, high } = numbers.interval;
     const detectable = numbers.smallestDetectableDrop;
+    const difference = [numbers.change, low, high].map(
+      (value) => signed(value, limit2)
+    );
     parts.push(
       `| | Old prompt | New prompt |
 | --- | --- | --- |
 | Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |`,
-      `- **Difference:** ${signed(numbers.change)} points (95% interval: ${signed(low)} to ${signed(high)})
+      `- **Difference:** ${difference[0]} points (95% interval: ${difference[1]} to ${difference[2]})
 - **Smallest drop this check can detect:** ${detectable === null ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed" : `${rounded(detectable)} points`}
 - **Your limit:** ${rounded(limit2)} points`
     );
@@ -63805,19 +63822,19 @@ function explain({ verdict, check, numbers }, limit2) {
         return `any drop is likely smaller than ${yourLimit}.`;
       const real = `the drop is real, but within ${yourLimit}.`;
       const low = numbers?.interval.low ?? 0;
-      return low < -limit2 ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low)} points.` : real;
+      return low < -limit2 ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low, limit2)} points.` : real;
     }
     case "Not enough tests":
       return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
     case "Incomplete":
-      return "too many model calls failed to compare the prompts.";
+      return "model calls failed, and no case has an answer from both prompts.";
   }
 }
 function renderChangedCases(cases, space) {
-  const changed = cases.map((checked, index) => ({
-    ...checked,
-    name: `Case ${index + 1}${checked.testCase.name ? `: ${checked.testCase.name}` : ""}`,
-    change: passShare(checked.new) - passShare(checked.old)
+  const changed = cases.map((compared, index) => ({
+    ...compared,
+    name: `Case ${index + 1}${compared.testCase.name ? `: ${compared.testCase.name}` : ""}`,
+    change: passShare(compared.new) - passShare(compared.old)
   })).filter(({ change }) => Math.abs(change) > 1e-9).sort((a, b) => a.change - b.change);
   if (changed.length === 0) return "No case changed.";
   const title = `### ${changed.length} of ${cases.length} cases changed`;
@@ -63833,13 +63850,13 @@ function renderChangedCases(cases, space) {
   const more = hidden > 0 ? [`${hidden} more changed but don't fit here.`] : [];
   return [title, ...shown, ...more].join("\n\n");
 }
-function renderCase(checked) {
-  const dropped = checked.change < 0;
-  return `<details><summary>${code(checked.name)} passed ${count(checked.old)} before, ${count(checked.new)} now</summary>
+function renderCase(compared) {
+  const dropped = compared.change < 0;
+  return `<details><summary>${code(compared.name)} passed ${count(compared.old)} before, ${count(compared.new)} now</summary>
 
-${renderAnswer("Old", checked.old, dropped)}
+${renderAnswer("Old", compared.old, dropped)}
 
-${renderAnswer("New", checked.new, !dropped)}
+${renderAnswer("New", compared.new, !dropped)}
 
 </details>`;
 }
@@ -63871,19 +63888,25 @@ function shorten(text2, longest) {
 function percent(value) {
   return `${rounded(value)}%`;
 }
-function signed(value) {
-  const size = rounded(Math.abs(value));
-  if (size === "0") return size;
-  return `${value < 0 ? "\u2212" : "+"}${size}`;
+function signed(value, limit2) {
+  const size = Math.abs(value);
+  let digits = 1;
+  while (digits < 6 && size !== limit2 && rounded(size, digits) === rounded(limit2, digits)) {
+    digits += 1;
+  }
+  const text2 = rounded(size, digits);
+  if (text2 === "0") return text2;
+  return `${value < 0 ? "\u2212" : "+"}${text2}`;
 }
-function rounded(value) {
-  return String(Math.round(value * 10) / 10);
+function rounded(value, digits = 1) {
+  return String(Number(value.toFixed(digits)));
 }
 
 // src/github/pull-request.ts
+var import_node_path = require("node:path");
 function isFromFork({ payload }) {
   const { head, base } = payload.pull_request ?? {};
-  return !head?.repo || head.repo.full_name !== base?.repo?.full_name;
+  return !head?.repo || head.repo.full_name !== base?.repo.full_name;
 }
 async function openPullRequest({ apiUrl, repo, payload }, { token, commentId }) {
   const { number: number3, head, base } = payload.pull_request ?? {};
@@ -63893,7 +63916,8 @@ async function openPullRequest({ apiUrl, repo, payload }, { token, commentId }) 
   const github = getOctokit(token, { baseUrl: apiUrl });
   const { data: comparison } = await github.rest.repos.compareCommitsWithBasehead({
     ...repo,
-    basehead: `${base.sha}...${head.sha}`,
+    // Not base.sha, which GitHub doesn't always bring up to date.
+    basehead: `${base.ref}...${head.sha}`,
     per_page: 1
   });
   const marker = `<!-- crywolf ${encodeURIComponent(commentId)} -->`;
@@ -63907,7 +63931,7 @@ async function openPullRequest({ apiUrl, repo, payload }, { token, commentId }) 
       (c) => c.user?.type === "Bot" && c.body?.startsWith(marker)
     );
   }
-  async function updateComment(body) {
+  async function replaceComment(body) {
     const existing = await findComment();
     if (existing) {
       await github.rest.issues.updateComment({
@@ -63926,12 +63950,12 @@ ${body}`
       try {
         const { data } = await github.rest.repos.getContent({
           ...repo,
-          path: path7,
+          path: import_node_path.posix.normalize(path7),
           ref: commit
         });
         if (Array.isArray(data) || data.type !== "file") return void 0;
         if (data.encoding !== "base64") {
-          throw new Error(`${path7} is too large. The limit is 1 MB.`);
+          throw new ConfigError(`${path7} is too large. The limit is 1 MB.`);
         }
         return Buffer.from(data.content, "base64").toString("utf8");
       } catch (error3) {
@@ -63941,7 +63965,7 @@ ${body}`
     },
     async writeComment(body) {
       await explainRefusal(async () => {
-        if (await updateComment(body)) return;
+        if (await replaceComment(body)) return;
         await github.rest.issues.createComment({
           ...repo,
           issue_number: number3,
@@ -63951,7 +63975,7 @@ ${body}`
       });
     },
     async updateComment(body) {
-      await explainRefusal(() => updateComment(body));
+      await explainRefusal(() => replaceComment(body));
     }
   };
 }
@@ -63990,51 +64014,65 @@ async function checkPullRequest(runner, context3, env) {
     return;
   }
   const files = runner.getMultilineInput("config");
+  if (files.length === 0) {
+    throw new ConfigError("The config input is empty. Name a config file.");
+  }
   const pullRequest = await openPullRequest(context3, {
     token: runner.getInput("github_token"),
     commentId: files.join()
   });
-  const setups = await Promise.all(
-    files.map((file) => readSetup(pullRequest, file, env))
-  );
-  const changed = setups.filter((setup) => {
-    if (setup.oldPrompt !== setup.newPrompt) return true;
-    runner.info(`${setup.config.prompt} has not changed`);
-    return false;
-  });
+  let changed;
+  try {
+    const setups = await Promise.all(
+      files.map((file) => readSetup(pullRequest, file))
+    );
+    changed = setups.filter(({ config: config2, oldPrompt, newPrompt }) => {
+      if (oldPrompt !== newPrompt) return true;
+      runner.info(`${config2.prompt} has not changed`);
+      return false;
+    }).map((setup) => prepare(setup, runner, env));
+  } catch (error3) {
+    if (error3 instanceof ConfigError) {
+      runner.info(error3.message);
+      await pullRequest.updateComment(
+        renderError(error3.message, pullRequest.newCommit)
+      );
+    }
+    throw error3;
+  }
   if (changed.length === 0) {
     await pullRequest.updateComment(NO_CHANGES);
     return;
   }
-  const apiKey = runner.getInput("api_key");
-  if (apiKey) runner.setSecret(apiKey);
-  else if (changed.some(({ oldPrompt }) => oldPrompt !== void 0)) {
-    throw new ConfigError(
-      "The api_key input is empty. Pass it from a repository secret that exists."
-    );
-  }
   const outcomes = [];
-  for (const setup of changed) {
-    const { config: config2, cases, oldPrompt, newPrompt } = setup;
-    if (oldPrompt === void 0) {
-      outcomes.push({ setup });
-      continue;
-    }
-    const writer = createModelClient({
-      baseUrl: config2.model.base_url,
-      apiKey,
-      model: config2.model.name
-    });
-    const result = await checkPrompt(
-      { config: config2, cases, oldPrompt, newPrompt },
-      writer
-    );
-    report(runner, config2.prompt, result);
+  for (const { setup, compare: compare2 } of changed) {
+    const result = await compare2?.();
+    if (result) report(runner, setup.config.prompt, result);
     outcomes.push({ setup, result });
   }
   await pullRequest.writeComment(
     renderComment(outcomes, pullRequest.newCommit)
   );
+}
+function prepare(setup, runner, env) {
+  const { file, config: config2, cases, oldPrompt, newPrompt } = setup;
+  if (oldPrompt === void 0) return { setup };
+  const apiKey = runner.getInput("api_key");
+  if (!apiKey) {
+    throw new ConfigError(
+      "The api_key input is empty. Pass it from a repository secret that exists."
+    );
+  }
+  runner.setSecret(apiKey);
+  const writer = createModelClient({
+    baseUrl: modelAddress(config2, file, env),
+    apiKey,
+    model: config2.model.name
+  });
+  return {
+    setup,
+    compare: () => comparePrompts({ config: config2, cases, oldPrompt, newPrompt }, writer)
+  };
 }
 function report(runner, prompt, result) {
   for (const reason of new Set(result.failedCalls)) {

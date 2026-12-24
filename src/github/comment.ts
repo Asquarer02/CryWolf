@@ -1,9 +1,9 @@
 import {
-  type CheckedCase,
-  type CheckResult,
+  type ComparedCase,
+  type ComparisonResult,
   passed,
   type Run,
-} from "../core/check.ts";
+} from "../core/comparison.ts";
 import type { Verdict } from "../core/verdict.ts";
 import type { PromptSetup } from "./changed-prompts.ts";
 
@@ -18,14 +18,23 @@ export const NO_CHANGES = `## CryWolf
 
 No prompt changes are left in this pull request, so there is nothing to check.`;
 
+/** Replaces the verdict of an earlier push, which no longer applies. */
+export function renderError(message: string, commit: string): string {
+  return `## ❌ CryWolf could not check this pull request
+
+<pre>${escapeText(shorten(message, LONGEST_ANSWER))}</pre>
+
+${renderFooter(commit)}`;
+}
+
 /** One changed prompt. A new prompt has no result, as there was nothing to compare. */
 export interface Outcome {
   setup: PromptSetup;
-  result?: CheckResult;
+  result: ComparisonResult | undefined;
 }
 
 export function renderComment(outcomes: Outcome[], commit: string): string {
-  const footer = `<p><sub>Checked at ${commit}</sub></p>`;
+  const footer = renderFooter(commit);
   const space = (LONGEST_COMMENT - footer.length) / outcomes.length;
   const sections = outcomes.map(({ setup, result }) =>
     result ? renderResult(setup, result, space) : renderNewPrompt(setup),
@@ -33,8 +42,15 @@ export function renderComment(outcomes: Outcome[], commit: string): string {
   return [...sections, footer].join("\n\n");
 }
 
+function renderFooter(commit: string): string {
+  return `<p><sub>Checked at ${commit}</sub></p>`;
+}
+
 /** The verdict in one line, for the log. */
-export function summarise(prompt: string, { verdict }: CheckResult): string {
+export function summarise(
+  prompt: string,
+  { verdict }: ComparisonResult,
+): string {
   const { numbers } = verdict;
   const change = numbers
     ? ` (${percent(numbers.oldPassRate)} before, ${percent(numbers.newPassRate)} now)`
@@ -50,7 +66,7 @@ function renderNewPrompt({ config }: PromptSetup): string {
 
 function renderResult(
   { config }: PromptSetup,
-  result: CheckResult,
+  result: ComparisonResult,
   space: number,
 ): string {
   const { verdict, cases, calls, failedCalls } = result;
@@ -64,11 +80,14 @@ function renderResult(
   if (numbers) {
     const { low, high } = numbers.interval;
     const detectable = numbers.smallestDetectableDrop;
+    const difference = [numbers.change, low, high].map((value) =>
+      signed(value, limit),
+    );
     parts.push(
       `| | Old prompt | New prompt |
 | --- | --- | --- |
 | Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |`,
-      `- **Difference:** ${signed(numbers.change)} points (95% interval: ${signed(low)} to ${signed(high)})
+      `- **Difference:** ${difference[0]} points (95% interval: ${difference[1]} to ${difference[2]})
 - **Smallest drop this check can detect:** ${
         detectable === null
           ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed"
@@ -112,23 +131,23 @@ function explain({ verdict, check, numbers }: Verdict, limit: number): string {
       const real = `the drop is real, but within ${yourLimit}.`;
       const low = numbers?.interval.low ?? 0;
       return low < -limit
-        ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low)} points.`
+        ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low, limit)} points.`
         : real;
     }
     case "Not enough tests":
       return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
     case "Incomplete":
-      return "too many model calls failed to compare the prompts.";
+      return "model calls failed, and no case has an answer from both prompts.";
   }
 }
 
 /** The biggest drops first, then the gains, for as long as they fit. */
-function renderChangedCases(cases: CheckedCase[], space: number): string {
+function renderChangedCases(cases: ComparedCase[], space: number): string {
   const changed = cases
-    .map((checked, index) => ({
-      ...checked,
-      name: `Case ${index + 1}${checked.testCase.name ? `: ${checked.testCase.name}` : ""}`,
-      change: passShare(checked.new) - passShare(checked.old),
+    .map((compared, index) => ({
+      ...compared,
+      name: `Case ${index + 1}${compared.testCase.name ? `: ${compared.testCase.name}` : ""}`,
+      change: passShare(compared.new) - passShare(compared.old),
     }))
     // A case with no answers on one side has no change to show.
     .filter(({ change }) => Math.abs(change) > 1e-9)
@@ -156,14 +175,14 @@ function renderChangedCases(cases: CheckedCase[], space: number): string {
  * to start its own.
  */
 function renderCase(
-  checked: CheckedCase & { name: string; change: number },
+  compared: ComparedCase & { name: string; change: number },
 ): string {
-  const dropped = checked.change < 0;
-  return `<details><summary>${code(checked.name)} passed ${count(checked.old)} before, ${count(checked.new)} now</summary>
+  const dropped = compared.change < 0;
+  return `<details><summary>${code(compared.name)} passed ${count(compared.old)} before, ${count(compared.new)} now</summary>
 
-${renderAnswer("Old", checked.old, dropped)}
+${renderAnswer("Old", compared.old, dropped)}
 
-${renderAnswer("New", checked.new, !dropped)}
+${renderAnswer("New", compared.new, !dropped)}
 
 </details>`;
 }
@@ -215,12 +234,22 @@ function percent(value: number): string {
   return `${rounded(value)}%`;
 }
 
-function signed(value: number): string {
-  const size = rounded(Math.abs(value));
-  if (size === "0") return size;
-  return `${value < 0 ? "−" : "+"}${size}`;
+/** Adds decimals to a change that would otherwise look equal to the limit. */
+function signed(value: number, limit: number): string {
+  const size = Math.abs(value);
+  let digits = 1;
+  while (
+    digits < 6 &&
+    size !== limit &&
+    rounded(size, digits) === rounded(limit, digits)
+  ) {
+    digits += 1;
+  }
+  const text = rounded(size, digits);
+  if (text === "0") return text;
+  return `${value < 0 ? "−" : "+"}${text}`;
 }
 
-function rounded(value: number): string {
-  return String(Math.round(value * 10) / 10);
+function rounded(value: number, digits = 1): string {
+  return String(Number(value.toFixed(digits)));
 }
