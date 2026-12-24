@@ -9,7 +9,7 @@ export interface ModelSettings {
 }
 
 export interface AskOptions {
-  maxTokens?: number;
+  maxTokens?: number | undefined;
 }
 
 export interface ModelAnswer {

@@ -19,7 +19,7 @@ The rule was committed before the first real run: 10% or more on the bottom righ
 
 - **The prompt passes only 45% of the time.** Scores move most around 50%. A prompt that nearly always passes would vary less.
 - **Ten cases is few.** In a rough simulation, 60 cases with these same pass rates and 3 runs each still gave about 16% false alarms on a 5-point drop. That figure is not in `results.json`.
-- **The variation comes from the writer and the grader together.** The grader hasn't been checked against people yet; Part A does that. It gave opposite results to identical text in one of the two cases where a message came up twice.
+- **The variation comes from the writer and the grader together.** The grader was `gpt-oss-20b`. CryWolf's own runs have since moved to Gemma 4, and the grading instructions have been reworded. The grader hasn't been checked against people yet; Part A does that. It gave opposite results to identical text in one of the two cases where a message came up twice.
 - **The comparisons share the same 10 runs**, so the rates are estimates for this prompt and these cases, not general facts.
 
 ## Cost
@@ -29,7 +29,7 @@ The rule was committed before the first real run: 10% or more on the bottom righ
 | Writing one message     | 0.85    | 307       | 37         |
 | Grading it, 3 questions | 16.57   | 449       | 308        |
 
-The whole test used 1,742 Neurons. At the same rate, the main experiment's 1,440 messages and gradings would need about 25,100, not the 48,000 estimated in the spec. That is three days of Cloudflare's free 10,000 a day, if its code changes are about as long as these. The grader takes 95% of it, mostly for reasoning before it answers.
+The grader here is `gpt-oss-20b`. The whole test used 1,742 Neurons. At the same rate, the main experiment's 1,440 messages and gradings would need about 25,100, not the 48,000 estimated in the spec. That is three days of Cloudflare's free 10,000 a day, if its code changes are about as long as these. The grader takes 95% of it, mostly for reasoning before it answers.
 
 ## How it works
 

@@ -4,6 +4,7 @@ import {
   passed,
   type Run,
 } from "../core/comparison.ts";
+import type { TestCase } from "../core/config.ts";
 import type { Verdict } from "../core/verdict.ts";
 import type { PromptSetup } from "./changed-prompts.ts";
 
@@ -105,17 +106,29 @@ function renderResult(
   const models = new Set(
     cases.flatMap((c) => [...c.old, ...c.new]).map((run) => run.answer.model),
   );
-  models.delete(null);
+  const graders = new Set(
+    cases
+      .flatMap((c) => [...c.old, ...c.new])
+      .flatMap(({ grade }) => (grade ? [grade.reply.model] : [])),
+  );
   const about = [
     `${cases.length} cases`,
     `${config.runs} runs each`,
-    ...[...models].map((model) => `answers by ${code(String(model))}`),
+    ...credit("answers by", models),
+    ...credit("graded by", graders),
   ];
   const end = `<p><sub>${about.join(" · ")}</sub></p>`;
 
   const used = [...parts, end].join("\n\n").length;
   if (numbers) parts.push(renderChangedCases(cases, space - used));
   return [...parts, end].join("\n\n");
+}
+
+/** Names the models as the provider returned them. It may return no name. */
+function credit(what: string, models: Set<string | null>): string[] {
+  return [...models].flatMap((model) =>
+    model === null ? [] : [`${what} ${code(model)}`],
+  );
 }
 
 function explain({ verdict, check, numbers }: Verdict, limit: number): string {
@@ -180,19 +193,52 @@ function renderCase(
   const dropped = compared.change < 0;
   return `<details><summary>${code(compared.name)} passed ${count(compared.old)} before, ${count(compared.new)} now</summary>
 
-${renderAnswer("Old", compared.old, dropped)}
+${renderFailedQuestions(compared)}
 
-${renderAnswer("New", compared.new, !dropped)}
+${renderAnswer("Old", compared, compared.old, dropped)}
+
+${renderAnswer("New", compared, compared.new, !dropped)}
 
 </details>`;
 }
 
+/** Counts over all runs, because only one answer from each side is shown. */
+function renderFailedQuestions({ testCase, ...runs }: ComparedCase): string {
+  const failed = testCase.questions.flatMap((question) => {
+    const [before, now] = [runs.old, runs.new].map(
+      (side) =>
+        side.filter((run) => failedQuestions(testCase, run).includes(question))
+          .length,
+    );
+    return before || now
+      ? [`<li>${code(question)}: ${before} old, ${now} new</li>`]
+      : [];
+  });
+  return failed.length > 0
+    ? `<p>Answers that got a no from the grader:</p><ul>${failed.join("")}</ul>`
+    : "";
+}
+
+function failedQuestions({ questions }: TestCase, { grade }: Run): string[] {
+  return grade ? questions.filter((_, n) => !grade.answers[n]) : [];
+}
+
 /** Shows one answer that explains the change: a pass from the better side, a failure from the other. */
-function renderAnswer(side: string, runs: Run[], showPass: boolean): string {
+function renderAnswer(
+  side: string,
+  { testCase }: ComparedCase,
+  runs: Run[],
+  showPass: boolean,
+): string {
   const run = runs.find((r) => passed(r) === showPass);
   if (!run) return "";
-  const problems = run.problems.map((p) => code(p)).join(", ");
-  return `<p>${side} prompt, an answer that ${showPass ? "passed" : `failed. It ${problems}`}:</p>
+  const list = (texts: string[]) => texts.map((t) => code(t)).join(", ");
+  // The grader is only asked when the code checks found nothing.
+  const why =
+    run.problems.length > 0
+      ? `It ${list(run.problems)}`
+      : `The grader said no to ${list(failedQuestions(testCase, run))}`;
+  return `<p>${side} prompt, an answer that ${showPass ? "passed" : `failed. ${why}`}:</p>
 
 <pre>${escapeText(shorten(run.answer.text, LONGEST_ANSWER))}</pre>`;
 }

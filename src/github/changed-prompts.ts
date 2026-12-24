@@ -33,10 +33,17 @@ export async function readSetup(
   };
 
   const config = parseConfig(await read(file), file);
+  const cases = parseCases(await read(config.cases, "cases"), config.cases);
+  const asking = cases.findIndex(({ questions }) => questions.length > 0);
+  if (asking >= 0 && !config.grader) {
+    throw new ConfigError(
+      `${file}: grader is missing, but case ${asking + 1} in ${config.cases} has questions`,
+    );
+  }
   return {
     file,
     config,
-    cases: parseCases(await read(config.cases, "cases"), config.cases),
+    cases,
     newPrompt: await read(config.prompt, "prompt"),
     oldPrompt:
       (await promptOfOldConfig(pullRequest, file)) ??

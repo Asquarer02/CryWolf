@@ -1,7 +1,7 @@
 import { version } from "../package.json";
 import { type ComparisonResult, comparePrompts } from "./core/comparison.ts";
 import { ConfigError, type Environment, modelAddress } from "./core/config.ts";
-import { createModelClient } from "./core/model-client.ts";
+import { createModelClient, type ModelClient } from "./core/model-client.ts";
 import { type PromptSetup, readSetup } from "./github/changed-prompts.ts";
 import {
   NO_CHANGES,
@@ -130,16 +130,47 @@ function prepare(
     );
   }
   runner.setSecret(apiKey);
+  const baseUrl = modelAddress(config.model, "model", file, env);
   const writer = createModelClient({
-    baseUrl: modelAddress(config, file, env),
+    baseUrl,
     apiKey,
     model: config.model.name,
   });
+
+  const grader = prepareGrader(setup, runner, env, { baseUrl, apiKey });
   return {
     setup,
     compare: () =>
-      comparePrompts({ config, cases, oldPrompt, newPrompt }, writer),
+      comparePrompts(
+        { config, cases, oldPrompt, newPrompt },
+        { writer, grader },
+      ),
   };
+}
+
+/** Undefined when no case has a question. Then its key isn't needed either. */
+function prepareGrader(
+  { file, config, cases }: PromptSetup,
+  runner: Runner,
+  env: Environment,
+  model: { baseUrl: string; apiKey: string },
+): ModelClient | undefined {
+  if (!config.grader || cases.every((c) => c.questions.length === 0)) {
+    return undefined;
+  }
+  const baseUrl = modelAddress(config.grader, "grader", file, env);
+  // One provider must never be sent another's key.
+  const sameProvider =
+    new URL(baseUrl).origin === new URL(model.baseUrl).origin;
+  const apiKey =
+    runner.getInput("grader_api_key") || (sameProvider ? model.apiKey : "");
+  if (!apiKey) {
+    throw new ConfigError(
+      "The grader_api_key input is empty, and the grader is not at the model's provider. Pass its key from a repository secret that exists.",
+    );
+  }
+  runner.setSecret(apiKey);
+  return createModelClient({ baseUrl, apiKey, model: config.grader.name });
 }
 
 /** Logs a result and sets the check. */
