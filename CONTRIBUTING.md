@@ -18,6 +18,8 @@ Tests run the whole action through `runAction` and replace only the outside worl
 
 `src/core/` knows nothing about GitHub, so the lab can use it too. `src/github/` reads the old and new prompts and writes the comment, and `src/action.ts` joins the two.
 
+`src/cli.ts` holds the commands that people run themselves, such as `node src/cli.ts grader-report`. They are built into `dist/cli.cjs`. How often the grader agrees with people is worked out in `src/core/agreement.ts`, so the lab can count the same way.
+
 The verdict statistics are also tested directly, because checking the false alarm rate takes thousands of comparisons. [docs/statistics.md](docs/statistics.md) explains the method.
 
 ## The study data

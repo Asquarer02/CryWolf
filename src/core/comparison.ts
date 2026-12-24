@@ -6,6 +6,7 @@ import {
   ModelCallError,
   type ModelClient,
 } from "./model-client.ts";
+import { runAll } from "./run-all.ts";
 import { decideVerdict, type Verdict } from "./verdict.ts";
 
 export interface Comparison {
@@ -59,9 +60,6 @@ export function planCalls({
   };
 }
 
-/** Few enough for free plans, and saves most of the waiting. */
-const CALLS_AT_ONCE = 4;
-
 export interface Models {
   writer: ModelClient;
   /** Only needed when a case has questions. */
@@ -112,7 +110,7 @@ export async function comparePrompts(
       () => collect(newPrompt, c.testCase, c.new),
     ]),
   ).flat();
-  await runAll(tasks, CALLS_AT_ONCE);
+  await runAll(tasks);
 
   const comparable = compared.some((c) => c.old.length > 0 && c.new.length > 0);
   const verdict = decideVerdict(
@@ -130,16 +128,4 @@ export function passed(run: Run): boolean {
 function fillIn(prompt: string, input: string): string {
   const filled = prompt.replaceAll(/\{\{\s*input\s*\}\}/g, () => input);
   return filled === prompt ? `${prompt.trimEnd()}\n\n${input}` : filled;
-}
-
-async function runAll(
-  tasks: (() => Promise<void>)[],
-  atOnce: number,
-): Promise<void> {
-  const queue = tasks.values();
-  await Promise.all(
-    Array.from({ length: atOnce }, async () => {
-      for (const task of queue) await task();
-    }),
-  );
 }

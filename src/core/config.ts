@@ -33,6 +33,13 @@ const modelSchema = z.strictObject({
   max_tokens: z.int().min(1).optional(),
 });
 
+const yesOrNo = z
+  .union([z.boolean(), z.enum(["yes", "Yes", "YES", "no", "No", "NO"])], {
+    error: "must be yes or no",
+  })
+  // YAML 1.2 reads a bare `yes` as text, not as true.
+  .transform((value) => value === true || /^yes$/i.test(String(value)));
+
 const configSchema = z.strictObject({
   prompt: text,
   cases: text,
@@ -101,10 +108,27 @@ const casesSchema = z
   )
   .min(1);
 
+const labelsSchema = z
+  .array(
+    z.strictObject({
+      input: text,
+      facts: text.optional(),
+      answer: text,
+      /** The person's own yes or no, by question. */
+      labels: z
+        .record(text, yesOrNo)
+        .refine((labels) => Object.keys(labels).length > 0, {
+          error: "must answer at least one question",
+        }),
+    }),
+  )
+  .min(1);
+
 export type Config = z.infer<typeof configSchema>;
 export type Checks = z.infer<typeof checksSchema>;
 export type ModelConfig = z.infer<typeof modelSchema>;
 export type TestCase = z.infer<typeof casesSchema>[number];
+export type LabelledAnswer = z.infer<typeof labelsSchema>[number];
 
 export function parseConfig(source: string, file: string): Config {
   return validate(configSchema, source, file);
@@ -136,10 +160,17 @@ export function parseCases(source: string, file: string): TestCase[] {
   return validate(casesSchema, source, file);
 }
 
+/** Answers that a person has judged, to compare the grader with. */
+export function parseLabels(source: string, file: string): LabelledAnswer[] {
+  return validate(labelsSchema, source, file, "answer");
+}
+
 function validate<T extends z.ZodType>(
   schema: T,
   source: string,
   file: string,
+  /** What to call one entry, if the file is a list. */
+  entry = "case",
 ): z.infer<T> {
   let value: unknown;
   try {
@@ -153,9 +184,9 @@ function validate<T extends z.ZodType>(
     issue.code === "unrecognized_keys"
       ? issue.keys.map(
           (key) =>
-            `${place([...issue.path, key])} is not a field CryWolf knows`,
+            `${place([...issue.path, key], entry)} is not a field CryWolf knows`,
         )
-      : [`${place(issue.path)} ${issue.message}`],
+      : [`${place(issue.path, entry)} ${issue.message}`],
   );
   throw new ConfigError(problems.map((p) => `${file}: ${p}`).join("\n"));
 }
@@ -185,10 +216,10 @@ function describe(issue: z.core.$ZodRawIssue): string | undefined {
 }
 
 /** `model.base_url`, or `case 2: checks.length` inside a list of cases. */
-function place(path: PropertyKey[]): string {
+function place(path: PropertyKey[], entry: string): string {
   const [first, ...rest] = path;
   if (first === undefined) return "the file";
   if (typeof first !== "number") return path.map(String).join(".");
-  const name = `case ${first + 1}`;
+  const name = `${entry} ${first + 1}`;
   return rest.length > 0 ? `${name}: ${rest.map(String).join(".")}` : name;
 }
