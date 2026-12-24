@@ -1,5 +1,10 @@
 import { version } from "../package.json";
-import { type ComparisonResult, comparePrompts } from "./core/comparison.ts";
+import {
+  type ComparisonResult,
+  comparePrompts,
+  type PlannedCalls,
+  planCalls,
+} from "./core/comparison.ts";
 import { ConfigError, type Environment, modelAddress } from "./core/config.ts";
 import { createModelClient, type ModelClient } from "./core/model-client.ts";
 import { type PromptSetup, readSetup } from "./github/changed-prompts.ts";
@@ -114,7 +119,10 @@ interface ChangedPrompt {
   compare?: () => Promise<ComparisonResult>;
 }
 
-/** Finds what a comparison still needs, so that no call is made without it. */
+/**
+ * Finds what a comparison still needs and holds it to its call limit, so that
+ * no call is made if either is wrong.
+ */
 function prepare(
   setup: PromptSetup,
   runner: Runner,
@@ -138,6 +146,16 @@ function prepare(
   });
 
   const grader = prepareGrader(setup, runner, env, { baseUrl, apiKey });
+
+  const planned = planCalls(setup);
+  const needs = `${config.prompt} needs ${describeCalls(planned)}`;
+  const limit = config.max_calls ?? Number.POSITIVE_INFINITY;
+  if (planned.toWrite + planned.toGrade > limit) {
+    throw new ConfigError(
+      `${file}: max_calls is ${limit}, but ${needs}. No model was called. Raise max_calls, or use fewer runs or cases.`,
+    );
+  }
+  runner.info(needs);
   return {
     setup,
     compare: () =>
@@ -146,6 +164,12 @@ function prepare(
         { writer, grader },
       ),
   };
+}
+
+function describeCalls({ toWrite, toGrade }: PlannedCalls): string {
+  return toGrade === 0
+    ? `${toWrite} model calls to write answers, not counting repeats`
+    : `up to ${toWrite + toGrade} model calls: ${toWrite} to write answers and up to ${toGrade} to grade them, not counting repeats`;
 }
 
 /** Undefined when no case has a question. Then its key isn't needed either. */

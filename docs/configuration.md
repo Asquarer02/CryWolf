@@ -55,16 +55,17 @@ runs: 3
 biggest_ok_drop: 10
 ```
 
-| Field              | Default  | Meaning                                                                                 |
-| ------------------ | -------- | --------------------------------------------------------------------------------------- |
-| `prompt`           | required | The prompt file, from the top of the repo                                               |
-| `cases`            | required | The file with the cases                                                                 |
-| `model.base_url`   | required | Any OpenAI-compatible address, without `/chat/completions`                              |
-| `model.name`       | required | The model name your provider expects                                                    |
-| `model.max_tokens` | none     | The longest answer to ask for. Without it, your provider's own limit applies            |
-| `grader`           | none     | The model that answers your [questions](#the-grader). Same three fields as `model`      |
-| `runs`             | 3        | How often each prompt answers each case                                                 |
-| `biggest_ok_drop`  | 10       | In points. A real drop this big or bigger fails the check, and a smaller one only warns |
+| Field              | Default  | Meaning                                                                                   |
+| ------------------ | -------- | ----------------------------------------------------------------------------------------- |
+| `prompt`           | required | The prompt file, from the top of the repo                                                 |
+| `cases`            | required | The file with the cases                                                                   |
+| `model.base_url`   | required | Any OpenAI-compatible address, without `/chat/completions`                                |
+| `model.name`       | required | The model name your provider expects                                                      |
+| `model.max_tokens` | none     | The longest answer to ask for. Without it, your provider's own limit applies              |
+| `grader`           | none     | The model that answers your [questions](#the-grader). Same three fields as `model`        |
+| `runs`             | 3        | How often each prompt answers each case                                                   |
+| `max_calls`        | none     | A check that could need more [model calls](#model-calls) than this stops before the first |
+| `biggest_ok_drop`  | 10       | In points. A real drop this big or bigger fails the check, and a smaller one only warns   |
 
 `${NAME}` in `base_url` is replaced with the environment variable `NAME`. Cloudflare needs this, because its address contains your account ID:
 
@@ -147,4 +148,25 @@ grader:
 - A new prompt has nothing to be compared with, so no calls are made. The same happens if you move the config file and change the prompt in one pull request, so move the config on its own first.
 - Changing only the cases or the config doesn't start a check.
 
-The check takes `cases × runs × 2` model calls, and up to as many again to grade the answers of cases with questions. Calls that fail are retried up to four times, and the grader is asked up to three times if its reply can't be read. [How CryWolf decides](statistics.md) explains the verdict.
+[How CryWolf decides](statistics.md) explains the verdict.
+
+## Model calls
+
+Writing the answers takes `cases × runs × 2` model calls. Grading takes up to `cases with questions × runs × 2` more, and fewer if some answers fail their code checks. The log shows what to expect before the first call:
+
+```text
+prompts/commit-message.md needs up to 600 model calls: 300 to write answers and up to 300 to grade them, not counting repeats
+```
+
+Set `max_calls` in the config to stop a mistake from using up your quota. If a check could need more, it fails before the first call and says why. With several config files, each has its own limit, and one that is over stops them all.
+
+`max_calls` doesn't count repeats, so it is not a cap on requests. A failed call is retried up to four times, and the grader is asked up to three times if its reply can't be read. These multiply: at worst, writing an answer takes 5 requests and grading it takes 15. That is rare, but leave some room in your quota.
+
+## Tokens and response time
+
+The comment compares what an answer took with the old and the new prompt:
+
+- **Tokens in and out** are averages, as your provider counts them. If it leaves the counts out of some replies, those replies don't count towards the average.
+- **Typical response time** is a median, so one slow answer doesn't change it much. It covers only the attempt that got the answer, not earlier attempts or the waits between them. Providers have fast and slow moments, so a small difference means little. Calls that never got an answer, such as those that timed out, are missing from it. The comment says how many calls failed.
+
+Grading isn't included, because only the check pays for it. Every case counts equally. As in the pass rate, answers whose grading failed are left out, and so are cases left with answers from only one prompt.

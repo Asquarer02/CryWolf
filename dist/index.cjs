@@ -57466,10 +57466,7 @@ function createModelClient(settings) {
         return {
           text: hideOwnKey(text2),
           model: completion.model ? hideOwnKey(completion.model) : null,
-          tokens: completion.usage ? {
-            input: completion.usage.prompt_tokens,
-            output: completion.usage.completion_tokens
-          } : null,
+          tokens: readTokens(completion.usage),
           responseTimeMs,
           finishReason: finishReason && hideOwnKey(finishReason),
           attempts,
@@ -57485,6 +57482,10 @@ function createModelClient(settings) {
       }
     }
   };
+}
+function readTokens(usage) {
+  const { prompt_tokens: input, completion_tokens: output } = usage ?? {};
+  return typeof input === "number" && typeof output === "number" ? { input, output } : null;
 }
 function describeError(error3) {
   if (!(error3 instanceof Error)) return String(error3);
@@ -57726,6 +57727,17 @@ function round(points) {
 }
 
 // src/core/comparison.ts
+function planCalls({
+  cases,
+  config: config2
+}) {
+  const answersPerCase = 2 * config2.runs;
+  const withQuestions = cases.filter((c) => c.questions.length > 0);
+  return {
+    toWrite: cases.length * answersPerCase,
+    toGrade: withQuestions.length * answersPerCase
+  };
+}
 var CALLS_AT_ONCE = 4;
 async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, { writer, grader }) {
   const compared = cases.map((testCase) => ({
@@ -63701,7 +63713,9 @@ var configSchema = strictObject({
   grader: modelSchema.optional(),
   runs: int().min(1).default(3),
   /** In points, from 0 to 100. */
-  biggest_ok_drop: number2().min(0).max(100).default(10)
+  biggest_ok_drop: number2().min(0).max(100).default(10),
+  /** A check that could need more calls than this makes none. */
+  max_calls: int().min(1).optional()
 });
 var checksSchema = strictObject({
   contains: oneOrMore.optional(),
@@ -63841,6 +63855,33 @@ async function promptOfOldConfig({ readFile, oldCommit }, file) {
   return readFile(path7, oldCommit);
 }
 
+// src/core/usage.ts
+function compareUsage(cases) {
+  const tokensIn = compare2(cases, (run) => run.answer.tokens?.input, mean);
+  const tokensOut = compare2(cases, (run) => run.answer.tokens?.output, mean);
+  const time2 = compare2(cases, (run) => run.answer.responseTimeMs, median);
+  const side = (name) => ({
+    tokensIn: tokensIn?.[name],
+    tokensOut: tokensOut?.[name],
+    responseTimeMs: time2?.[name]
+  });
+  return { old: side("old"), new: side("new") };
+}
+function compare2(cases, measure, average) {
+  const known = (runs) => runs.map(measure).filter((value) => value !== void 0);
+  const both = cases.map((c) => ({ old: known(c.old), new: known(c.new) })).filter((c) => c.old.length > 0 && c.new.length > 0);
+  if (both.length === 0) return void 0;
+  return {
+    old: average(both.map((c) => average(c.old))),
+    new: average(both.map((c) => average(c.new)))
+  };
+}
+function median(values) {
+  const sorted = values.toSorted((a, b) => a - b);
+  const last = sorted.length - 1;
+  return mean(sorted.slice(Math.floor(last / 2), Math.ceil(last / 2) + 1));
+}
+
 // src/github/comment.ts
 var LONGEST_COMMENT = 6e4;
 var LONGEST_ANSWER = 1e3;
@@ -63894,7 +63935,8 @@ function renderResult({ config: config2 }, result, space) {
     parts.push(
       `| | Old prompt | New prompt |
 | --- | --- | --- |
-| Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |`,
+| Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |
+${renderUsage(cases)}`,
       `- **Difference:** ${difference[0]} points (95% interval: ${difference[1]} to ${difference[2]})
 - **Smallest drop this check can detect:** ${detectable === null ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed" : `${rounded(detectable)} points`}
 - **Your limit:** ${limit2} points`
@@ -63920,6 +63962,25 @@ function renderResult({ config: config2 }, result, space) {
   const used = [...parts, end].join("\n\n").length;
   if (numbers) parts.push(renderChangedCases(cases, space - used));
   return [...parts, end].join("\n\n");
+}
+function renderUsage(cases) {
+  const usage = compareUsage(cases);
+  const row = (name, measure, show) => {
+    const [old, now] = [usage.old, usage.new].map((side) => {
+      const value = side[measure];
+      return value === void 0 ? "unknown" : show(value);
+    });
+    return `| ${name} | ${old} | ${now} |`;
+  };
+  return [
+    row("Tokens in, per answer", "tokensIn", (value) => rounded(value)),
+    row("Tokens out, per answer", "tokensOut", (value) => rounded(value)),
+    row(
+      "Typical response time",
+      "responseTimeMs",
+      (value) => `${rounded(value / 1e3, 2)} s`
+    )
+  ].join("\n");
 }
 function credit(what, models) {
   return [...models].flatMap(
@@ -64188,8 +64249,8 @@ async function checkPullRequest(runner, context3, env) {
     return;
   }
   const outcomes = [];
-  for (const { setup, compare: compare2 } of changed) {
-    const result = await compare2?.();
+  for (const { setup, compare: compare3 } of changed) {
+    const result = await compare3?.();
     if (result) report(runner, setup.config.prompt, result);
     outcomes.push({ setup, result });
   }
@@ -64214,6 +64275,15 @@ function prepare(setup, runner, env) {
     model: config2.model.name
   });
   const grader = prepareGrader(setup, runner, env, { baseUrl: baseUrl2, apiKey });
+  const planned = planCalls(setup);
+  const needs = `${config2.prompt} needs ${describeCalls(planned)}`;
+  const limit2 = config2.max_calls ?? Number.POSITIVE_INFINITY;
+  if (planned.toWrite + planned.toGrade > limit2) {
+    throw new ConfigError(
+      `${file}: max_calls is ${limit2}, but ${needs}. No model was called. Raise max_calls, or use fewer runs or cases.`
+    );
+  }
+  runner.info(needs);
   return {
     setup,
     compare: () => comparePrompts(
@@ -64221,6 +64291,9 @@ function prepare(setup, runner, env) {
       { writer, grader }
     )
   };
+}
+function describeCalls({ toWrite, toGrade }) {
+  return toGrade === 0 ? `${toWrite} model calls to write answers, not counting repeats` : `up to ${toWrite + toGrade} model calls: ${toWrite} to write answers and up to ${toGrade} to grade them, not counting repeats`;
 }
 function prepareGrader({ file, config: config2, cases }, runner, env, model) {
   if (!config2.grader || cases.every((c) => c.questions.length === 0)) {

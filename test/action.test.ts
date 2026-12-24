@@ -203,6 +203,11 @@ test.each([
     /crywolf\.yml: biggest_ok_drop /,
   ],
   ["zero runs", { "crywolf.yml": "runs: 0" }, /crywolf\.yml: runs /],
+  [
+    "a call limit of zero",
+    { "crywolf.yml": "max_calls: 0" },
+    /crywolf\.yml: max_calls must be at least 1/,
+  ],
   ["broken YAML", { "crywolf.yml": "prompt: [" }, /crywolf\.yml: .*line 1/],
   ["an empty config", { "crywolf.yml": "" }, /crywolf\.yml: /],
   [
@@ -1072,6 +1077,188 @@ test("a question doesn't look fixed when no new answer was graded", async () => 
   );
 });
 
+test("the expected number of calls is logged before the first one", async () => {
+  // Six cases for the code checks, and six that need the grader too.
+  const graded = withGrader(noToRoses, SIX_CASES + SIX_QUESTIONS);
+  const log: string[] = [];
+  let logAtFirstCall = "";
+  const { push } = await setUp({
+    ...graded,
+    reply: (call, received) => {
+      if (call === 1) logAtFirstCall = log.join("\n");
+      return graded.reply(call, received);
+    },
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT }, { log });
+
+  expect(logAtFirstCall).toContain(
+    "prompts/commit.md needs up to 108 model calls: 72 to write answers and up to 36 to grade them, not counting repeats",
+  );
+});
+
+test("without a grader, the expected number of calls is exact", async () => {
+  const { push } = await setUp();
+
+  const { log } = await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(log).toContain(
+    "prompts/commit.md needs 36 model calls to write answers, not counting repeats",
+  );
+});
+
+test("a check that could go over max_calls stops before the first call", async () => {
+  const graded = withGrader(noToRoses);
+  const { push, received, comments, baseUrl } = await setUp(graded);
+  const limited = (limit: number) => ({
+    "prompts/commit.md": NEW_PROMPT,
+    "crywolf.yml": `max_calls: ${limit}\n${gradedConfig(baseUrl)}`,
+  });
+
+  await push(limited(72));
+  expect(received).toHaveLength(72);
+  expect(comments[0]?.body).toContain("Worse");
+
+  const over = await push(limited(71));
+  expect(received).toHaveLength(72);
+  expect(over.failures).toHaveLength(1);
+  // The comment of the earlier push is replaced.
+  for (const text of [over.failures[0], comments[0]?.body]) {
+    expect(text).toContain("crywolf.yml: max_calls is 71");
+    expect(text).toContain("prompts/commit.md needs up to 72 model calls");
+    expect(text).toContain("No model was called");
+  }
+});
+
+test("one prompt over its limit stops the others before their first call", async () => {
+  const { push, received } = await setUp({
+    repo: (baseUrl) => ({
+      "title.yml": config(baseUrl, "max_calls: 35").replace(
+        "commit.md",
+        "title.md",
+      ),
+      "prompts/title.md": "Write a title.",
+    }),
+  });
+
+  const check = await push(
+    { "prompts/commit.md": NEW_PROMPT, "prompts/title.md": NEW_PROMPT },
+    { configs: ["crywolf.yml", "title.yml"] },
+  );
+
+  expect(check.failures.join()).toContain("title.yml: max_calls is 35");
+  expect(received).toHaveLength(0);
+});
+
+/** An answer that passes, with the tokens the provider reports for it. */
+const costing = (input: number, output: number) =>
+  answer("fix: it", "writer", {
+    prompt_tokens: input,
+    completion_tokens: output,
+  });
+
+test("the comment compares the tokens of the old and new prompts", async () => {
+  const graded = withGrader(() => answer("1. Yes"));
+  const { push, comments } = await setUp({
+    ...graded,
+    reply: (call, received) => {
+      // What the grader uses is not the prompt's doing.
+      if (isGrading(received)) return graded.reply(call, received);
+      if (promptOf(received).includes(OLD_PROMPT)) return costing(100, 20);
+      // Half of the cases cost more with the new prompt.
+      return /[123]$/.test(promptOf(received))
+        ? costing(1200, 50)
+        : costing(1100, 41);
+    },
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const body = comments[0]?.body ?? "";
+  expect(body).toContain("| Tokens in, per answer | 100 | 1150 |");
+  expect(body).toContain("| Tokens out, per answer | 20 | 45.5 |");
+});
+
+test("a failed call on a long case doesn't make a prompt look cheaper", async () => {
+  let failed = 0;
+  const { push, comments } = await setUp({
+    reply: (_, received) => {
+      const prompt = promptOf(received);
+      if (!prompt.includes("diff 1")) return costing(100, 10);
+      // The new prompt answers the long case only once.
+      if (prompt.includes(NEW_PROMPT) && failed < 2) {
+        failed += 1;
+        return { status: 400, body: { error: { message: "No capacity" } } };
+      }
+      return costing(700, 10);
+    },
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toContain("2 of 36 model calls failed");
+  expect(comments[0]?.body).toContain("| Tokens in, per answer | 200 | 200 |");
+});
+
+test("a case with answers from one prompt only is left out of the usage", async () => {
+  const { push, comments } = await setUp({
+    reply: (_, received) => {
+      const prompt = promptOf(received);
+      if (!prompt.includes("diff 1")) return costing(100, 10);
+      return prompt.includes(NEW_PROMPT)
+        ? { status: 400, body: { error: { message: "No capacity" } } }
+        : costing(700, 10);
+    },
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toContain("| Tokens in, per answer | 100 | 100 |");
+});
+
+test.each([
+  ["no usage", null],
+  ["usage without the counts", {}],
+])(
+  "tokens are marked as unknown when the provider reports %s",
+  async (_, usage) => {
+    const { push, comments } = await setUp({
+      reply: () => answer("fix: it", "writer", usage),
+    });
+
+    await push({ "prompts/commit.md": NEW_PROMPT });
+
+    expect(comments[0]?.body).toContain(
+      "| Tokens in, per answer | unknown | unknown |",
+    );
+  },
+);
+
+test("the comment compares typical response times, so one slow answer doesn't count", async () => {
+  let slowAnswerGiven = false;
+  const { push, comments } = await setUp({
+    repo: (baseUrl) => ({ "crywolf.yml": config(baseUrl, "runs: 1") }),
+    reply: (_, received) => {
+      if (promptOf(received).includes(OLD_PROMPT)) {
+        const delayMs = slowAnswerGiven ? 0 : 1500;
+        slowAnswerGiven = true;
+        return { ...answer("fix: it"), delayMs };
+      }
+      return { ...answer("fix: it"), delayMs: 200 };
+    },
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const [, old, now] =
+    /\| Typical response time \| ([\d.]+) s \| ([\d.]+) s \|/.exec(
+      comments[0]?.body ?? "",
+    ) ?? [];
+  // A mean would put the old prompt at 0.25 s or more.
+  expect(Number(now)).toBeGreaterThan(0.15);
+  expect(Number(old)).toBeLessThan(Number(now));
+});
+
 /** A repo whose `main` uses CryWolf, and a pull request that can be pushed to. */
 async function setUp({
   repo = () => ({}),
@@ -1104,10 +1291,16 @@ async function setUp({
     {
       configs = ["crywolf.yml"],
       fork = false,
+      log = [],
       ...context
-    }: { fork?: boolean; configs?: string[]; eventName?: string } = {},
+    }: {
+      fork?: boolean;
+      configs?: string[];
+      eventName?: string;
+      /** Filled while the action runs, so a reply can look at it. */
+      log?: string[];
+    } = {},
   ) => {
-    const log: string[] = [];
     const notices: string[] = [];
     const warnings: string[] = [];
     const failures: string[] = [];
