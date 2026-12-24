@@ -22,7 +22,7 @@ We tested one unchanged prompt against itself, 10 times on 10 cases. Its score m
 
 ## What you get
 
-One comment on the pull request, updated on every push. This is an example: the answers are made up, but CryWolf's own code worked out the numbers and wrote the comment.
+One comment on the pull request, updated on every push. This is an example: the answers, token counts and times are made up, but CryWolf's own code worked out the results and wrote the comment.
 
 > **❌ CryWolf: Worse**
 >
@@ -31,6 +31,9 @@ One comment on the pull request, updated on every push. This is an example: the 
 > | | Old prompt | New prompt |
 > | --- | --- | --- |
 > | Pass rate | 91.3% | 74% |
+> | Tokens in, per answer | 150.9 | 147.9 |
+> | Tokens out, per answer | 13.1 | 15.4 |
+> | Typical response time | 0.84 s | 0.89 s |
 >
 > - **Difference:** −17.3 points (95% interval: −29.6 to −3.7)
 > - **Smallest drop this check can detect:** 22.5 points
@@ -113,6 +116,7 @@ model:
   name: ibm-granite/granite-4.2-8b
 runs: 3 # how often each prompt answers each case
 biggest_ok_drop: 10 # in points
+max_calls: 600 # optional, stops a mistake from using up your quota
 ```
 
 **5. Add the workflow.**
@@ -194,7 +198,9 @@ The steady prompt is an assumption: it passes about 90% of the time. The unstead
 
 ## What a check costs
 
-A check makes `cases × runs × 2` model calls. With 50 cases and 3 runs, that is 300. Cases with questions need up to as many again for grading. Failed calls and unreadable grader replies are tried again, which can add more.
+A check makes `cases × runs × 2` model calls. With 50 cases and 3 runs, that is 300. Cases with questions need up to as many again for grading. The log says how many to expect before the first one.
+
+Set `max_calls` in the config to limit them. A check that could need more fails before it makes any. Failed calls and unreadable grader replies are tried again, and neither number counts those repeats, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
 
 A pull request that doesn't change the prompt makes no calls. CryWolf itself has no server or account. You pay only your model provider, and GitHub for Actions minutes if your plan charges for them.
 
@@ -208,7 +214,6 @@ A pull request that doesn't change the prompt makes no calls. CryWolf itself has
 
 ## What it can't do yet
 
-- **It has no limit on model calls.** Work out the number above before you add many cases.
 - **It doesn't reuse answers.** Every push that still changes the prompt runs both prompts again.
 - **It says "Incomplete" only when no case has answers from both prompts.** With fewer failed calls it still gives a verdict and says how many failed. Failed gradings can lower a pass rate.
 - **It hasn't been proven on real models.** Its tests use a stand-in for the model. We haven't yet checked the grader against people, or measured how often the verdict is right outside simulations.
