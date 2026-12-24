@@ -1,0 +1,27 @@
+{
+  "name": "crywolf",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Know when your prompt really got worse.",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "biome ci",
+    "format": "biome check --write",
+    "typecheck": "tsc",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node24 --outfile=dist/index.cjs"
+  },
+  "dependencies": {
+    "@actions/core": "3.0.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

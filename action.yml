@@ -1,0 +1,5 @@
+name: CryWolf
+description: Know when your prompt really got worse.
+runs:
+  using: node24
+  main: dist/index.cjs
