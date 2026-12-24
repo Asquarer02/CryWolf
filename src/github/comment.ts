@@ -6,6 +6,7 @@ import {
   type OldAnswers,
 } from "../core/comparison.ts";
 import type { TestCase } from "../core/config.ts";
+import { planLooks } from "../core/early-stopping.ts";
 import type { Grade } from "../core/grader.ts";
 import { compareUsage, type Usage } from "../core/usage.ts";
 import {
@@ -109,7 +110,7 @@ ${renderUsage(cases)}`,
           ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed"
           : `${rounded(detectable)} points`
       }
-- **Your limit:** ${limit} points`,
+- **Your limit:** ${limit} points${planLooks(config).length > 1 ? `\n${explainRuns(result, config.runs)}` : ""}`,
     );
   }
   if (failedCalls.length > 0) {
@@ -126,7 +127,7 @@ ${renderUsage(cases)}`,
   );
   const about = [
     `${cases.length} cases`,
-    `${config.runs} runs each`,
+    `${result.runs} ${result.runs === 1 ? "run" : "runs"} each`,
     ...credit("answers by", models),
     ...credit("graded by", graders),
   ];
@@ -135,6 +136,23 @@ ${renderUsage(cases)}`,
   const used = [...parts, end].join("\n\n").length;
   if (numbers) parts.push(renderChangedCases(cases, space - used));
   return [...parts, end].join("\n\n");
+}
+
+/** How many runs a check that can stop early used, and why. */
+function explainRuns(
+  { runs, verdict }: ComparisonResult,
+  most: number,
+): string {
+  if (runs === most) {
+    return `- **Runs:** used all ${most}, because the result was not clear sooner`;
+  }
+  const why =
+    verdict.verdict === "Worse"
+      ? "the drop was already clear"
+      : verdict.verdict === "Better"
+        ? "the gain was already clear"
+        : "a drop as big as your limit was already unlikely";
+  return `- **Runs:** stopped after ${runs} of ${most}, because ${why}`;
 }
 
 /** Rows for the table under the verdict. */

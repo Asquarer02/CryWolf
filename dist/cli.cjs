@@ -13671,6 +13671,8 @@ var configSchema = strictObject({
   /** Answers the questions about them. */
   grader: modelSchema.optional(),
   runs: int().min(1).default(3),
+  /** Skips the runs that are left once the result is clear. */
+  stop_early: boolean2().default(false),
   /** In points, from 0 to 100. */
   biggest_ok_drop: number2().min(0).max(100).default(10),
   /** A check that could need more calls than this makes none. */

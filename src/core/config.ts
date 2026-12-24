@@ -48,6 +48,8 @@ const configSchema = z.strictObject({
   /** Answers the questions about them. */
   grader: modelSchema.optional(),
   runs: z.int().min(1).default(3),
+  /** Skips the runs that are left once the result is clear. */
+  stop_early: z.boolean().default(false),
   /** In points, from 0 to 100. */
   biggest_ok_drop: z.number().min(0).max(100).default(10),
   /** A check that could need more calls than this makes none. */

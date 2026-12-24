@@ -211,6 +211,8 @@ The old prompt's half can be saved. The workflow above also runs on pushes to `m
 
 Cases with questions need up to as many again for grading. The log says how many to expect before the first one.
 
+With `stop_early: true`, a check stops as soon as the result is clear, so a big drop takes about a third of the calls. It works best with 100 cases or more. [How stopping early works](docs/statistics.md#stopping-early).
+
 Set `max_calls` in the config to limit them. A check that could need more fails before it makes any. Failed calls and unreadable replies are tried again, with up to five requests per call. Neither number counts those repeats, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
 
 A pull request that doesn't change the prompt makes no calls. CryWolf itself has no server or account. You pay only your model provider, and GitHub for Actions minutes if your plan charges for them.

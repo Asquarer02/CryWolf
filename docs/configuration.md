@@ -69,6 +69,7 @@ biggest_ok_drop: 10
 | `model.max_tokens` | none     | The longest answer to ask for. Without it, your provider's own limit applies              |
 | `grader`           | none     | The model that answers your [questions](#the-grader). Same three fields as `model`        |
 | `runs`             | 3        | How often each prompt answers each case                                                   |
+| `stop_early`       | false    | Skips the runs that are left once the [result is clear](#stopping-early)                  |
 | `max_calls`        | none     | A check that could need more [model calls](#model-calls) than this stops before the first |
 | `biggest_ok_drop`  | 10       | In points. A real drop this big or bigger fails the check, and a smaller one only warns   |
 | `reuse_answers`    | true     | Whether the old prompt's answers can be [reused from an earlier run](#saved-answers)      |
@@ -200,7 +201,19 @@ Writing the answers takes `cases × runs × 2` model calls. Grading takes up to 
 prompts/commit-message.md needs up to 600 model calls: 300 to write answers and up to 300 to grade them, not counting repeats
 ```
 
-Set `max_calls` in the config to stop a mistake from using up your quota. If a check could need more, it fails before the first call and says why. With several config files, each has its own limit, and one that is over stops them all.
+### Stopping early
+
+With `stop_early: true` and 3 runs, CryWolf looks at the results after each run and stops once the check clearly passes or fails. A big drop then takes about a third of the calls. The log shows a range, and the comment says how many runs were used and why:
+
+```text
+prompts/commit-message.md needs 100 to 600 model calls: 100 to 300 to write answers and up to 300 to grade them, not counting repeats. It stops early if the result is clear
+```
+
+It is off by default, because looking more than once has a price: each look needs stronger evidence, so a small test set gets "Not enough tests" more often. It works best with 100 cases or more. A real drop a little under your limit can also fail the check more often. [How it works](statistics.md#stopping-early) has the numbers.
+
+### Setting a limit
+
+Set `max_calls` in the config to stop a mistake from using up your quota. If a check could need more, even one that may stop early, it fails before the first call and says why. With several config files, each has its own limit, and one that is over stops them all.
 
 The limit also covers the calls to replace saved answers that no longer hold. If it leaves no room for that, they aren't reused, so allow 5 calls more than a check needs without them, or 10 with a grader.
 
@@ -213,6 +226,7 @@ The old prompt is the same for every pull request, so its answers don't have to 
 - **They are reused only for the same** prompt, cases, runs, model and grader, including their addresses and `max_tokens`. A pull request that changes any of these makes its own.
 - **Nothing breaks without them.** GitHub deletes a cache that nobody used for a week. The check then makes the answers itself and keeps them for later pushes to the same pull request. GitHub doesn't let other pull requests read those.
 - **Five old cases are rerun on each check**, once each and picked at random. If they [look different](statistics.md#do-saved-answers-still-hold) from the saved ones, all the old answers are made again.
+- **A check that [stops early](#stopping-early) saves nothing**, because it has only some of the runs. It can still reuse saved answers, and then compares as many old ones as new ones. Pushes to `main` always save every run, so set that up if you use `stop_early`.
 - **Answers with gaps are not saved.** If an answer or a grading [fails](#when-calls-fail) on `main`, CryWolf stops saving that prompt's answers and warns, and the next push tries again.
 - **Only the default branch saves for others.** Pushes to other branches do nothing.
 - **To replace them by hand**, delete the entries that start with `crywolf-answers-` under Actions > Caches, then rerun the workflow on `main`. Do this when comments keep saying that the saved answers looked different.
