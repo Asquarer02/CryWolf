@@ -103,13 +103,10 @@ function renderResult(
     );
   }
 
-  const models = new Set(
-    cases.flatMap((c) => [...c.old, ...c.new]).map((run) => run.answer.model),
-  );
+  const runs = cases.flatMap((c) => [...c.old, ...c.new]);
+  const models = new Set(runs.map((run) => run.answer.model));
   const graders = new Set(
-    cases
-      .flatMap((c) => [...c.old, ...c.new])
-      .flatMap(({ grade }) => (grade ? [grade.reply.model] : [])),
+    runs.flatMap(({ grade }) => (grade ? [grade.reply.model] : [])),
   );
   const about = [
     `${cases.length} cases`,
@@ -195,9 +192,9 @@ function renderCase(
 
 ${renderFailedQuestions(compared)}
 
-${renderAnswer("Old", compared, compared.old, dropped)}
+${renderAnswer("Old", compared.testCase, compared.old, dropped)}
 
-${renderAnswer("New", compared, compared.new, !dropped)}
+${renderAnswer("New", compared.testCase, compared.new, !dropped)}
 
 </details>`;
 }
@@ -226,7 +223,7 @@ function failedQuestions({ questions }: TestCase, { grade }: Run): string[] {
 /** Shows one answer that explains the change: a pass from the better side, a failure from the other. */
 function renderAnswer(
   side: string,
-  { testCase }: ComparedCase,
+  testCase: TestCase,
   runs: Run[],
   showPass: boolean,
 ): string {

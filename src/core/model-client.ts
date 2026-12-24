@@ -54,6 +54,9 @@ export class ModelCallError extends Error {
   }
 }
 
+/** The provider answered, but without any text. Asking again can help. */
+export class EmptyAnswerError extends ModelCallError {}
+
 const MAX_RETRIES = 4;
 const TIMEOUT_MS = 60_000;
 /** The SDK ignores longer waits and retries early, so those calls fail at once instead. */
@@ -112,8 +115,11 @@ export function createModelClient(settings: ModelSettings): ModelClient {
         const text = choice?.message?.content ?? "";
         const finishReason = choice?.finish_reason ?? null;
         if (text.trim() === "") {
-          throw new Error(
-            `The model gave an empty answer (finish reason: ${finishReason ?? "unknown"})`,
+          throw new EmptyAnswerError(
+            hideAnyKey(
+              `The model gave an empty answer (finish reason: ${finishReason ?? "unknown"})`,
+            ),
+            { attempts, limits },
           );
         }
         return {
@@ -131,6 +137,7 @@ export function createModelClient(settings: ModelSettings): ModelClient {
           limits,
         };
       } catch (error) {
+        if (error instanceof EmptyAnswerError) throw error;
         // The original error is dropped on purpose: it can hold the request headers and the key.
         throw new ModelCallError(hideAnyKey(describeError(error)), {
           status: error instanceof OpenAI.APIError ? error.status : undefined,

@@ -928,6 +928,7 @@ test.each([
   ["a remark before the reply", "Question 1 asks for a reason.\n1. Yes"],
   ["two replies to one question", "1. Yes\n1. No"],
   ["a reply to another question", "2. Yes"],
+  ["nothing at all", ""],
 ])("an unreadable grader reply is asked for again: %s", async (_, text) => {
   const { push, received, comments } = await setUp(
     withGrader((prompt, call) =>

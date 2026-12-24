@@ -57411,6 +57411,8 @@ var ModelCallError = class extends Error {
     this.limits = details.limits;
   }
 };
+var EmptyAnswerError = class extends ModelCallError {
+};
 var MAX_RETRIES = 4;
 var TIMEOUT_MS = 6e4;
 var LONGEST_WAIT_MS = 6e4;
@@ -57454,8 +57456,11 @@ function createModelClient(settings) {
         const text2 = choice?.message?.content ?? "";
         const finishReason = choice?.finish_reason ?? null;
         if (text2.trim() === "") {
-          throw new Error(
-            `The model gave an empty answer (finish reason: ${finishReason ?? "unknown"})`
+          throw new EmptyAnswerError(
+            hideAnyKey(
+              `The model gave an empty answer (finish reason: ${finishReason ?? "unknown"})`
+            ),
+            { attempts, limits }
           );
         }
         return {
@@ -57471,6 +57476,7 @@ function createModelClient(settings) {
           limits
         };
       } catch (error3) {
+        if (error3 instanceof EmptyAnswerError) throw error3;
         throw new ModelCallError(hideAnyKey(describeError(error3)), {
           status: error3 instanceof OpenAI.APIError ? error3.status : void 0,
           attempts,
@@ -57518,18 +57524,18 @@ function statusOfErrorBody(body) {
 async function gradeAnswer(grader, request2, { tries = 3, ...options } = {}) {
   const prompt = writePrompt(request2);
   for (let tried = 1; ; tried += 1) {
-    const reply = await grader.ask(prompt, options);
-    const answers = readAnswers(reply.text, request2.questions.length);
-    if (answers) return { answers, passed: answers.every(Boolean), reply };
-    if (tried >= tries) {
-      const start = JSON.stringify(reply.text.slice(0, 200));
-      throw new ModelCallError(`The grader's reply was unreadable: ${start}`, {
-        attempts: reply.attempts,
-        limits: reply.limits
-      });
+    try {
+      const reply = await grader.ask(prompt, options);
+      const answers = readAnswers(reply, request2.questions.length);
+      return { answers, passed: answers.every(Boolean), reply };
+    } catch (error3) {
+      const unreadable = error3 instanceof UnreadableReplyError || error3 instanceof EmptyAnswerError;
+      if (!unreadable || tried >= tries) throw error3;
     }
   }
 }
+var UnreadableReplyError = class extends ModelCallError {
+};
 function writePrompt({
   input,
   facts,
@@ -57553,12 +57559,11 @@ Reply with one line per question: its number, then "Yes" or "No". Write nothing 
   );
   return parts.join("\n\n");
 }
+var BLOCKS = ["input", "facts", "answer"];
 function blocksFor(texts) {
   const all = texts.join("\n").toLowerCase();
   let suffix = "";
-  for (let n = 2; ["input", "facts", "answer"].some(
-    (name) => all.includes(`${name}${suffix}>`)
-  ); n += 1) {
+  for (let n = 2; BLOCKS.some((name) => all.includes(`${name}${suffix}>`)); n += 1) {
     suffix = `-${n}`;
   }
   return (name, text2) => `<${name}${suffix}>
@@ -57566,15 +57571,23 @@ ${text2}
 </${name}${suffix}>`;
 }
 var PLAIN_ANSWER = /^[^\p{L}\p{N}]*(\d+)[^\p{L}\p{N}]+(yes|no)[^\p{L}\p{N}]*$/iu;
-function readAnswers(text2, count2) {
+function readAnswers(reply, count2) {
   const given = /* @__PURE__ */ new Map();
-  const lines = text2.split("\n").filter((line) => /[\p{L}\p{N}]/u.test(line));
+  const lines = reply.text.split("\n").filter((line) => /[\p{L}\p{N}]/u.test(line));
   for (const line of lines) {
     const [, number3, word] = PLAIN_ANSWER.exec(line) ?? [];
     if (word) given.set(Number(number3), word.toLowerCase() === "yes");
   }
-  const answers = Array.from({ length: count2 }, (_, n) => given.get(n + 1));
-  return lines.length === count2 && answers.every((a) => a !== void 0) ? answers : void 0;
+  const answers = Array.from(
+    { length: count2 },
+    (_, n) => given.get(n + 1)
+  ).filter((answer) => answer !== void 0);
+  if (lines.length === count2 && answers.length === count2) return answers;
+  const start = JSON.stringify(reply.text.slice(0, 200));
+  throw new UnreadableReplyError(
+    `The grader's reply was unreadable: ${start}`,
+    { attempts: reply.attempts, limits: reply.limits }
+  );
 }
 
 // src/core/verdict.ts
@@ -63799,10 +63812,12 @@ async function readSetup(pullRequest, file) {
   };
   const config2 = parseConfig(await read(file), file);
   const cases = parseCases(await read(config2.cases, "cases"), config2.cases);
-  const asking = cases.findIndex(({ questions }) => questions.length > 0);
-  if (asking >= 0 && !config2.grader) {
+  const firstWithQuestions = cases.findIndex(
+    ({ questions }) => questions.length > 0
+  );
+  if (firstWithQuestions >= 0 && !config2.grader) {
     throw new ConfigError(
-      `${file}: grader is missing, but case ${asking + 1} in ${config2.cases} has questions`
+      `${file}: grader is missing, but case ${firstWithQuestions + 1} in ${config2.cases} has questions`
     );
   }
   return {
@@ -63889,11 +63904,10 @@ function renderResult({ config: config2 }, result, space) {
       `${failedCalls.length} of ${calls} model calls failed. They are left out, not counted as failed answers. The log says why.`
     );
   }
-  const models = new Set(
-    cases.flatMap((c) => [...c.old, ...c.new]).map((run) => run.answer.model)
-  );
+  const runs = cases.flatMap((c) => [...c.old, ...c.new]);
+  const models = new Set(runs.map((run) => run.answer.model));
   const graders = new Set(
-    cases.flatMap((c) => [...c.old, ...c.new]).flatMap(({ grade }) => grade ? [grade.reply.model] : [])
+    runs.flatMap(({ grade }) => grade ? [grade.reply.model] : [])
   );
   const about = [
     `${cases.length} cases`,
@@ -63957,9 +63971,9 @@ function renderCase(compared) {
 
 ${renderFailedQuestions(compared)}
 
-${renderAnswer("Old", compared, compared.old, dropped)}
+${renderAnswer("Old", compared.testCase, compared.old, dropped)}
 
-${renderAnswer("New", compared, compared.new, !dropped)}
+${renderAnswer("New", compared.testCase, compared.new, !dropped)}
 
 </details>`;
 }
@@ -63975,7 +63989,7 @@ function renderFailedQuestions({ testCase, ...runs }) {
 function failedQuestions({ questions }, { grade }) {
   return grade ? questions.filter((_, n) => !grade.answers[n]) : [];
 }
-function renderAnswer(side, { testCase }, runs, showPass) {
+function renderAnswer(side, testCase, runs, showPass) {
   const run = runs.find((r) => passed(r) === showPass);
   if (!run) return "";
   const list = (texts) => texts.map((t) => code(t)).join(", ");

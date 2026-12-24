@@ -102,6 +102,8 @@ An answer passes only if every check passes and every question gets a yes. Each 
 
 Spaces and line breaks around an answer are ignored.
 
+[How many cases do you need?](statistics.md#how-many-cases-do-you-need) At least 50 with 3 runs is a good start.
+
 ## The grader
 
 Some things can't be checked with code, such as whether a message explains the reason for a change. For those, write yes/no questions and name a second model to answer them:
@@ -135,8 +137,6 @@ grader:
 - **Replies must be a plain yes or no per question.** CryWolf asks up to three times. If the reply still can't be read, the answer is left out, not counted as failed.
 - **`max_tokens`** needs room for models that reason before they reply. 1,500 was enough in our tests.
 
-[How many cases do you need?](statistics.md#how-many-cases-do-you-need) At least 50 with 3 runs is a good start.
-
 ## What gets compared
 
 - **Old** is the prompt where the pull request branched off, and **new** is the prompt at its latest commit. Changes made on `main` since then don't count.
@@ -145,4 +145,4 @@ grader:
 - A new prompt has nothing to be compared with, so no calls are made. The same happens if you move the config file and change the prompt in one pull request, so move the config on its own first.
 - Changing only the cases or the config doesn't start a check.
 
-The check takes `cases × runs × 2` model calls, and up to as many again to grade the answers of cases with questions. Calls that fail are retried up to four times. [How CryWolf decides](statistics.md) explains the verdict.
+The check takes `cases × runs × 2` model calls, and up to as many again to grade the answers of cases with questions. Calls that fail are retried up to four times, and the grader is asked up to three times if its reply can't be read. [How CryWolf decides](statistics.md) explains the verdict.
