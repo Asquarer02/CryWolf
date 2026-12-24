@@ -35,3 +35,20 @@ In a Claude cloud session, the keys are saved as network secrets, which are adde
 ## Noise test
 
 `npm run noise-test` runs one prompt against itself 10 times on 10 cases, to see how much its score moves by chance. It needs the study data and the Cloudflare variables above. It continues where it stopped, and makes no calls once finished. See [`lab/noise-test`](lab/noise-test/README.md).
+
+## Website
+
+The site in `site/` has its own packages, so run `npm ci` there too. Then, in `site/`:
+
+| Task                                      | Command                |
+| ----------------------------------------- | ---------------------- |
+| Work on the site, with made-up results    | `npm run dev`          |
+| Run its tests                             | `npm test`             |
+| Check types                               | `npm run typecheck`    |
+| Build it as it would be published         | `npm run build`        |
+| Build it with made-up results, for a look | `npm run build:sample` |
+
+- **Numbers:** pages work out every result from raw results, using the same verdict code as the action. Don't type results by hand.
+- **Made-up results** stand in for the main experiment until it has run. They are labelled, and a normal build leaves them out. A test checks this.
+- **The look:** colours, fonts and drawings are all in [`site/src/theme`](site/src/theme/README.md).
+- **Publishing:** the "Publish the website" workflow only runs when someone starts it, and needs GitHub Pages turned on.

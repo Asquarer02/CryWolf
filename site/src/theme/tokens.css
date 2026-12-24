@@ -1,0 +1,39 @@
+@font-face {
+  font-family: Rokkitt;
+  src: url("./fonts/rokkitt-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("./fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  /* Text, fences, chart marks and the logo. */
+  --ink: #1b2145;
+  /* The page by day. */
+  --sky: #c7d7f4;
+  /* The far hill, then the near one. White text only goes on the near one. */
+  --meadow: #2f7d55;
+  --pasture: #256546;
+  /* Sheep, cards, and text on dark backgrounds. */
+  --fleece: #ffffff;
+  /* A sheep whose case failed, where it can't leave the pen. */
+  --fleece-faded: #7fa9a0;
+  /* Scores, warnings and the wolf's eyes. */
+  --lantern: #ffc43d;
+  /* Only for a real drop. On white, large or bold text only. */
+  --howl: #e2402e;
+  /* The page when it talks about false alarms. */
+  --night: #252c5e;
+  /* Thin lines on white. */
+  --line: #c9cfe0;
+
+  --font-head: Rokkitt, Rockwell, serif;
+  --font-body: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
+}

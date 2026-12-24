@@ -1,0 +1,140 @@
+---
+import Flock from "../components/Flock.astro";
+import VerdictList from "../components/VerdictList.astro";
+import Page from "../layouts/Page.astro";
+import {
+  alarms,
+  highestScore,
+  lowestScore,
+  noiseRuns,
+  noiseTestDate,
+} from "../results/noise-test.ts";
+import { link } from "../site.ts";
+import { bell } from "../theme/art.ts";
+
+const cases = noiseRuns[0]?.passed.length;
+const alarm = alarms.at(-1);
+const alarmRate = Math.round(100 * (alarm?.limitDrop ?? 0));
+---
+
+<Page
+  title="CryWolf: know when your prompt really got worse"
+  description="A GitHub Action that tells you whether a drop in your prompt’s test score is real or just chance."
+>
+  <section class="hero wrap stack">
+    <h1>Know when your prompt really got worse.</h1>
+    <p class="lead">
+      You edit a prompt and its test score drops. Did the prompt get worse, or
+      did the model just answer differently this time? CryWolf is a GitHub
+      Action that tells you which.
+    </p>
+    <p class="key">
+      Each sheep below is one test case. The ones in the pen passed.
+    </p>
+  </section>
+
+  <Flock />
+
+  <section class="night dark">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>Same prompt, any score from {lowestScore}% to {highestScore}%.</h2>
+        <p>
+          Those are real results. On {noiseTestDate} we ran one prompt {
+            noiseRuns.length
+          } times on the same {cases} cases and changed nothing.
+        </p>
+        <p>
+          An alarm that rings for any 5-point drop would have blamed this
+          unchanged prompt {alarmRate}% of the time, even with {
+            alarm?.runsPerCase
+          } runs per case. After a few of those, people stop listening, and then
+          the wolf comes.
+        </p>
+        <p><a href={link("results/")}>See how we measured this</a></p>
+      </div>
+      <div class="bell" set:html={bell()} />
+    </div>
+  </section>
+
+  <section class="verdicts">
+    <div class="wrap">
+      <div class="stack intro">
+        <h2>CryWolf rules out luck before it howls.</h2>
+        <p>
+          It runs the old and new prompt on the same cases, compares them case
+          by case, and works out how often luck alone would do the same. Then it
+          posts one comment on your pull request, with one of five verdicts.
+        </p>
+      </div>
+      <VerdictList />
+    </div>
+  </section>
+
+  <section class="wrap size stack">
+    <h2>How many test cases do you need?</h2>
+    <p>
+      Probably more than ten. The calculator shows what your test set would
+      notice, and what it would miss.
+    </p>
+    <p><a class="button" href={link("calculator/")}>Work out your test size</a></p>
+  </section>
+</Page>
+
+<style>
+  .hero {
+    padding-block: clamp(1.5rem, 4vw, 3.5rem) 1rem;
+  }
+
+  .hero h1 {
+    max-width: 14ch;
+  }
+
+  .hero .lead {
+    max-width: 54ch;
+  }
+
+  .key {
+    font-weight: 700;
+  }
+
+  .night {
+    padding-block: clamp(4rem, 9vw, 7rem);
+    background: var(--night);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr minmax(8rem, 15rem);
+    gap: 2rem 5rem;
+    align-items: center;
+  }
+
+  .night h2 {
+    max-width: 18ch;
+  }
+
+  .verdicts {
+    padding-block: clamp(4rem, 9vw, 7rem);
+    background: var(--fleece);
+  }
+
+  .intro {
+    margin-bottom: 3rem;
+  }
+
+  .size {
+    padding-block: clamp(4rem, 9vw, 7rem);
+  }
+
+  @media (max-width: 44rem) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+
+    .bell {
+      width: 7rem;
+      order: -1;
+    }
+  }
+</style>

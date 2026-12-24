@@ -1,0 +1,257 @@
+---
+import { noiseRuns } from "../results/noise-test.ts";
+import { fence, hills, sheep } from "../theme/art.ts";
+
+const [first] = noiseRuns;
+const passed = first?.passed ?? [];
+---
+
+<div class="flock dark" data-runs={JSON.stringify(noiseRuns)}>
+  <div class="hills" set:html={hills()} />
+  <div class="wrap">
+    <div class="field" aria-hidden="true">
+      <div class="fence back" set:html={fence(960, 8)} />
+      {
+        passed.map((pass, n) => (
+          <div
+            class:list={["sheep", { out: !pass, front: n > 4 }]}
+            style={`--column: ${n % 5}`}
+            set:html={sheep()}
+          />
+        ))
+      }
+      <div class="fence front" set:html={fence(960, 8)} />
+      <div class="sign">{first?.score}%</div>
+    </div>
+    <div class="controls">
+      <p class="status" role="status">
+        Run 1 of {noiseRuns.length}: {first?.score}% passed.
+      </p>
+      <button class="button" type="button" hidden>Run the same test again</button>
+      <ol class="scores" aria-label="Scores so far" hidden>
+        <li>{first?.score}%</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+  import type { NoiseRun } from "../results/noise-test.ts";
+
+  for (const flock of document.querySelectorAll<HTMLElement>(".flock")) {
+    const runs: NoiseRun[] = JSON.parse(flock.dataset.runs ?? "[]");
+    const sheep = flock.querySelectorAll(".sheep");
+    const sign = flock.querySelector(".sign");
+    const status = flock.querySelector(".status");
+    const scores = flock.querySelector("ol");
+    const button = flock.querySelector("button");
+    if (!sign || !status || !scores || !button) continue;
+
+    let current = 0;
+    const show = () => {
+      const run = runs[current];
+      if (!run) return;
+      for (const [n, one] of sheep.entries()) {
+        const out = !run.passed[n];
+        const moves = one.classList.contains("out") !== out;
+        one.classList.remove("jumped");
+        // Reading the size lets a sheep that has just jumped jump again.
+        if (moves && one.clientWidth) one.classList.add("jumped");
+        one.classList.toggle("out", out);
+      }
+      sign.textContent = `${run.score}%`;
+      status.textContent = `Run ${current + 1} of ${runs.length}: ${run.score}% passed.${current ? " The prompt didn’t change." : ""}`;
+      scores.replaceChildren(
+        ...runs.slice(0, current + 1).map(({ score }) => {
+          const item = document.createElement("li");
+          item.textContent = `${score}%`;
+          return item;
+        }),
+      );
+      button.textContent =
+        current + 1 < runs.length
+          ? "Run the same test again"
+          : "Start from run 1";
+    };
+    button.addEventListener("click", () => {
+      current = (current + 1) % runs.length;
+      show();
+    });
+    button.hidden = false;
+    scores.hidden = false;
+  }
+</script>
+
+<style>
+  .flock {
+    position: relative;
+  }
+
+  .hills {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hills :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .wrap {
+    position: relative;
+    padding-bottom: 2.5rem;
+  }
+
+  /* Positions are in hundredths of the field's width. */
+  .field {
+    --sheep-width: 8.6;
+    --pen-width: 52;
+    position: relative;
+    container-type: inline-size;
+    height: clamp(17rem, 31vw, 23rem);
+  }
+
+  .sheep {
+    --row: 0;
+    position: absolute;
+    left: calc((2 + var(--column) * 9.4 + var(--row) * 1.5) * 1cqw);
+    bottom: calc((13 - var(--row) * 9.5) * 1cqw);
+    width: calc(var(--sheep-width) * 1cqw);
+    transition:
+      left 0.6s ease-in-out,
+      bottom 0.6s ease-in-out;
+  }
+
+  .sheep.front {
+    --row: 1;
+    z-index: 1;
+  }
+
+  .sheep.out {
+    left: calc((58 + var(--column) * 8.6 - var(--row) * 1.5) * 1cqw);
+    bottom: calc((12 - var(--row) * 10) * 1cqw);
+  }
+
+  .sheep.jumped :global(svg) {
+    animation: jump 0.6s ease-in-out;
+  }
+
+  @keyframes jump {
+    50% {
+      transform: translateY(-140%);
+    }
+  }
+
+  .fence {
+    position: absolute;
+    left: 0;
+    width: calc(var(--pen-width) * 1cqw);
+  }
+
+  .fence.back {
+    bottom: 17cqw;
+  }
+
+  .fence.front {
+    bottom: 2.2cqw;
+    z-index: 2;
+  }
+
+  .sign {
+    position: absolute;
+    left: calc((var(--pen-width) + 2.5) * 1cqw);
+    bottom: 19.5cqw;
+    z-index: 1;
+    padding: 0.35rem 0.8rem 0.15rem;
+    background: var(--lantern);
+    color: var(--ink);
+    font: 800 clamp(2.25rem, 5vw, 3.75rem) / 1 var(--font-head);
+    clip-path: polygon(0 6%, 100% 0, 98% 100%, 2% 96%);
+    translate: -50% 0;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .status {
+    grid-column: 1 / -1;
+    font-weight: 700;
+  }
+
+  .scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    padding: 0;
+    font: 800 1.75rem / 1.2 var(--font-head);
+    list-style: none;
+  }
+
+  .scores :global(li:last-child) {
+    color: var(--lantern);
+  }
+
+  /* On a phone the pen fills the width, and the others stand below it. */
+  @media (max-width: 44rem) {
+    .field {
+      --sheep-width: 16;
+      --pen-width: 98;
+      height: calc((100vw - 2.5rem) * 1.12);
+    }
+
+    /* Only part of the hills, or they would be too steep. */
+    .hills {
+      overflow: hidden;
+    }
+
+    .hills :global(svg) {
+      width: 240%;
+    }
+
+    .sheep {
+      left: calc((3 + var(--column) * 18.4 + var(--row) * 2) * 1cqw);
+      bottom: calc((55 - var(--row) * 12) * 1cqw);
+    }
+
+    .sheep.out {
+      left: calc((3 + var(--column) * 18.4 + var(--row) * 2) * 1cqw);
+      bottom: calc((17 - var(--row) * 15) * 1cqw);
+    }
+
+    .fence.back {
+      bottom: 62cqw;
+    }
+
+    .fence.front {
+      bottom: 41cqw;
+    }
+
+    .sign {
+      left: 86cqw;
+      bottom: 72cqw;
+    }
+
+    .controls {
+      grid-template-columns: 1fr;
+    }
+
+    .button {
+      justify-self: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheep {
+      transition: none;
+    }
+
+    .sheep.jumped :global(svg) {
+      animation: none;
+    }
+  }
+</style>

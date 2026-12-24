@@ -1,0 +1,91 @@
+---
+import { verdictScene } from "../theme/art.ts";
+
+const verdicts = [
+  {
+    name: "Worse",
+    meaning:
+      "The drop is unlikely to be chance, and it is at or over your limit.",
+    check: "The check fails.",
+  },
+  {
+    name: "Better",
+    meaning: "The gain is unlikely to be chance.",
+    check: "The check passes.",
+  },
+  {
+    name: "No meaningful drop",
+    meaning: "Any drop is smaller than your limit.",
+    check: "The check passes, with a warning if the drop is real.",
+  },
+  {
+    name: "Not enough tests",
+    meaning: "Your test set can’t rule out a drop that matters to you.",
+    check: "The check passes with a warning.",
+  },
+  {
+    name: "Incomplete",
+    meaning: "Too many calls to the model failed.",
+    check: "The check passes with a warning.",
+  },
+] as const;
+---
+
+<ul>
+  {
+    verdicts.map(({ name, meaning, check }) => (
+      <li>
+        <div class="scene" set:html={verdictScene(name)} />
+        <h3>{name}</h3>
+        <p>{meaning}</p>
+        <p class="check">{check}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3rem 2rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The verdict that fails a check gets the most room. */
+  li {
+    grid-column: span 2;
+  }
+
+  li:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  .scene {
+    overflow: hidden;
+    background: var(--sky);
+  }
+
+  h3 {
+    margin-block: 1rem 0.4rem;
+  }
+
+  .check {
+    font-weight: 700;
+  }
+
+  @media (max-width: 60rem) {
+    li,
+    li:nth-child(-n + 2) {
+      grid-column: span 3;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    li,
+    li:nth-child(-n + 2) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

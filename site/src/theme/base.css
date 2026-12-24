@@ -1,0 +1,203 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: hidden must beat any other display. */
+  display: none !important;
+}
+
+html {
+  background: var(--pasture);
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--ink);
+  font: 500 1.125rem / 1.55 var(--font-body);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+}
+
+h2 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+h3 {
+  font-size: 1.625rem;
+}
+
+p,
+li,
+dd {
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 3px;
+}
+
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Ink can't be seen on the hills or at night. */
+.dark {
+  color: var(--fleece);
+
+  :focus-visible {
+    outline-color: var(--lantern);
+  }
+}
+
+.wrap {
+  width: min(100% - 2.5rem, 72rem);
+  margin-inline: auto;
+}
+
+.stack > * + * {
+  margin-top: 1.25rem;
+}
+
+.lead {
+  font-size: 1.3125rem;
+  line-height: 1.45;
+}
+
+.button {
+  display: inline-block;
+  min-height: 3rem;
+  padding: 0.6rem 1.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--fleece);
+  font: 700 1.125rem / 1.6 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--night);
+}
+
+.dark .button {
+  background: var(--lantern);
+  color: var(--ink);
+}
+
+.dark .button:hover {
+  background: var(--fleece);
+}
+
+.card {
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border-radius: 4px;
+  background: var(--fleece);
+}
+
+fieldset {
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+input[type="number"] {
+  display: block;
+  width: 100%;
+  margin-block: 0.3rem;
+  padding: 0.35rem 0.75rem 0.15rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--fleece);
+  color: inherit;
+  font: 800 2.25rem / 1.2 var(--font-head);
+}
+
+input[aria-invalid="true"] {
+  background: var(--lantern);
+}
+
+/* Wide tables scroll inside this, never the page. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.7rem 1.25rem 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  vertical-align: bottom;
+}
+
+caption {
+  padding-bottom: 0.75rem;
+  text-align: left;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,263 @@
+---
+import Experiment from "../components/Experiment.astro";
+import Page from "../layouts/Page.astro";
+import {
+  alarms,
+  averageScore,
+  flippedCases,
+  highestScore,
+  lowestScore,
+  noiseRuns,
+  noiseTestDate,
+} from "../results/noise-test.ts";
+import { sampleExperiment } from "../results/sample.ts";
+import { repoUrl } from "../site.ts";
+import { gridSheep } from "../theme/art.ts";
+
+// The real results go here once the main experiment (#13) has run. The sample
+// only shows in `npm run dev` and `npm run build:sample`.
+const experiment = process.env.SAMPLE_RESULTS ? sampleExperiment() : null;
+
+const cases = noiseRuns[0]?.passed.length ?? 0;
+const alarm = alarms.at(-1);
+const share = (value = 0) => `${(100 * value).toFixed(1)}%`;
+---
+
+<Page
+  title="Results | CryWolf"
+  description="How much a prompt’s test score moves when nothing changes, and what our experiments can’t tell you."
+>
+  <div class="wrap top stack">
+    <h1>One prompt, {noiseRuns.length} runs, scores from {lowestScore}% to {highestScore}%</h1>
+    <p class="lead">
+      On {noiseTestDate} we gave one prompt the same {cases} cases {
+        noiseRuns.length
+      } times, and changed nothing in between. Its job was to write a commit message
+      for a code change. A second model checked each message.
+    </p>
+  </div>
+
+  <section class="flock dark">
+    <div class="wrap">
+      <table>
+        <caption>
+          Each row is one case and each column is one run. A white sheep passed
+          and a faded one failed.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Case</span></th>
+            {noiseRuns.map((_, n) => <th scope="col"><span class="visually-hidden">Run </span>{n + 1}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            Array.from({ length: cases }, (_, row) => (
+              <tr>
+                <th scope="row">
+                  <span class="visually-hidden">Case {row + 1}</span>
+                </th>
+                {noiseRuns.map(({ passed }) => (
+                  <td>
+                    <span class="visually-hidden">
+                      {passed[row] ? "Passed" : "Failed"}
+                    </span>
+                    <Fragment set:html={gridSheep(passed[row] ?? false)} />
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row"><span class="visually-hidden">Score</span></th>
+            {noiseRuns.map(({ score }) => <td data-score={score}>{score}%</td>)}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="paper">
+    <div class="wrap stack">
+      <h2>Simple alarms blame luck</h2>
+      <p>
+        {flippedCases} of the {cases} cases passed in some runs and failed in others.
+        So we compared the prompt with itself in every possible way and asked how
+        often a simple alarm would say it got worse. It never did, so each of these
+        is a false alarm.
+      </p>
+      <table class="alarms">
+        <thead>
+          <tr>
+            <th scope="col">Runs per case</th>
+            <th scope="col">Fail on any drop</th>
+            <th scope="col">Fail on a 5-point drop</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            alarms.map(({ runsPerCase, anyDrop, limitDrop }) => (
+              <tr>
+                <th scope="row">{runsPerCase}</th>
+                <td>{share(anyDrop)}</td>
+                <td>{share(limitDrop)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <h3>What this doesn’t show</h3>
+      <ul>
+        <li>
+          It is one prompt that passed {averageScore}% of the time. Scores move
+          most around 50%, so a prompt that nearly always passes would vary less.
+        </li>
+        <li>{cases} cases is few. With more cases, scores move less.</li>
+        <li>
+          The model that writes and the model that checks both vary, and this
+          test can’t tell them apart. The checking model hasn’t been compared
+          with people yet.
+        </li>
+        <li>
+          The comparisons reuse the same {noiseRuns.length} runs, so {
+            share(alarm?.limitDrop)
+          } is an estimate for this prompt and these cases, not a general rate.
+        </li>
+      </ul>
+      <p>
+        <a href={`${repoUrl}/tree/main/lab/noise-test`}
+          >See the raw results and how to run it again</a
+        >
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap experiment">
+    <div class="stack">
+      <h2>The main experiment</h2>
+      {
+        experiment ? (
+          <Experiment experiment={experiment} />
+        ) : (
+          <p class="lead">
+            The main experiment hasn’t run yet. It will test CryWolf itself: how
+            often it raises a false alarm, and which broken prompts it catches.
+          </p>
+        )
+      }
+
+      <h3>Its limits</h3>
+      <ul>
+        <li>It covers eight versions of one prompt, for one task.</li>
+        <li>
+          The code changes are public, so the models may have seen them in
+          training.
+        </li>
+        <li>
+          Nobody rated whether the original messages invent things. We assume
+          they don’t, because people agreed that they describe the change well.
+        </li>
+        <li>
+          The invented claims we plant are whole sentences from a fixed list.
+          Subtler mistakes, such as a wrong name or number, aren’t covered.
+        </li>
+        <li>
+          People’s ratings leave only a few messages in some groups, so accuracy
+          for those is a rough figure.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="credits" class="paper">
+    <div class="wrap stack">
+      <h2>Credits</h2>
+      <p>
+        The code changes and people’s ratings come from <a
+          href="https://arxiv.org/abs/2507.10906"
+          ><cite>Evaluating Generated Commit Messages with Large Language Models</cite></a
+        > by Qunhong Zeng, Yuxia Zhang, Zexiong Ma, Bo Jiang, Ningyuan Sun, Klaas-Jan
+        Stol, Xingyu Mou and Hui Liu.
+      </p>
+      <p>
+        Its commits come from <a href="https://arxiv.org/abs/2403.05188"
+          ><cite>CommitBench: A Benchmark for Commit Message Generation</cite></a
+        > by Maximilian Schall, Tamara Czinczoll and Gerard de Melo, shared under{" "}
+        <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.
+      </p>
+      <p>
+        We publish only our own results, not the study’s messages or code
+        changes.
+      </p>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .top {
+    padding-block: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  h1 {
+    max-width: 18ch;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.6rem;
+    padding-left: 1.25rem;
+  }
+
+  .paper,
+  .experiment {
+    padding-block: clamp(4rem, 9vw, 7rem);
+  }
+
+  .paper {
+    background: var(--fleece);
+  }
+
+  .paper h3,
+  .experiment h3 {
+    padding-top: 1.5rem;
+  }
+
+  .alarms {
+    max-width: 44rem;
+  }
+
+  .flock {
+    padding-block: 2.5rem;
+    background: var(--pasture);
+  }
+
+  .flock table {
+    max-width: 60rem;
+    table-layout: fixed;
+  }
+
+  .flock :is(th, td) {
+    padding: clamp(0.1rem, 0.6vw, 0.35rem);
+    border: 0;
+    text-align: center;
+  }
+
+  /* Holds the case names, which only screen readers need. */
+  .flock tr > :first-child {
+    width: 0;
+    padding: 0;
+  }
+
+  .flock caption {
+    padding-bottom: 1.25rem;
+  }
+
+  .flock tfoot td {
+    padding-top: 0.75rem;
+    color: var(--lantern);
+    font: 800 clamp(0.95rem, 3.4vw, 2rem) / 1 var(--font-head);
+  }
+</style>

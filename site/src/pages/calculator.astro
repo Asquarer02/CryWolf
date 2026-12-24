@@ -1,0 +1,489 @@
+---
+import {
+  casesNeeded,
+  checkSetup,
+  detectableDrops,
+  MAX_CASES,
+} from "../calculator/calculate.ts";
+import {
+  CASE_TICKS,
+  callsText,
+  chartX,
+  chartY,
+  curvePath,
+  DROP_TICKS,
+  defaultSetup,
+  dropText,
+  MAX_DROP,
+  neededText,
+  noticeText,
+  percent,
+  plural,
+} from "../calculator/view.ts";
+import Page from "../layouts/Page.astro";
+import {
+  averageScore,
+  flippedCases,
+  noiseRuns,
+} from "../results/noise-test.ts";
+import { link, repoUrl } from "../site.ts";
+
+const setup = defaultSetup;
+const check = checkSetup(setup);
+const curve = [...detectableDrops(setup)];
+const cases = noiseRuns[0]?.passed.length;
+
+const fields = [
+  {
+    name: "cases",
+    label: "Test cases",
+    hint: "The inputs you try both prompts on.",
+    max: MAX_CASES,
+  },
+  {
+    name: "runs",
+    label: "Runs per case",
+    hint: "How many times each prompt answers each case.",
+    max: 10,
+  },
+  {
+    name: "biggestOkDrop",
+    label: "Biggest acceptable drop, in points",
+    hint: "From 90% to 80% is a drop of 10 points.",
+    max: MAX_DROP,
+  },
+] as const;
+
+const outcomes = [
+  { key: "clearPass", label: "gets a clear pass" },
+  { key: "notEnoughTests", label: "gets “Not enough tests”" },
+  { key: "wronglyReal", label: "is wrongly said to have changed" },
+] as const;
+---
+
+<Page
+  title="Test size calculator | CryWolf"
+  description="Work out how many test cases you need to notice when a prompt gets worse."
+>
+  <div class="wrap top stack">
+    <h1>How many test cases do you need?</h1>
+    <p class="lead">
+      Too few, and a real drop looks the same as bad luck. Describe your test
+      set to see what it would notice.
+    </p>
+  </div>
+
+  <div class="wrap layout">
+    <form class="card" data-curve={JSON.stringify(curve)}>
+      {
+        fields.map(({ name, label, hint, max }) => (
+          <div class="field">
+            <label for={name}>{label}</label>
+            <input
+              id={name}
+              name={name}
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max={max}
+              step="1"
+              required
+              value={setup[name]}
+              aria-describedby={`${name}-hint ${name}-error`}
+            />
+            <p id={`${name}-hint`} class="hint">
+              {hint}
+            </p>
+            <p id={`${name}-error`} class="error" role="alert" />
+          </div>
+        ))
+      }
+      <fieldset>
+        <legend>How steady is your prompt?</legend>
+        <label class="choice">
+          <input
+            type="radio"
+            name="prompt"
+            value="unsteady"
+            checked={setup.prompt === "unsteady"}
+          />
+          <span>
+            <strong>Unsteady, or not sure.</strong> The same case often passes in
+            one run and fails in the next.
+          </span>
+        </label>
+        <label class="choice">
+          <input
+            type="radio"
+            name="prompt"
+            value="steady"
+            checked={setup.prompt === "steady"}
+          />
+          <span>
+            <strong>Steady.</strong> It passes about 90% of the time, and most
+            cases always pass.
+          </span>
+        </label>
+      </fieldset>
+      <noscript>
+        <p>
+          <strong>
+            The calculator needs JavaScript. These answers are for the settings
+            shown.
+          </strong>
+        </p>
+      </noscript>
+    </form>
+
+    <div class="answers">
+      <div role="status" class="stack">
+        <h2 id="notice">{noticeText(setup, check)}</h2>
+        <p id="needed" class="lead">
+          {neededText(setup, casesNeeded(curve, setup.biggestOkDrop))}
+        </p>
+      </div>
+
+      <figure class="card">
+        <figcaption>
+          <h3>Smallest drop you’d notice, in points</h3>
+          <p>
+            With <span id="curve-runs">{plural(setup.runs, "run")}</span> per case. A lower line
+            is better.
+          </p>
+        </figcaption>
+        <div class="chart">
+          <div class="plot">
+            {
+              DROP_TICKS.map((drop) => (
+                <div class="gridline" style={`top: ${chartY(drop)}%`}>
+                  <span>{drop}</span>
+                </div>
+              ))
+            }
+            {
+              CASE_TICKS.map((tick) => (
+                <span class="tick" style={`left: ${chartX(tick)}%`}>
+                  {tick}
+                </span>
+              ))
+            }
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path id="curve" d={curvePath(curve)}></path>
+            </svg>
+            <div
+              class="limit"
+              id="limit"
+              style={`top: ${chartY(setup.biggestOkDrop)}%`}
+            >
+              <span>Your limit</span>
+            </div>
+            <div
+              class="you"
+              id="you"
+              style={`left: ${chartX(setup.cases)}%; top: ${chartY(check.detectableDrop ?? MAX_DROP)}%`}
+            >
+              <span>You</span>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+          </div>
+          <p class="axis">Test cases</p>
+        </div>
+        <details>
+          <summary>Show the numbers</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Test cases</th>
+                <th scope="col">Smallest drop you’d notice</th>
+              </tr>
+            </thead>
+            <tbody id="numbers">
+              {
+                curve.map((point) => (
+                  <tr>
+                    <td>{point.cases}</td>
+                    <td>{dropText(point)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </details>
+      </figure>
+
+      <div class="card stack">
+        <h3>If your prompt didn’t change at all, it…</h3>
+        <dl>
+          {
+            outcomes.map(({ key, label }) => (
+              <div data-outcome={key}>
+                <dt>{label}</dt>
+                <dd>
+                  <span class="bar">
+                    <span style={`width: ${100 * check.unchanged[key]}%`} />
+                  </span>
+                  <strong>{percent(check.unchanged[key])}</strong>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <p id="calls">{callsText(setup)}</p>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div class="wrap columns">
+      <div class="stack">
+        <h2>How to use this</h2>
+        <p>
+          <strong>Add cases first, then runs.</strong> Asking the same questions
+          again tells you less than asking new ones.
+        </p>
+        <p>
+          <strong>Set your limit below the drop you want to block.</strong> With
+          a limit of 10 points, a true drop of exactly 10 fails the check only
+          about half the time, because the measured drop lands on either side of
+          10.
+        </p>
+        <p>
+          <strong>Not sure how steady your prompt is?</strong> You don’t have to
+          know. Every CryWolf result states the smallest drop it could notice,
+          worked out from your prompt’s own answers.
+        </p>
+      </div>
+      <div class="stack">
+        <h2>Where the numbers come from</h2>
+        <p>
+          Your browser simulates test sets like yours and judges them with the
+          same code as the GitHub Action. “Notices” means calling the drop real
+          about 80% of the time.
+        </p>
+        <p>
+          The unsteady prompt behaves like the one in our <a
+            href={link("results/")}>noise test</a
+          >, where {flippedCases} of {cases} cases changed their result between
+          runs and {averageScore}% of answers passed. That is one prompt and few
+          cases. The steady prompt is an assumption, not a measurement. Treat
+          both as a guide.
+        </p>
+        <p>
+          <a href={`${repoUrl}/blob/main/docs/statistics.md`}
+            >Read how CryWolf decides</a
+          >
+        </p>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import "../calculator/calculator.ts";
+</script>
+
+<style>
+  .top {
+    padding-block: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(18rem, 5fr) 8fr;
+    gap: 2rem 3rem;
+    align-items: start;
+    padding-bottom: clamp(4rem, 9vw, 7rem);
+  }
+
+  form {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .field label {
+    font-weight: 700;
+  }
+
+  .error:not(:empty) {
+    font-weight: 700;
+  }
+
+  .choice {
+    display: flex;
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+  }
+
+  .choice input {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin: 0.2rem 0 0;
+    accent-color: var(--ink);
+  }
+
+  .answers {
+    display: grid;
+    gap: 2rem;
+    min-width: 0;
+  }
+
+  .answers.stale :is(h2, .lead, .chart, dl) {
+    opacity: 0.45;
+  }
+
+  .chart {
+    padding: 2.25rem 0.5rem 0 2.25rem;
+  }
+
+  .plot {
+    position: relative;
+    height: 17rem;
+  }
+
+  .plot svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  #curve {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .gridline {
+    position: absolute;
+    width: 100%;
+    border-top: 1px solid var(--line);
+  }
+
+  .gridline span {
+    position: absolute;
+    right: calc(100% + 0.6rem);
+    translate: 0 -50%;
+  }
+
+  .tick {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    translate: -50% 0;
+  }
+
+  .axis {
+    margin-top: 2.25rem;
+    text-align: right;
+  }
+
+  .limit {
+    position: absolute;
+    width: 100%;
+    border-top: 2px dashed var(--ink);
+  }
+
+  .limit span {
+    position: absolute;
+    bottom: 0;
+    left: 0.25rem;
+    font-weight: 700;
+  }
+
+  .you {
+    position: absolute;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--lantern);
+    translate: -50% -50%;
+  }
+
+  .you span {
+    position: absolute;
+    bottom: 100%;
+    left: 90%;
+    font-weight: 700;
+  }
+
+  .tooltip {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-left: 1px solid var(--ink);
+    pointer-events: none;
+  }
+
+  .tooltip :global(span) {
+    position: absolute;
+    bottom: 100%;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--fleece);
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+
+  details {
+    margin-top: 1rem;
+  }
+
+  summary {
+    width: fit-content;
+    padding-block: 0.6rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  dl {
+    display: grid;
+    gap: 1rem;
+  }
+
+  dd {
+    display: grid;
+    grid-template-columns: 1fr 5.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: none;
+  }
+
+  dd strong {
+    font: 800 1.625rem / 1 var(--font-head);
+    white-space: nowrap;
+  }
+
+  .bar {
+    height: 1rem;
+    background: var(--sky);
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+  }
+
+  .notes {
+    padding-block: clamp(4rem, 9vw, 7rem);
+    background: var(--fleece);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem 4rem;
+  }
+
+  @media (max-width: 56rem) {
+    .layout,
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
