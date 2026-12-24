@@ -50,7 +50,7 @@ prompt: prompts/commit-message.md
 cases: tests/cases.yml
 model:
   base_url: https://openrouter.ai/api/v1
-  name: ibm-granite/granite-4.0-h-micro
+  name: ibm-granite/granite-4.2-8b
 runs: 3
 biggest_ok_drop: 10
 ```

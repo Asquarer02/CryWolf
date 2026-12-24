@@ -1,0 +1,224 @@
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-on-dark.svg">
+    <img src="docs/images/logo.svg" alt="CryWolf" width="360">
+  </picture>
+</h1>
+
+**CryWolf: know when your prompt really got worse.**
+
+CryWolf is a GitHub Action for people who keep their LLM prompts in a repo. When a pull request changes a prompt, it tests the old and new versions on the same cases and comments with a verdict: is the drop in the score real, or just chance?
+
+![One unchanged prompt, tested ten times, scores between 10% and 60%. Nothing changed, so the difference is luck.](docs/images/crywolf-readme.gif)
+
+> [!NOTE]
+> CryWolf is at an early stage and has no release yet. See [what it can't do yet](#what-it-cant-do-yet).
+
+## Why the name?
+
+In the story, the boy cries wolf so often that nobody comes when the wolf is real. Prompt tests can do the same. A model answers differently each time, so a score can fall when nothing got worse. After a few false alarms, people stop looking.
+
+We tested one unchanged prompt against itself, 10 times on 10 cases. Its score moved between 10% and 60%. With three runs per case, a check that fails on any 5-point drop would have raised a false alarm in 37% of the comparisons. That is one unsteady prompt and a small test, so other prompts will vary less or more. [The noise test](lab/noise-test/README.md) has the details and its limits.
+
+## What you get
+
+One comment on the pull request, updated on every push. This is an example: the answers are made up, but CryWolf's own code worked out the numbers and wrote the comment.
+
+> **❌ CryWolf: Worse**
+>
+> <p><code>prompts/commit-message.md</code>: the drop is unlikely to be chance, and it is at or over your limit of 10 points.</p>
+>
+> | | Old prompt | New prompt |
+> | --- | --- | --- |
+> | Pass rate | 91.3% | 74% |
+>
+> - **Difference:** −17.3 points (95% interval: −29.6 to −3.7)
+> - **Smallest drop this check can detect:** 22.5 points
+> - **Your limit:** 10 points
+>
+> **16 of 50 cases changed**
+>
+> <details open><summary><code>Case 3: Wrong total</code> passed 3 of 3 before, 0 of 3 now</summary>
+>
+> <p>Old prompt, an answer that passed:</p>
+>
+> <pre>Add tax to the price instead of subtracting it</pre>
+>
+> <p>New prompt, an answer that failed. It <code>has 105 characters, over 72</code>:</p>
+>
+> <pre>Fix the price calculation
+>
+> The tax was subtracted from the price. It is now added, so the total is right.</pre>
+>
+> </details>
+>
+> _The other 15 are left out here._
+>
+> <p><sub>50 cases · 3 runs each · answers by <code>example-model</code></sub></p>
+
+There are five verdicts:
+
+| Verdict                | Meaning                                                         | Check                                                   |
+| ---------------------- | --------------------------------------------------------------- | ------------------------------------------------------- |
+| **Worse**              | The drop is unlikely to be chance, and is at or over your limit | Fails                                                   |
+| **Better**             | The gain is unlikely to be chance                               | Passes                                                  |
+| **No meaningful drop** | Any drop is likely smaller than your limit                      | Passes, with a warning if there is a real, smaller drop |
+| **Not enough tests**   | A drop as big as your limit is still possible                   | Passes with a warning                                   |
+| **Incomplete**         | Model calls failed, and there is nothing to compare             | Passes with a warning                                   |
+
+## Quick start
+
+You need a prompt in your repo and a key for a model provider with an OpenAI-compatible API.
+
+**1. Save the key** as a repository secret named `MODEL_API_KEY`, under Settings → Secrets and variables → Actions.
+
+**2. Put the prompt in a file**, such as `prompts/commit-message.md`. Each case's input goes where it says `{{input}}`.
+
+```text
+Write a one-line git commit message for this change:
+
+{{input}}
+```
+
+**3. Write some cases.** Each has an input, and checks that a good answer passes.
+
+```yaml
+# tests/cases.yml
+- name: Wrong total
+  input: |
+    -return price - tax;
+    +return price + tax;
+  checks:
+    contains: tax
+    length: { max: 72 }
+- name: Readme typo
+  input: |
+    -Run `npm instal` to begin.
+    +Run `npm install` to begin.
+  checks:
+    matches: "(?i:typo|spelling|npm install)"
+    length: { max: 72 }
+```
+
+Two cases are enough to try it, but not for a useful verdict. Fewer than six can never show a real change, and [at least 50 is a good start](#how-many-cases-do-you-need).
+
+**4. Add the config.**
+
+```yaml
+# crywolf.yml
+prompt: prompts/commit-message.md
+cases: tests/cases.yml
+model:
+  base_url: https://openrouter.ai/api/v1
+  name: ibm-granite/granite-4.2-8b
+runs: 3 # how often each prompt answers each case
+biggest_ok_drop: 10 # in points
+```
+
+**5. Add the workflow.**
+
+```yaml
+# .github/workflows/crywolf.yml
+name: CryWolf
+
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# A new push replaces a check that is still running.
+concurrency:
+  group: crywolf-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  crywolf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Asquarer02/CryWolf@main
+        with:
+          api_key: ${{ secrets.MODEL_API_KEY }}
+```
+
+**6. Merge all of this first.** Then change the prompt in a new pull request, and CryWolf comments on it. It needs an old version to compare with, so the pull request that adds the prompt gets no verdict.
+
+[Setting up CryWolf](docs/configuration.md) lists every setting and check.
+
+### Questions that code can't check
+
+Code can check an answer's length, but not whether it tells the truth. For that, add a grader to the config and yes/no questions to your cases. A second model then grades each answer:
+
+```yaml
+# crywolf.yml
+grader:
+  base_url: https://openrouter.ai/api/v1
+  name: google/gemma-4-26b-a4b-it
+  max_tokens: 1500
+```
+
+```yaml
+# tests/cases.yml
+- input: |
+    -const TIMEOUT_MS = 1000;
+    +const TIMEOUT_MS = 5000;
+  facts: The payment provider often takes 3 seconds to answer.
+  questions:
+    - Does the message say what changed?
+    - Is every claim in the message supported by the change or the facts?
+```
+
+An answer passes only if every check passes and every question gets a yes. The grader isn't told which prompt wrote the answer. [More about the grader](docs/configuration.md#the-grader).
+
+## How it decides
+
+1. **It runs both prompts** on every case, several times each. The old prompt is the one your branch started from.
+2. **It compares them case by case.** Running a case more often makes its score steadier, but it still counts as one case.
+3. **It asks what luck would do.** If the prompts were equally good, each case could as easily have moved the other way. CryWolf flips the changes in up to 10,000 combinations to see what luck alone gives. If a change this large turns up 5% of the time or less, the change is real.
+4. **It compares a real drop with your limit**, `biggest_ok_drop`. At or over the limit, the check fails.
+
+Every result also states the smallest drop it could detect, so you know what a pass might have missed. [How CryWolf decides](docs/statistics.md) explains the method, with examples.
+
+## How many cases do you need?
+
+Start with at least 50 cases and 3 runs. More cases help more than more runs. These are the smallest drops CryWolf would notice about 80% of the time, from simulations with 3 runs:
+
+| Cases | Steady prompt | Unsteady prompt |
+| ----: | ------------: | --------------: |
+|    20 |     35 points |       34 points |
+|    50 |     16 points |       20 points |
+|   100 |     10 points |       13 points |
+|   150 |      7 points |       10 points |
+
+The steady prompt is an assumption: it passes about 90% of the time. The unsteady one behaves like the prompt in our noise test, which passed 45% of the time. [The full tables](docs/statistics.md#how-many-cases-do-you-need) cover more sizes, and how often an unchanged prompt gets a clear pass.
+
+## What a check costs
+
+A check makes `cases × runs × 2` model calls. With 50 cases and 3 runs, that is 300. Cases with questions need up to as many again for grading. Failed calls and unreadable grader replies are tried again, which can add more.
+
+A pull request that doesn't change the prompt makes no calls. CryWolf itself has no server or account. You pay only your model provider, and GitHub for Actions minutes if your plan charges for them.
+
+## Security
+
+- **Permissions:** it needs to read your files and write pull request comments, nothing else.
+- **Forks:** pull requests from forks are skipped, because GitHub doesn't share secrets with them.
+- **Keys:** they come from repository secrets, and CryWolf hides them in its logs and comments.
+- **Model output:** it is shown as plain text, so an answer can't add links or images to the comment, or notify anyone with an `@`.
+- **What is sent:** your prompt and cases go to the model provider you choose. The grader gets the inputs, facts, questions and answers, but not the prompt.
+
+## What it can't do yet
+
+- **It has no limit on model calls.** Work out the number above before you add many cases.
+- **It doesn't reuse answers.** Every push that still changes the prompt runs both prompts again.
+- **It says "Incomplete" only when no case has answers from both prompts.** With fewer failed calls it still gives a verdict and says how many failed. Failed gradings can lower a pass rate.
+- **It hasn't been proven on real models.** Its tests use a stand-in for the model. We haven't yet checked the grader against people, or measured how often the verdict is right outside simulations.
+
+There is no release, so `@main` can change under you. For a fixed version, use a full commit hash instead of `main`.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the tests, the build and the experiments. CryWolf is written in TypeScript.
+
+## Credits
+
+The noise test's code changes come from the study _Evaluating Generated Commit Messages with Large Language Models_ by Zeng et al. ([arXiv 2507.10906](https://arxiv.org/abs/2507.10906)), which took them from [CommitBench](https://huggingface.co/datasets/Maxscha/commitbench_long). Neither dataset is copied here.

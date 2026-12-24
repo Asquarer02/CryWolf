@@ -14,7 +14,7 @@ GitHub runs the action straight from `dist/`, so run `npm run build` and commit 
 
 Tests run the whole action through `runAction` and replace only the outside world: the GitHub runner, GitHub's API and the model provider. See `test/action.test.ts`. Lab commands are tested the same way, through the function behind the command and with a stand-in provider.
 
-[docs/configuration.md](docs/configuration.md) describes the config, the cases and the workflow. Update it when you change them.
+[docs/configuration.md](docs/configuration.md) describes the config, the cases and the workflow. Update it when you change them. Also check the [README](README.md), whose example comment is copied from real output and whose list of missing features shrinks as they are built.
 
 `src/core/` knows nothing about GitHub, so the lab can use it too. `src/github/` reads the old and new prompts and writes the comment, and `src/action.ts` joins the two.
 
