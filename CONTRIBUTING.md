@@ -29,3 +29,7 @@ Tests run the whole action through `runAction` and replace only the outside worl
 | OpenRouter | `OPENROUTER_API_KEY`                          |
 
 In a Claude cloud session, the keys are saved as network secrets, which are added to each request on its way out. Set the key variables to any placeholder there, and set `NODE_USE_ENV_PROXY=1`.
+
+## Noise test
+
+`npm run noise-test` runs one prompt against itself 10 times on 10 cases, to see how much its score moves by chance. It needs the study data and the Cloudflare variables above. It continues where it stopped, and makes no calls once finished. See [`lab/noise-test`](lab/noise-test/README.md).

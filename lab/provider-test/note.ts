@@ -1,4 +1,4 @@
-import { NEURONS_HEADER, quote } from "../note-parts.ts";
+import { NEURONS_HEADER, neurons, quote } from "../note-parts.ts";
 import type { CallResult, TestResults } from "./provider-test.ts";
 
 /** Builds the note from saved results only, so it cannot claim anything that was not measured. */
@@ -97,14 +97,12 @@ function quotaFacts(calls: CallResult[]): string[] {
     0,
   );
   const headers = details.flatMap(({ limits }) => Object.entries(limits));
-  const neurons = headers.filter(([name]) => name === NEURONS_HEADER);
   // Later calls win, so this shows the latest state of each limit.
   const limits = new Map(headers.filter(([name]) => name !== NEURONS_HEADER));
 
   const facts = [`Retries needed: ${retries}`];
-  if (neurons.length > 0) {
-    const used = neurons.reduce((total, [, value]) => total + Number(value), 0);
-    facts.push(`Cloudflare Neurons used: ${used.toFixed(2)}`);
+  if (headers.some(([name]) => name === NEURONS_HEADER)) {
+    facts.push(`Cloudflare Neurons used: ${neurons(details).toFixed(2)}`);
   }
   facts.push(
     limits.size > 0

@@ -7,9 +7,10 @@ import {
   type ModelAnswer,
   ModelCallError,
 } from "../../src/core/model-client.ts";
+import { neurons } from "../note-parts.ts";
 import { inFixedOrder } from "../study-data/fixed-order.ts";
 import type { Commit, LabelledSet } from "../study-data/label.ts";
-import { neurons, writeNote } from "./note.ts";
+import { writeNote } from "./note.ts";
 
 const WRITER = "@cf/ibm-granite/granite-4.0-h-micro";
 const GRADER = "@cf/openai/gpt-oss-20b";
@@ -84,14 +85,23 @@ export async function runNoiseTest(options: NoiseTestOptions) {
     runs,
   };
   const earlier = await readResults(outDir);
-  if (earlier) refuseOtherSettings(earlier, settings, options);
+  if (earlier) {
+    const { cases, ...saved } = earlier.settings;
+    refuseOtherSettings(
+      { ...saved, cases: cases.length },
+      { ...settings, cases: options.cases },
+      outDir,
+    );
+  }
 
   let results = earlier;
   if (!results || !isFinished(results)) {
     const commits = await chooseCommits(options.studyData, options.cases);
+    const cases = commits.map(({ hash }) => hash);
+    if (results) refuseOtherSettings(results.settings.cases, cases, outDir);
     results ??= {
       startedAt: new Date().toISOString(),
-      settings: { ...settings, cases: commits.map(({ hash }) => hash) },
+      settings: { ...settings, cases },
       answers: [],
       failures: [],
     };
@@ -190,15 +200,14 @@ function isFinished({ settings, answers }: NoiseResults): boolean {
 }
 
 function refuseOtherSettings(
-  { settings: { cases, ...saved } }: NoiseResults,
-  current: Omit<NoiseResults["settings"], "cases">,
-  options: NoiseTestOptions,
+  saved: unknown,
+  current: unknown,
+  outDir: string,
 ): void {
-  if (cases.length !== options.cases || !isDeepStrictEqual(saved, current)) {
-    throw new Error(
-      `${join(options.outDir, "results.json")} was made with other settings. Move it away to start a new test.`,
-    );
-  }
+  if (isDeepStrictEqual(saved, current)) return;
+  throw new Error(
+    `${join(outDir, "results.json")} was made with other settings or other study data. Move it away to start a new test.`,
+  );
 }
 
 /** Includes the calls that failed, as far as the provider reported their cost. */

@@ -17,10 +17,10 @@ const isGrading = (call: Received) => call.body.model.includes("gpt-oss");
 const promptOf = (call: Received) => call.body.messages[0]?.content ?? "";
 
 /** A folder like the one `npm run study-data` fills, with made-up commits. */
-async function studyFolder(commits: number) {
+async function studyFolder(commits: number, name = "commit") {
   const folder = await mkdtemp(join(tmpdir(), "noise-study-"));
   const made = Array.from({ length: commits }, (_, n) => ({
-    hash: `commit${n}`,
+    hash: `${name}${n}`,
     diff: `-old line ${n};\n+new line ${n};`,
     use: "wording",
   }));
@@ -205,11 +205,11 @@ test("results made with other settings are not mixed in", async () => {
   const saved = await readFile(file, "utf8");
   await writeFile(file, saved.replace("Say what changed", "Say who changed"));
 
-  await expect(run()).rejects.toThrow("other settings");
+  await expect(run()).rejects.toThrow("other settings or other study data");
   expect(received).toHaveLength(2);
 });
 
-test("saves no code from the study, only the commit it came from", async () => {
+test("records which commit a case came from, but not its code change", async () => {
   const { run } = await setUp();
 
   const { results, note } = await run();
@@ -321,4 +321,17 @@ test("a missing key names the variables to set, and makes no calls", async () =>
     "Set CLOUDFLARE_API_KEY and CLOUDFLARE_ACCOUNT_ID",
   );
   expect(received).toHaveLength(0);
+});
+
+test("does not continue on other commits when the study data has changed", async () => {
+  const { run, received } = await setUp({
+    reply: (call) => (call === 2 ? answer("?") : undefined),
+  });
+  await run();
+  const other = await studyFolder(2, "another");
+
+  await expect(run({ studyData: other })).rejects.toThrow(
+    "other settings or other study data",
+  );
+  expect(received).toHaveLength(2);
 });

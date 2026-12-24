@@ -1,5 +1,5 @@
 import type { ModelAnswer } from "../../src/core/model-client.ts";
-import { NEURONS_HEADER, quote } from "../note-parts.ts";
+import { neurons, quote } from "../note-parts.ts";
 import type { NoiseResults, SavedAnswer } from "./noise-test.ts";
 import { DROP_LIMIT, type FalseAlarms, falseAlarms } from "./spread.ts";
 
@@ -29,7 +29,7 @@ Generated from \`results.json\`. One prompt ran against itself ${settings.runs} 
   const runs = Array.from({ length: settings.runs }, (_, n) =>
     graded.filter((answer) => answer.run === n + 1),
   );
-  const passes = runs.map(passed);
+  const passes = runs.map(countPassed);
   return `${[
     intro,
     ...verdictSection(falseAlarms(passes, settings.cases.length)),
@@ -89,7 +89,7 @@ function casesSection(graded: Graded[], cases: string[]): string[] {
   const rows = cases.map((hash) => {
     const answers = graded.filter((answer) => answer.case === hash);
     const wordings = new Set(answers.map(({ message }) => message.text)).size;
-    return { hash, answers, wordings, passes: passed(answers) };
+    return { hash, answers, wordings, passes: countPassed(answers) };
   });
   return [
     "## Cases",
@@ -150,16 +150,8 @@ function examplesSection(graded: Graded[], cases: string[]): string[] {
     : [];
 }
 
-function passed(answers: Graded[]): number {
+function countPassed(answers: Graded[]): number {
   return answers.filter(({ grade }) => grade.passed).length;
-}
-
-/** The quota used, as far as the provider reported it. */
-export function neurons(calls: { limits: Record<string, string> }[]): number {
-  return calls.reduce(
-    (sum, { limits }) => sum + Number(limits[NEURONS_HEADER] ?? 0),
-    0,
-  );
 }
 
 function percent(share: number): string {
