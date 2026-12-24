@@ -7,6 +7,7 @@ import {
 import type { TestCase } from "../core/config.ts";
 import { compareUsage, type Usage } from "../core/usage.ts";
 import type { Verdict } from "../core/verdict.ts";
+import { shorten } from "../untrusted-text.ts";
 import type { PromptSetup } from "./changed-prompts.ts";
 
 /** GitHub refuses comments over 65,536 characters. */
@@ -305,13 +306,6 @@ function escapeText(text: string): string {
       // An invisible space after the @ keeps it from notifying anyone.
       .replaceAll("@", "@\u200b")
   );
-}
-
-function shorten(text: string, longest: number): string {
-  const characters = [...text];
-  return characters.length > longest
-    ? `${characters.slice(0, longest).join("")}…`
-    : text;
 }
 
 function percent(value: number): string {

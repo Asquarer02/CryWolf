@@ -20,6 +20,7 @@ import {
   isFromFork,
   openPullRequest,
 } from "./github/pull-request.ts";
+import { oneLine } from "./untrusted-text.ts";
 
 /** What the action needs from the GitHub Actions runner. `@actions/core` provides it. */
 export interface Runner {
@@ -211,9 +212,4 @@ function report(
   if (check === "fail") runner.setFailed(summary);
   else if (check === "warn") runner.warning(summary);
   else runner.info(summary);
-}
-
-/** Keeps logged text from starting a line with a workflow command. */
-function oneLine(text: string): string {
-  return text.replaceAll(/\s+/g, " ");
 }

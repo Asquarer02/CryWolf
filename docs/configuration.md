@@ -140,6 +140,42 @@ grader:
 - **Replies must be a plain yes or no per question.** CryWolf asks up to three times. If the reply still can't be read, the answer is left out, not counted as failed. Many failed gradings can still lower a pass rate, because answers that failed a code check stay in.
 - **`max_tokens`** needs room for models that reason before they reply. 1,500 was enough in our tests.
 
+### Can you trust the grader?
+
+Label some answers yourself, and one command shows how often the grader agrees with you:
+
+```yaml
+# tests/labels.yml
+- input: |
+    -const TIMEOUT_MS = 1000;
+    +const TIMEOUT_MS = 5000;
+  facts: The payment provider often takes 3 seconds to answer. # optional
+  answer: Raise the timeout to 5 seconds
+  labels:
+    Does the message say what changed?: yes
+    Is every claim in the message supported by the change or the facts?: yes
+- input: |
+    -total = a - b
+    +total = a + b
+  answer: Fix the total and add tests
+  labels:
+    Does the message say what changed?: yes
+    Is every claim in the message supported by the change or the facts?: no
+```
+
+```sh
+GRADER_API_KEY=... npx github:Asquarer02/CryWolf grader-report tests/labels.yml
+```
+
+Run it at the top of your repo with Node 24. It reads the `grader` in `crywolf.yml`, or in another file with `--config`, and makes one [model call](#model-calls) per answer, not counting repeats. If the address uses a variable such as `${CLOUDFLARE_ACCOUNT_ID}`, set that too.
+
+- **Copy each question exactly** as it is in your cases, and label all the questions of a case, because the grader answers them together. Put a question in quotes if it contains a colon.
+- **Label at least 20 answers with yes and 20 with no for each question.** With fewer, the report warns you and gives no percentage. Even 20 out of 20 only shows that the grader is probably right at least 84% of the time, which is what the 95% interval tells you.
+- **Use real answers, good and bad, to many different inputs.** Several answers to one input tell you less than the interval suggests. Decide on your labels before you see what the grader says.
+- **Yes and no are reported separately**, because a grader that always says yes would look good on average. If it is often wrong where you said no, bad answers pass and CryWolf can miss a worse prompt. If it is often wrong where you said yes, good answers fail.
+- **Read the disagreements at the end of the report.** Often the question is unclear, and rewording it helps. Sometimes the label is wrong.
+- **Answers that couldn't be graded are left out** and listed as a warning.
+
 ## What gets compared
 
 - **Old** is the prompt where the pull request branched off, and **new** is the prompt at its latest commit. Changes made on `main` since then don't count.
