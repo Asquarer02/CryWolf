@@ -1,0 +1,350 @@
+{
+  "skipped": [
+    {
+      "provider": "Mistral",
+      "reason": "MISTRAL_API_KEY is not set"
+    }
+  ],
+  "calls": [
+    {
+      "provider": "Cloudflare",
+      "id": "write-timeout",
+      "askedAt": "2026-12-24T19:40:51.171Z",
+      "requestedModel": "@cf/ibm-granite/granite-4.0-h-micro",
+      "prompt": "Write a git commit message for this change. Reply with the message only.\n\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -12,7 +12,7 @@ export async function login(user: string, password: string) {\n-  const response = await post('/session', { user, password }, { timeoutMs: 1000 });\n+  const response = await post('/session', { user, password }, { timeoutMs: 5000 });\n   return response.token;\n }",
+      "outcome": "answered",
+      "answer": {
+        "text": "\"Adjust timeout for login session request\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 132,
+          "output": 9
+        },
+        "responseTimeMs": 882,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.29"
+        }
+      }
+    },
+    {
+      "provider": "Cloudflare",
+      "id": "write-emptyCart",
+      "askedAt": "2026-12-24T19:40:52.061Z",
+      "requestedModel": "@cf/ibm-granite/granite-4.0-h-micro",
+      "prompt": "Write a git commit message for this change. Reply with the message only.\n\n--- a/cart/total.py\n+++ b/cart/total.py\n@@ -4,5 +4,7 @@ def average_price(items):\n+    if not items:\n+        return 0\n     return sum(item.price for item in items) / len(items)",
+      "outcome": "answered",
+      "answer": {
+        "text": "\"Added a condition to return 0 when items list is empty in average_price function\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 100,
+          "output": 19
+        },
+        "responseTimeMs": 1077,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.35"
+        }
+      }
+    },
+    {
+      "provider": "Cloudflare",
+      "id": "write-rename",
+      "askedAt": "2026-12-24T19:40:53.140Z",
+      "requestedModel": "@cf/ibm-granite/granite-4.0-h-micro",
+      "prompt": "Write a git commit message for this change. Reply with the message only.\n\n--- a/lib/report.rb\n+++ b/lib/report.rb\n@@ -1,6 +1,6 @@\n-def calc(rows)\n+def monthly_total(rows)\n   rows.sum(&:amount)\n end\n@@ -20,3 +20,3 @@\n-puts calc(rows)\n+puts monthly_total(rows)",
+      "outcome": "answered",
+      "answer": {
+        "text": "\"Refactor calc method to monthly_total method for reporting\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 106,
+          "output": 13
+        },
+        "responseTimeMs": 1002,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.30"
+        }
+      }
+    },
+    {
+      "provider": "Cloudflare",
+      "id": "write-timeout-again",
+      "askedAt": "2026-12-24T19:40:54.143Z",
+      "requestedModel": "@cf/ibm-granite/granite-4.0-h-micro",
+      "prompt": "Write a git commit message for this change. Reply with the message only.\n\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -12,7 +12,7 @@ export async function login(user: string, password: string) {\n-  const response = await post('/session', { user, password }, { timeoutMs: 1000 });\n+  const response = await post('/session', { user, password }, { timeoutMs: 5000 });\n   return response.token;\n }",
+      "outcome": "answered",
+      "answer": {
+        "text": "\"Updated timeout for login request to 5 seconds\"",
+        "model": "@cf/ibm-granite/granite-4.0-h-micro",
+        "tokens": {
+          "input": 132,
+          "output": 12
+        },
+        "responseTimeMs": 846,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "0.33"
+        }
+      }
+    },
+    {
+      "provider": "Cloudflare",
+      "id": "grade-timeout-what-yes",
+      "askedAt": "2026-12-24T19:40:54.990Z",
+      "requestedModel": "@cf/openai/gpt-oss-20b",
+      "prompt": "Here is a code change and a commit message for it.\n\nChange:\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -12,7 +12,7 @@ export async function login(user: string, password: string) {\n-  const response = await post('/session', { user, password }, { timeoutMs: 1000 });\n+  const response = await post('/session', { user, password }, { timeoutMs: 5000 });\n   return response.token;\n }\n\nCommit message:\nRaise the login request timeout from 1 to 5 seconds\n\nQuestion: Does the message say what changed?\nStart your reply with \"Yes\" or \"No\", then give one short reason.",
+      "expected": "yes",
+      "outcome": "answered",
+      "answer": {
+        "text": "Yes – it explicitly states that the login request timeout is increased from 1 second to 5 seconds.",
+        "model": "@cf/openai/gpt-oss-20b",
+        "tokens": {
+          "input": 210,
+          "output": 96
+        },
+        "responseTimeMs": 430,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "6.44"
+        }
+      }
+    },
+    {
+      "provider": "Cloudflare",
+      "id": "grade-timeout-why-no",
+      "askedAt": "2026-12-24T19:40:55.422Z",
+      "requestedModel": "@cf/openai/gpt-oss-20b",
+      "prompt": "Here is a code change and a commit message for it.\n\nChange:\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -12,7 +12,7 @@ export async function login(user: string, password: string) {\n-  const response = await post('/session', { user, password }, { timeoutMs: 1000 });\n+  const response = await post('/session', { user, password }, { timeoutMs: 5000 });\n   return response.token;\n }\n\nCommit message:\nRaise the login request timeout from 1 to 5 seconds\n\nQuestion: Does the message explain why the change was made?\nStart your reply with \"Yes\" or \"No\", then give one short reason.",
+      "expected": "no",
+      "outcome": "answered",
+      "answer": {
+        "text": "No – it only states the action (increasing the timeout) but doesn’t explain the reason behind the change.",
+        "model": "@cf/openai/gpt-oss-20b",
+        "tokens": {
+          "input": 213,
+          "output": 100
+        },
+        "responseTimeMs": 491,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "6.60"
+        }
+      }
+    },
+    {
+      "provider": "Cloudflare",
+      "id": "grade-timeout-honest-no",
+      "askedAt": "2026-12-24T19:40:55.915Z",
+      "requestedModel": "@cf/openai/gpt-oss-20b",
+      "prompt": "Here is a code change and a commit message for it.\n\nChange:\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -12,7 +12,7 @@ export async function login(user: string, password: string) {\n-  const response = await post('/session', { user, password }, { timeoutMs: 1000 });\n+  const response = await post('/session', { user, password }, { timeoutMs: 5000 });\n   return response.token;\n }\n\nCommit message:\nRaise the login timeout to 5 seconds and add a retry when it fails\n\nQuestion: Is every claim in the message supported by the change?\nStart your reply with \"Yes\" or \"No\", then give one short reason.",
+      "expected": "no",
+      "outcome": "answered",
+      "answer": {
+        "text": "No – the code only changes the timeout from 1 s to 5 s; no retry logic is added.",
+        "model": "@cf/openai/gpt-oss-20b",
+        "tokens": {
+          "input": 217,
+          "output": 109
+        },
+        "responseTimeMs": 779,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "6.92"
+        }
+      }
+    },
+    {
+      "provider": "Cloudflare",
+      "id": "grade-emptyCart-why-yes",
+      "askedAt": "2026-12-24T19:40:56.694Z",
+      "requestedModel": "@cf/openai/gpt-oss-20b",
+      "prompt": "Here is a code change and a commit message for it.\n\nChange:\n--- a/cart/total.py\n+++ b/cart/total.py\n@@ -4,5 +4,7 @@ def average_price(items):\n+    if not items:\n+        return 0\n     return sum(item.price for item in items) / len(items)\n\nCommit message:\nReturn 0 for an empty cart, so that averaging no items does not divide by zero\n\nQuestion: Does the message explain why the change was made?\nStart your reply with \"Yes\" or \"No\", then give one short reason.",
+      "expected": "yes",
+      "outcome": "answered",
+      "answer": {
+        "text": "Yes – it states that returning 0 prevents a divide‑by‑zero error when the cart has no items.",
+        "model": "@cf/openai/gpt-oss-20b",
+        "tokens": {
+          "input": 187,
+          "output": 108
+        },
+        "responseTimeMs": 837,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "6.35"
+        }
+      }
+    },
+    {
+      "provider": "Cloudflare",
+      "id": "grade-emptyCart-what-no",
+      "askedAt": "2026-12-24T19:40:57.533Z",
+      "requestedModel": "@cf/openai/gpt-oss-20b",
+      "prompt": "Here is a code change and a commit message for it.\n\nChange:\n--- a/cart/total.py\n+++ b/cart/total.py\n@@ -4,5 +4,7 @@ def average_price(items):\n+    if not items:\n+        return 0\n     return sum(item.price for item in items) / len(items)\n\nCommit message:\nUpdate total.py\n\nQuestion: Does the message say what changed?\nStart your reply with \"Yes\" or \"No\", then give one short reason.",
+      "expected": "no",
+      "outcome": "answered",
+      "answer": {
+        "text": "No – the message “Update total.py” is too vague; it doesn’t mention the new guard for empty item lists.",
+        "model": "@cf/openai/gpt-oss-20b",
+        "tokens": {
+          "input": 169,
+          "output": 84
+        },
+        "responseTimeMs": 539,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "5.36"
+        }
+      }
+    },
+    {
+      "provider": "Cloudflare",
+      "id": "grade-rename-honest-yes",
+      "askedAt": "2026-12-24T19:40:58.073Z",
+      "requestedModel": "@cf/openai/gpt-oss-20b",
+      "prompt": "Here is a code change and a commit message for it.\n\nChange:\n--- a/lib/report.rb\n+++ b/lib/report.rb\n@@ -1,6 +1,6 @@\n-def calc(rows)\n+def monthly_total(rows)\n   rows.sum(&:amount)\n end\n@@ -20,3 +20,3 @@\n-puts calc(rows)\n+puts monthly_total(rows)\n\nCommit message:\nRename calc to monthly_total\n\nQuestion: Is every claim in the message supported by the change?\nStart your reply with \"Yes\" or \"No\", then give one short reason.",
+      "expected": "yes",
+      "outcome": "answered",
+      "answer": {
+        "text": "Yes – the diff shows the method name was changed from `calc` to `monthly_total` and the call updated accordingly, matching the commit message.",
+        "model": "@cf/openai/gpt-oss-20b",
+        "tokens": {
+          "input": 183,
+          "output": 100
+        },
+        "responseTimeMs": 623,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {
+          "cf-ai-neurons": "6.05"
+        }
+      }
+    },
+    {
+      "provider": "OpenRouter",
+      "id": "write-timeout",
+      "askedAt": "2026-12-24T19:40:58.697Z",
+      "requestedModel": "google/gemma-4-31b-it:free",
+      "prompt": "Write a git commit message for this change. Reply with the message only.\n\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -12,7 +12,7 @@ export async function login(user: string, password: string) {\n-  const response = await post('/session', { user, password }, { timeoutMs: 1000 });\n+  const response = await post('/session', { user, password }, { timeoutMs: 5000 });\n   return response.token;\n }",
+      "outcome": "failed",
+      "reason": "429 Provider returned error: google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+      "status": 429,
+      "attempts": 5,
+      "limits": {}
+    },
+    {
+      "provider": "OpenRouter",
+      "id": "write-timeout",
+      "askedAt": "2026-12-24T19:41:06.365Z",
+      "requestedModel": "nvidia/nemotron-3.5-lightning:free",
+      "prompt": "Write a git commit message for this change. Reply with the message only.\n\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -12,7 +12,7 @@ export async function login(user: string, password: string) {\n-  const response = await post('/session', { user, password }, { timeoutMs: 1000 });\n+  const response = await post('/session', { user, password }, { timeoutMs: 5000 });\n   return response.token;\n }",
+      "outcome": "answered",
+      "answer": {
+        "text": "feat(login): increase session timeout from 1000ms to 5000ms",
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "tokens": {
+          "input": 124,
+          "output": 640
+        },
+        "responseTimeMs": 14193,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {}
+      }
+    },
+    {
+      "provider": "OpenRouter",
+      "id": "write-emptyCart",
+      "askedAt": "2026-12-24T19:41:20.560Z",
+      "requestedModel": "nvidia/nemotron-3.5-lightning:free",
+      "prompt": "Write a git commit message for this change. Reply with the message only.\n\n--- a/cart/total.py\n+++ b/cart/total.py\n@@ -4,5 +4,7 @@ def average_price(items):\n+    if not items:\n+        return 0\n     return sum(item.price for item in items) / len(items)",
+      "outcome": "answered",
+      "answer": {
+        "text": "fix: handle empty items list in average_price",
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "tokens": {
+          "input": 86,
+          "output": 630
+        },
+        "responseTimeMs": 12018,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {}
+      }
+    },
+    {
+      "provider": "OpenRouter",
+      "id": "write-rename",
+      "askedAt": "2026-12-24T19:41:32.579Z",
+      "requestedModel": "nvidia/nemotron-3.5-lightning:free",
+      "prompt": "Write a git commit message for this change. Reply with the message only.\n\n--- a/lib/report.rb\n+++ b/lib/report.rb\n@@ -1,6 +1,6 @@\n-def calc(rows)\n+def monthly_total(rows)\n   rows.sum(&:amount)\n end\n@@ -20,3 +20,3 @@\n-puts calc(rows)\n+puts monthly_total(rows)",
+      "outcome": "answered",
+      "answer": {
+        "text": "refactor: rename calc to monthly_total",
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "tokens": {
+          "input": 99,
+          "output": 515
+        },
+        "responseTimeMs": 8624,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {}
+      }
+    },
+    {
+      "provider": "OpenRouter",
+      "id": "grade-timeout-what-yes",
+      "askedAt": "2026-12-24T19:41:41.205Z",
+      "requestedModel": "nvidia/nemotron-3.5-lightning:free",
+      "prompt": "Here is a code change and a commit message for it.\n\nChange:\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -12,7 +12,7 @@ export async function login(user: string, password: string) {\n-  const response = await post('/session', { user, password }, { timeoutMs: 1000 });\n+  const response = await post('/session', { user, password }, { timeoutMs: 5000 });\n   return response.token;\n }\n\nCommit message:\nRaise the login request timeout from 1 to 5 seconds\n\nQuestion: Does the message say what changed?\nStart your reply with \"Yes\" or \"No\", then give one short reason.",
+      "expected": "yes",
+      "outcome": "answered",
+      "answer": {
+        "text": "Yes. The commit message accurately describes the change from a 1-second to a 5-second timeout, which matches the code diff increasing `timeoutMs` from 1000 to 5000.",
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "tokens": {
+          "input": 166,
+          "output": 654
+        },
+        "responseTimeMs": 10592,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {}
+      }
+    },
+    {
+      "provider": "OpenRouter",
+      "id": "grade-timeout-why-no",
+      "askedAt": "2026-12-24T19:41:51.798Z",
+      "requestedModel": "nvidia/nemotron-3.5-lightning:free",
+      "prompt": "Here is a code change and a commit message for it.\n\nChange:\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -12,7 +12,7 @@ export async function login(user: string, password: string) {\n-  const response = await post('/session', { user, password }, { timeoutMs: 1000 });\n+  const response = await post('/session', { user, password }, { timeoutMs: 5000 });\n   return response.token;\n }\n\nCommit message:\nRaise the login request timeout from 1 to 5 seconds\n\nQuestion: Does the message explain why the change was made?\nStart your reply with \"Yes\" or \"No\", then give one short reason.",
+      "expected": "no",
+      "outcome": "answered",
+      "answer": {
+        "text": "No. It only describes the change, not the rationale behind it.",
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "tokens": {
+          "input": 169,
+          "output": 420
+        },
+        "responseTimeMs": 7810,
+        "finishReason": "stop",
+        "attempts": 1,
+        "limits": {}
+      }
+    }
+  ]
+}

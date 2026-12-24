@@ -1,0 +1,175 @@
+import OpenAI from "openai";
+
+export interface ModelSettings {
+  /** Any OpenAI-compatible address, up to but not including `/chat/completions`. */
+  baseUrl: string;
+  apiKey: string;
+  /** The model name the provider expects. */
+  model: string;
+}
+
+export interface AskOptions {
+  maxTokens?: number;
+}
+
+export interface ModelAnswer {
+  text: string;
+  /** The model name the provider returned, which can differ from the one requested. Null if it returned none. */
+  model: string | null;
+  /** Null when the provider did not report usage. */
+  tokens: { input: number; output: number } | null;
+  /** Time taken by the attempt that answered, without earlier attempts or waits. */
+  responseTimeMs: number;
+  /** Why the model stopped. "length" means the answer was cut off. */
+  finishReason: string | null;
+  attempts: number;
+  /** Response headers that describe the provider's limits and the quota used. */
+  limits: Record<string, string>;
+}
+
+export interface ModelClient {
+  /** Rejects with a `ModelCallError` when no usable answer arrives, even after retries. */
+  ask(prompt: string, options?: AskOptions): Promise<ModelAnswer>;
+}
+
+/** A call that produced no answer. It must never be counted as a failed answer. */
+export class ModelCallError extends Error {
+  override name = "ModelCallError";
+  readonly status: number | undefined;
+  readonly attempts: number;
+  readonly limits: Record<string, string>;
+
+  constructor(
+    message: string,
+    details: {
+      status?: number | undefined;
+      attempts: number;
+      limits: Record<string, string>;
+    },
+  ) {
+    super(message);
+    this.status = details.status;
+    this.attempts = details.attempts;
+    this.limits = details.limits;
+  }
+}
+
+const MAX_RETRIES = 4;
+const TIMEOUT_MS = 60_000;
+/** The SDK ignores longer waits and retries early, so those calls fail at once instead. */
+const LONGEST_WAIT_S = 60;
+const LIMIT_HEADER = /rate-?limit|retry-after|neuron/i;
+/** Long enough to be a key or an account id. */
+const KEY_LIKE = /[\w-]{32,}/g;
+const HIDDEN = "[key hidden]";
+
+/** The one client for every model provider. */
+export function createModelClient(settings: ModelSettings): ModelClient {
+  const client = new OpenAI({
+    apiKey: settings.apiKey,
+    baseURL: settings.baseUrl,
+    maxRetries: MAX_RETRIES,
+    timeout: TIMEOUT_MS,
+  });
+  // A very short key is a placeholder, and hiding it would alter ordinary words.
+  const hideOwnKey = (text: string) =>
+    settings.apiKey.length >= 8
+      ? text.replaceAll(settings.apiKey, HIDDEN)
+      : text;
+  // The real key can also be added in transit, where this client never sees it.
+  const hideAnyKey = (text: string) =>
+    hideOwnKey(text).replace(KEY_LIKE, HIDDEN);
+
+  return {
+    async ask(prompt, options = {}) {
+      let attempts = 0;
+      let responseTimeMs = 0;
+      const limits: Record<string, string> = {};
+
+      const measuredFetch: typeof fetch = async (url, init) => {
+        attempts += 1;
+        const startedAt = performance.now();
+        const response = await fetch(url, init);
+        const body = await response.text();
+        responseTimeMs = Math.round(performance.now() - startedAt);
+        for (const [name, value] of response.headers) {
+          if (LIMIT_HEADER.test(name)) limits[name] = hideAnyKey(value);
+        }
+        const headers = new Headers(response.headers);
+        if (Number(headers.get("retry-after")) > LONGEST_WAIT_S) {
+          headers.set("x-should-retry", "false");
+        }
+        return new Response(body, {
+          status: response.ok
+            ? (statusOfErrorBody(body) ?? response.status)
+            : response.status,
+          headers,
+        });
+      };
+
+      try {
+        const completion = await client
+          .withOptions({ fetch: measuredFetch })
+          .chat.completions.create({
+            model: settings.model,
+            messages: [{ role: "user", content: prompt }],
+            ...(options.maxTokens !== undefined && {
+              max_tokens: options.maxTokens,
+            }),
+          });
+        const choice = completion.choices?.[0];
+        const text = choice?.message?.content ?? "";
+        const finishReason = choice?.finish_reason ?? null;
+        if (text.trim() === "") {
+          throw new Error(
+            `The model gave an empty answer (finish reason: ${finishReason ?? "unknown"})`,
+          );
+        }
+        return {
+          text: hideOwnKey(text),
+          model: completion.model ?? null,
+          tokens: completion.usage
+            ? {
+                input: completion.usage.prompt_tokens,
+                output: completion.usage.completion_tokens,
+              }
+            : null,
+          responseTimeMs,
+          finishReason,
+          attempts,
+          limits,
+        };
+      } catch (error) {
+        // The original error is dropped on purpose: it can hold the request headers and the key.
+        throw new ModelCallError(hideAnyKey(describeError(error)), {
+          status: error instanceof OpenAI.APIError ? error.status : undefined,
+          attempts,
+          limits,
+        });
+      }
+    },
+  };
+}
+
+/** OpenRouter puts the reason from the provider behind it in `metadata.raw`. */
+function describeError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const body = error instanceof OpenAI.APIError ? error.error : undefined;
+  const detail = (body as { metadata?: { raw?: unknown } } | undefined)
+    ?.metadata?.raw;
+  return typeof detail === "string"
+    ? `${error.message}: ${detail}`
+    : error.message;
+}
+
+/** Some providers send errors with status 200. Returns the status that the body describes. */
+function statusOfErrorBody(body: string): number | undefined {
+  try {
+    const { error } = JSON.parse(body);
+    if (!error) return undefined;
+    const code = Number(error.code);
+    return code >= 400 && code <= 599 ? code : 502;
+  } catch {
+    return undefined;
+  }
+}

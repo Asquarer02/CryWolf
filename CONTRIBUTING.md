@@ -12,8 +12,20 @@ You need Node 24. Run `npm ci` once, then:
 
 GitHub runs the action straight from `dist/`, so run `npm run build` and commit the result whenever you change `src/`, the version or a dependency. CI fails if `dist/` is out of date.
 
-Tests run the whole action through `runAction` and replace only the outside world, such as the GitHub runner. See `test/action.test.ts`.
+Tests run the whole action through `runAction` and replace only the outside world, such as the GitHub runner. See `test/action.test.ts`. Lab commands are tested the same way, through the function behind the command and with a stand-in provider.
 
 ## The study data
 
 `npm run study-data` prepares the public human ratings that the grader is tested against. The data must never be committed. See [`lab/study-data`](lab/study-data/README.md).
+
+## Provider test
+
+`npm run provider-test` makes about 20 real model calls and writes the results to `lab/provider-test/`. A provider is skipped if its variables are not set:
+
+| Provider   | Variables                                     |
+| ---------- | --------------------------------------------- |
+| Cloudflare | `CLOUDFLARE_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` |
+| Mistral    | `MISTRAL_API_KEY`                             |
+| OpenRouter | `OPENROUTER_API_KEY`                          |
+
+In a Claude cloud session, the keys are saved as network secrets, which are added to each request on its way out. Set the key variables to any placeholder there, and set `NODE_USE_ENV_PROXY=1`.
