@@ -102,7 +102,7 @@ test("a new prompt has nothing to be compared with, so it costs no calls", async
 
   expect(received).toHaveLength(0);
   expect(check.failures).toEqual([]);
-  expect(comments[0]?.body).toMatch(/prompts\/title\.md.*is new/);
+  expect(comments[0]?.body).toMatch(/No old version of .*prompts\/title\.md/);
 });
 
 test("a second push updates the same comment", async () => {
@@ -712,6 +712,58 @@ test("a provider's error can't start a workflow command in the log", async () =>
 
   expect(log.join("\n")).toContain("::set-output");
   expect(log.join("\n")).not.toMatch(/^::/m);
+});
+
+test("a corrected prompt path is still compared with the old prompt", async () => {
+  const { push, received, baseUrl } = await setUp({
+    repo: (baseUrl) => ({
+      "crywolf.yml": config(baseUrl).replace("commit.md", "comit.md"),
+    }),
+  });
+
+  await push({
+    "crywolf.yml": config(baseUrl),
+    "prompts/commit.md": NEW_PROMPT,
+  });
+
+  expect(received).toHaveLength(36);
+});
+
+test("the limit is shown as it was written", async () => {
+  const { push, comments } = await setUp({
+    repo: (baseUrl) => ({
+      "crywolf.yml": config(baseUrl, "biggest_ok_drop: 2.25"),
+    }),
+    reply: goodOldBadNew,
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(comments[0]?.body).toContain("at or over your limit of 2.25 points");
+  expect(comments[0]?.body).toContain("**Your limit:** 2.25 points");
+});
+
+test("a case too long to show doesn't hide the others", async () => {
+  const words = Array.from({ length: 400 }, (_, n) => `${n}${"x".repeat(190)}`);
+  const { push, comments } = await setUp({
+    repo: () => ({
+      "tests/cases.yml": `- { input: long, checks: { contains: [${words.join()}] } }\n${SIX_CASES}`,
+    }),
+    reply: (_, { body }) =>
+      answer(
+        body.messages[0]?.content.includes(OLD_PROMPT)
+          ? `fix ${words.join(" ")}`
+          : "Roses",
+      ),
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const body = comments[0]?.body ?? "";
+  expect(body).toContain("7 of 7 cases changed");
+  expect(body).toContain("Case 2");
+  expect(body).toContain("Case 7");
+  expect(body).toContain("1 more changed");
 });
 
 /** A repo whose `main` uses CryWolf, and a pull request that can be pushed to. */

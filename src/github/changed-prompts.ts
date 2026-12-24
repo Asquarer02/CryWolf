@@ -13,7 +13,7 @@ export interface PromptSetup {
   config: Config;
   cases: TestCase[];
   newPrompt: string;
-  /** Undefined when the prompt is new. */
+  /** Undefined when none was found, usually because the prompt is new. */
   oldPrompt: string | undefined;
 }
 
@@ -38,24 +38,25 @@ export async function readSetup(
     config,
     cases: parseCases(await read(config.cases, "cases"), config.cases),
     newPrompt: await read(config.prompt, "prompt"),
-    oldPrompt: await pullRequest.readFile(
-      (await oldPromptPath(pullRequest, file)) ?? config.prompt,
-      oldCommit,
-    ),
+    oldPrompt:
+      (await promptOfOldConfig(pullRequest, file)) ??
+      (await pullRequest.readFile(config.prompt, oldCommit)),
   };
 }
 
 /** The old config names the old prompt, which may have been in another file. */
-async function oldPromptPath(
+async function promptOfOldConfig(
   { readFile, oldCommit }: PullRequest,
   file: string,
 ): Promise<string | undefined> {
   const oldConfig = await readFile(file, oldCommit);
   if (oldConfig === undefined) return undefined;
+  let path: string;
   try {
-    return parseConfig(oldConfig, file).prompt;
+    path = parseConfig(oldConfig, file).prompt;
   } catch {
     // It may have been broken, and this pull request may be the fix.
     return undefined;
   }
+  return readFile(path, oldCommit);
 }

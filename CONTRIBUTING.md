@@ -16,7 +16,7 @@ Tests run the whole action through `runAction` and replace only the outside worl
 
 [docs/configuration.md](docs/configuration.md) describes the config, the cases and the workflow. Update it when you change them.
 
-`src/core/` knows nothing about GitHub, so the lab can use it too. `src/github/` finds the changed prompts and writes the comment, and `src/action.ts` joins the two.
+`src/core/` knows nothing about GitHub, so the lab can use it too. `src/github/` reads the old and new prompts and writes the comment, and `src/action.ts` joins the two.
 
 The verdict statistics are also tested directly, because checking the false alarm rate takes thousands of comparisons. [docs/statistics.md](docs/statistics.md) explains the method.
 

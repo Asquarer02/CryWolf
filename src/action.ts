@@ -85,7 +85,7 @@ async function checkPullRequest(
   } catch (error) {
     if (error instanceof ConfigError) {
       // Log it first, in case the comment can't be updated either.
-      runner.info(error.message);
+      runner.info(oneLine(error.message));
       await pullRequest.updateComment(
         renderError(error.message, pullRequest.newCommit),
       );
@@ -110,7 +110,7 @@ async function checkPullRequest(
 
 interface ChangedPrompt {
   setup: PromptSetup;
-  /** Makes the model calls. Missing when the prompt is new. */
+  /** Makes the model calls. Missing when there is no old prompt. */
   compare?: () => Promise<ComparisonResult>;
 }
 
@@ -149,12 +149,16 @@ function report(
   result: ComparisonResult,
 ): void {
   for (const reason of new Set(result.failedCalls)) {
-    // On one line, so that it can't start a line with a workflow command.
-    runner.info(`A model call failed: ${reason.replaceAll(/\s+/g, " ")}`);
+    runner.info(`A model call failed: ${oneLine(reason)}`);
   }
   const summary = summarise(prompt, result);
   const { check } = result.verdict;
   if (check === "fail") runner.setFailed(summary);
   else if (check === "warn") runner.warning(summary);
   else runner.info(summary);
+}
+
+/** Keeps logged text from starting a line with a workflow command. */
+function oneLine(text: string): string {
+  return text.replaceAll(/\s+/g, " ");
 }

@@ -63716,20 +63716,19 @@ async function readSetup(pullRequest, file) {
     config: config2,
     cases: parseCases(await read(config2.cases, "cases"), config2.cases),
     newPrompt: await read(config2.prompt, "prompt"),
-    oldPrompt: await pullRequest.readFile(
-      await oldPromptPath(pullRequest, file) ?? config2.prompt,
-      oldCommit
-    )
+    oldPrompt: await promptOfOldConfig(pullRequest, file) ?? await pullRequest.readFile(config2.prompt, oldCommit)
   };
 }
-async function oldPromptPath({ readFile, oldCommit }, file) {
+async function promptOfOldConfig({ readFile, oldCommit }, file) {
   const oldConfig = await readFile(file, oldCommit);
   if (oldConfig === void 0) return void 0;
+  let path7;
   try {
-    return parseConfig(oldConfig, file).prompt;
+    path7 = parseConfig(oldConfig, file).prompt;
   } catch {
     return void 0;
   }
+  return readFile(path7, oldCommit);
 }
 
 // src/github/comment.ts
@@ -63751,7 +63750,7 @@ function renderComment(outcomes, commit) {
   const footer = renderFooter(commit);
   const space = (LONGEST_COMMENT - footer.length) / outcomes.length;
   const sections = outcomes.map(
-    ({ setup, result }) => result ? renderResult(setup, result, space) : renderNewPrompt(setup)
+    ({ setup, result }) => result ? renderResult(setup, result, space) : renderNoOldPrompt(setup)
   );
   return [...sections, footer].join("\n\n");
 }
@@ -63763,10 +63762,10 @@ function summarise(prompt, { verdict }) {
   const change = numbers ? ` (${percent(numbers.oldPassRate)} before, ${percent(numbers.newPassRate)} now)` : "";
   return `${prompt}: ${verdict.verdict}${change}`;
 }
-function renderNewPrompt({ config: config2 }) {
+function renderNoOldPrompt({ config: config2 }) {
   return `## CryWolf: nothing to compare
 
-<p>${code(config2.prompt)} is new, so there is no old version to compare it with.</p>`;
+<p>No old version of ${code(config2.prompt)} was found, so its answers were not checked. That is normal for a new prompt. If you moved the config file and changed the prompt together, move the config in a pull request of its own first.</p>`;
 }
 function renderResult({ config: config2 }, result, space) {
   const { verdict, cases, calls, failedCalls } = result;
@@ -63788,7 +63787,7 @@ function renderResult({ config: config2 }, result, space) {
 | Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |`,
       `- **Difference:** ${difference[0]} points (95% interval: ${difference[1]} to ${difference[2]})
 - **Smallest drop this check can detect:** ${detectable === null ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed" : `${rounded(detectable)} points`}
-- **Your limit:** ${rounded(limit2)} points`
+- **Your limit:** ${limit2} points`
     );
   }
   if (failedCalls.length > 0) {
@@ -63811,7 +63810,7 @@ function renderResult({ config: config2 }, result, space) {
   return [...parts, end].join("\n\n");
 }
 function explain({ verdict, check, numbers }, limit2) {
-  const yourLimit = `your limit of ${rounded(limit2)} points`;
+  const yourLimit = `your limit of ${limit2} points`;
   switch (verdict) {
     case "Worse":
       return `the drop is unlikely to be chance, and it is at or over ${yourLimit}.`;
@@ -63842,7 +63841,7 @@ function renderChangedCases(cases, space) {
   const shown = [];
   for (const each of changed) {
     const block = renderCase(each);
-    if (block.length > left) break;
+    if (block.length > left) continue;
     left -= block.length;
     shown.push(block);
   }
@@ -64033,7 +64032,7 @@ async function checkPullRequest(runner, context3, env) {
     }).map((setup) => prepare(setup, runner, env));
   } catch (error3) {
     if (error3 instanceof ConfigError) {
-      runner.info(error3.message);
+      runner.info(oneLine(error3.message));
       await pullRequest.updateComment(
         renderError(error3.message, pullRequest.newCommit)
       );
@@ -64076,13 +64075,16 @@ function prepare(setup, runner, env) {
 }
 function report(runner, prompt, result) {
   for (const reason of new Set(result.failedCalls)) {
-    runner.info(`A model call failed: ${reason.replaceAll(/\s+/g, " ")}`);
+    runner.info(`A model call failed: ${oneLine(reason)}`);
   }
   const summary2 = summarise(prompt, result);
   const { check } = result.verdict;
   if (check === "fail") runner.setFailed(summary2);
   else if (check === "warn") runner.warning(summary2);
   else runner.info(summary2);
+}
+function oneLine(text2) {
+  return text2.replaceAll(/\s+/g, " ");
 }
 
 // src/main.ts
