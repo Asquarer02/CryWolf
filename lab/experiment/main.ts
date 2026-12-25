@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 import { readSettledGrader } from "../grader-test/grader-test.ts";
 import { ROUNDS as GRADER_ROUNDS } from "../grader-test/rounds.ts";
+import { cloudflare, runCommand } from "../run-command.ts";
 import { defaultFolder } from "../study-data/prepare.ts";
 import { runExperiment } from "./experiment.ts";
 import { printPower } from "./power.ts";
@@ -36,7 +37,6 @@ async function main(): Promise<boolean> {
     printPower({ trials: 200, sizes: [60, 120], log: console.log });
     return true;
   }
-  const { CLOUDFLARE_API_KEY = "", CLOUDFLARE_ACCOUNT_ID = "" } = process.env;
   return runExperiment({
     command,
     rounds: ROUNDS,
@@ -47,8 +47,7 @@ async function main(): Promise<boolean> {
         studyData: values.folder,
         outDir: "lab/grader-test",
       }),
-    baseUrl: `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1`,
-    apiKey: CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_KEY,
+    ...cloudflare(),
     repo: ".",
     studyData: values.folder,
     outDir: "lab/experiment",
@@ -59,12 +58,4 @@ async function main(): Promise<boolean> {
   });
 }
 
-main().then(
-  (finished) => {
-    if (!finished) process.exitCode = 1;
-  },
-  (error) => {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
-  },
-);
+runCommand(main);

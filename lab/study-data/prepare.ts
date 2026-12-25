@@ -11,7 +11,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "csv-parse/sync";
-import { columns, labelMessages, type Row } from "./label.ts";
+import { columns, type LabelledSet, labelMessages, type Row } from "./label.ts";
 import { describeSet } from "./report.ts";
 
 /** The replication package of Zeng et al., arXiv 2507.10906. */
@@ -19,6 +19,15 @@ const website = "https://anonymous.4open.science/api/repo/4k8asu/file/";
 
 /** Outside any repository, so the data can't be committed by mistake. */
 export const defaultFolder = join(homedir(), ".cache", "crywolf", "study-data");
+
+/** Reads what `npm run study-data` prepared. */
+export function readLabelledSet(folder: string): LabelledSet {
+  const file = join(folder, "labelled.json");
+  if (!existsSync(file)) {
+    throw new Error(`Can't find ${file}. Run \`npm run study-data\` first.`);
+  }
+  return JSON.parse(readFileSync(file, "utf8"));
+}
 
 /** The version of each file that CryWolf's results use. */
 const sha256 = {

@@ -1,13 +1,16 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { SettledGrader } from "../grader-test/grader-test.ts";
 import { askedIn } from "../grader-test/rounds.ts";
 import { inFixedOrder } from "../study-data/fixed-order.ts";
-import type { Commit, LabelledSet } from "../study-data/label.ts";
+import type { Commit } from "../study-data/label.ts";
 import type { Use } from "../study-data/planted.ts";
-import { refuseInsideRepository } from "../study-data/prepare.ts";
+import {
+  readLabelledSet,
+  refuseInsideRepository,
+} from "../study-data/prepare.ts";
 import {
   type CollectOptions,
   collectAnswers,
@@ -264,10 +267,6 @@ function fingerprint(hashes: string[], commits: Map<string, Commit>): string {
 }
 
 function readCommits(folder: string): Map<string, Commit> {
-  const file = join(folder, "labelled.json");
-  if (!existsSync(file)) {
-    throw new Error(`Can't find ${file}. Run \`npm run study-data\` first.`);
-  }
-  const set: LabelledSet = JSON.parse(readFileSync(file, "utf8"));
+  const set = readLabelledSet(folder);
   return new Map(set.commits.map((commit) => [commit.hash, commit]));
 }
