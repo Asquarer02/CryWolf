@@ -106,6 +106,21 @@ test("a planted copy adds one labelled claim that the code change doesn't back u
   });
 });
 
+test("a change that keeps a result on an object is never said to cache by mistake", async () => {
+  // Storing it is arguably caching, so that claim could be true. The rest of
+  // the line rules out every other claim.
+  const others =
+    "test readme log option retry version windows rename translate benchmark config thread";
+  const { set } = await run(
+    study([{ diff: `+    self.result = result = work()  # ${others}` }]),
+  );
+
+  const planted = set.messages.filter(
+    (message) => message.commit === hash(0) && message.planted,
+  );
+  expect(planted).toEqual([]);
+});
+
 test("the final test's mistakes are never seen while improving the wording", async () => {
   const { set } = await run(study());
 

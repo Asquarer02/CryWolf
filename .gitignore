@@ -1,1 +1,5 @@
 node_modules/
+commits.csv
+human_ratings.csv
+labelled.json
+study-graders/
