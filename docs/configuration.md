@@ -342,7 +342,7 @@ This needs Node 24. It makes no model calls and needs no key or config. The limi
 
 ### Supported versions
 
-CryWolf reads version 3 of Promptfoo's JSON results. We tried it on files from Promptfoo 0.113.0, 0.120.27, 0.121.10, 0.121.11 and 0.123.1 to 0.128.0, all made with stand-ins for the models. Other formats, such as CSV, YAML and JSONL, give an error.
+CryWolf reads version 3 of Promptfoo's JSON results. We tried it on files from Promptfoo 0.113.0, 0.120.27, 0.121.10, 0.121.11 and 0.123.1 to 0.128.0, made with stand-ins for the models. We also ran 0.128.0 once with a real model and a real grader, on 20 tests: a prompt broken on purpose got "Worse", and an unchanged prompt "Not enough tests", as expected with so few. Other formats, such as CSV, YAML and JSONL, give an error.
 
 **Use 0.124.0 or later if a model grades your answers.** Older versions write some failed grading calls like a "no", so CryWolf counts them as failed answers, and warns you that it might. Before 0.121.10 that goes for all of them, and after that still for some assertions, such as `factuality`.
 
