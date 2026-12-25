@@ -1,4 +1,4 @@
-import { passed, type Run, runResults } from "../core/answers.ts";
+import { changedCases, passed, type Run, runResults } from "../core/answers.ts";
 import type {
   ComparedCase,
   ComparisonResult,
@@ -8,7 +8,6 @@ import type { TestCase } from "../core/config.ts";
 import { planLooks } from "../core/early-stopping.ts";
 import type { Grade } from "../core/grader.ts";
 import { compareUsage, type Usage } from "../core/usage.ts";
-import { mean, type RunResult } from "../core/verdict.ts";
 import { shorten } from "../untrusted-text.ts";
 import {
   counted,
@@ -200,19 +199,21 @@ function explainOldAnswers(answers: OldAnswers): string {
 
 /** The biggest drops first, then the gains. Leaves out those that don't fit. */
 function renderChangedCases(cases: ComparedCase[], space: number): string {
-  const old = runResults(cases.map((c) => c.old));
-  const now = runResults(cases.map((c) => c.new));
-  const passShare = (results: RunResult[] | undefined) =>
-    mean((results ?? []).map(Number));
-  const changed = cases
-    .map((compared, index) => ({
-      ...compared,
-      name: `Case ${index + 1}${compared.testCase.name ? `: ${compared.testCase.name}` : ""}`,
-      change: passShare(now?.[index]) - passShare(old?.[index]),
-    }))
-    // A case with no answers on one side has no change to show.
-    .filter(({ change }) => Math.abs(change) > 1e-9)
-    .sort((a, b) => a.change - b.change);
+  const changed = changedCases(
+    runResults(cases.map((c) => c.old)),
+    runResults(cases.map((c) => c.new)),
+  ).flatMap(({ index, change }) => {
+    const compared = cases[index];
+    if (!compared) return [];
+    const { name } = compared.testCase;
+    return [
+      {
+        ...compared,
+        name: `Case ${index + 1}${name ? `: ${name}` : ""}`,
+        change,
+      },
+    ];
+  });
   if (changed.length === 0) return "No case changed.";
 
   const title = `### ${changed.length} of ${cases.length} cases changed`;
