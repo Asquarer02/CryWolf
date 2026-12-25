@@ -179,18 +179,6 @@ grader:
 
 An answer passes only if every check passes and every question gets a yes. The grader isn't told which prompt wrote the answer. [More about the grader](docs/configuration.md#the-grader).
 
-To see whether you can trust the grader, label some answers yourself and run `npx github:Asquarer02/CryWolf grader-report tests/labels.yml`. It shows how often the grader agrees with you, and where it doesn't. [How to label answers](docs/configuration.md#can-you-trust-the-grader).
-
-### Already using Promptfoo?
-
-Keep your tests. Save the results for the old and the new prompt as JSON, and one command gives the verdict without any model calls:
-
-```sh
-npx github:Asquarer02/CryWolf promptfoo old.json new.json
-```
-
-[How to make the two files](docs/configuration.md#if-you-use-promptfoo).
-
 ## How it decides
 
 1. **It runs both prompts** on every case, several times each. The old prompt is the one your branch started from.
@@ -215,36 +203,41 @@ The steady prompt is an assumption: it passes about 90% of the time. The unstead
 
 ## What a check costs
 
-A check makes `cases × runs × 2` model calls. With 50 cases and 3 runs, that is 300.
+A check makes `cases × runs × 2` model calls, and up to as many again to grade answers to cases with questions. With 50 cases, 3 runs and no questions, that is 300.
 
-The old prompt's half can be saved. The workflow above also runs on pushes to `main`, where it stores that prompt's answers in GitHub's cache. Pull requests reuse them and rerun only five old cases, to see if the model has clearly changed. That makes 155 calls instead of 300. Saving takes 150, once for each change to the prompt, cases or settings on `main`. [More about saved answers](docs/configuration.md#saved-answers).
+- **Saved answers cut that to 155.** On pushes to `main`, the workflow above saves the current prompt's answers in GitHub's cache. Pull requests reuse them, and rerun only five old cases to see if the model has clearly changed. Saving takes 150 calls, once for each change to the prompt, cases or settings. [More about saved answers](docs/configuration.md#saved-answers).
+- **`stop_early: true` skips runs once the result is clear.** A big drop then takes about a third of the calls. It is off by default, because small test sets get a clear answer less often with it. [How stopping early works](docs/statistics.md#stopping-early).
+- **`max_calls` sets a limit.** A check that could need more fails before it makes any. Repeats of failed calls don't count, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
+- **No prompt change, no calls.** A pull request that leaves the prompt alone costs nothing.
 
-A second, weekly workflow can tell you when the model itself has changed. It runs all your cases again on the prompt that nobody edited, compares the answers with the saved ones, and fails if the difference is unlikely to be chance. [Set up the weekly check](docs/configuration.md#checking-the-model-every-week).
+CryWolf itself has no server or account. You pay only your model provider, and GitHub for Actions minutes if your plan charges for them.
 
-Cases with questions need up to as many again for grading. The log says how many to expect before the first one.
+## Optional extras
 
-With `stop_early: true`, a check stops as soon as the result is clear, so a big drop takes about a third of the calls. It works best with 100 cases or more. [How stopping early works](docs/statistics.md#stopping-early).
+- **A weekly check of the model.** Providers sometimes change a model without saying so. A second workflow runs all your cases on the unchanged prompt and fails if the answers have shifted more than chance explains. [Set it up](docs/configuration.md#checking-the-model-every-week).
+- **A page of scores over time.** It shows how your scores on `main` moved, when a model got a new name, and which cases keep flipping. It makes no model calls and needs no server. [Set it up](docs/history.md).
+- **A report on your grader.** Label some answers yourself, and it shows how often the grader agrees with you. [Set it up](docs/configuration.md#can-you-trust-the-grader).
+- **Verdicts for Promptfoo.** If you already test with Promptfoo, you can keep your tests. Save its results for the old and the new prompt, and compare them without any model calls. This needs Node 24. [How to make the two files](docs/configuration.md#if-you-use-promptfoo).
 
-Set `max_calls` in the config to limit them. A check that could need more fails before it makes any. Failed calls and unreadable replies are tried again, with up to five requests per call. Neither number counts those repeats, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
-
-A pull request that doesn't change the prompt makes no calls. CryWolf itself has no server or account. You pay only your model provider, and GitHub for Actions minutes if your plan charges for them.
-
-## Scores over time
-
-An optional second workflow draws one page of your scores on `main`: how they moved, when a model changed, and which cases keep flipping. It makes no model calls and keeps the page on a branch of your repo, so there is nothing to host. [Set up the score history](docs/history.md).
+  ```sh
+  npx github:Asquarer02/CryWolf promptfoo old.json new.json
+  ```
 
 ## Security
 
-- **Permissions:** it needs to read your files and write pull request comments, nothing else. The optional [score history](docs/history.md) has a workflow of its own, which saves to a branch.
+- **Permissions:** it needs to read your files and write pull request comments, nothing else. The optional [page of scores](docs/history.md) has a workflow of its own, which can write to your repo and saves to a branch.
 - **Forks:** pull requests from forks are skipped, because GitHub doesn't share secrets with them.
 - **Keys:** they come from repository secrets, and CryWolf hides them in its logs and comments.
 - **Model output:** it is shown as plain text, so an answer can't add links or images to the comment, or notify anyone with an `@`.
 - **What is sent:** your prompt and cases go to the model provider you choose. The grader gets the inputs, facts, questions and answers, but not the prompt.
+- **What is saved:** the models' answers, in GitHub's cache. Anyone who can open a pull request can read them, so keep secrets out of your cases.
 
 ## What it can't do yet
 
-- **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then saved answers from the older model are compared with new ones. The [weekly check](docs/configuration.md#checking-the-model-every-week) uses every case, but it has only been tested with a stand-in for GitHub and the model.
-- **It hasn't been proven on real models.** Its tests use a stand-in for the model. We haven't yet checked the grader against people, or measured how often the verdict is right outside simulations.
+- **It hasn't been proven on real models.** Its tests use a stand-in for the model, and it hasn't given a verdict on a real one yet. We also haven't checked the grader against people, or measured how often the verdict is right outside simulations.
+- **The newer parts haven't run on real GitHub either:** reusing saved answers, the weekly check and the page of scores. Their tests use a stand-in for GitHub.
+- **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then answers from two versions of the model are compared. The weekly check uses every case.
+- **It can't check pull requests from forks.** They are skipped, as explained above.
 
 There is no release, so `@main` can change under you. For a fixed version, use a full commit hash instead of `main`.
 
