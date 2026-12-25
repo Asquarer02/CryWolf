@@ -80,5 +80,5 @@ The site in `site/` has its own packages, so run `npm ci` there too. Then, in `s
 Only the owner decides when a version goes out.
 
 1. Set the new version in `package.json`, `package-lock.json`, and the examples in the README and `docs/` that name one, and run `npm run build`.
-2. Merge that, then tag the commit. Version 0.1.0 has the tag `v0.1`.
+2. Merge that, then tag the commit. Version 0.2.0 has the tag `v0.2`.
 3. Never move a tag that people may use.

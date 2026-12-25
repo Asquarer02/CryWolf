@@ -12,7 +12,7 @@ CryWolf is a GitHub Action for people who keep their LLM prompts in a repo. When
 ![One unchanged prompt, tested ten times, scores between 10% and 60%. Nothing changed, so the difference is luck.](docs/images/crywolf-readme.gif)
 
 > [!NOTE]
-> CryWolf v0.1 is the first release, and still early. See [how well it works so far](#how-well-does-it-work) and [what it can't do yet](#what-it-cant-do-yet).
+> CryWolf v0.2 is an early release. See [how well it works so far](#how-well-does-it-work) and [what it can't do yet](#what-it-cant-do-yet).
 
 ## Why the name?
 
@@ -110,7 +110,7 @@ jobs:
   crywolf:
     runs-on: ubuntu-latest
     steps:
-      - uses: Asquarer02/CryWolf@v0.1
+      - uses: Asquarer02/CryWolf@v0.2
         with:
           api_key: ${{ secrets.MODEL_API_KEY }}
 ```
@@ -194,7 +194,7 @@ The steady prompt is an assumption: it passes about 90% of the time. The unstead
 A check makes `cases × runs × 2` model calls, and up to as many again to grade answers to cases with questions. With 50 cases, 3 runs and no questions, that is 300.
 
 - **Saved answers cut that to 155.** On pushes to `main`, the workflow above saves the current prompt's answers in GitHub's cache. Pull requests reuse them, and rerun only five old cases to see if the model has clearly changed. Saving takes 150 calls, once for each change to the prompt, cases or settings. [More about saved answers](docs/configuration.md#saved-answers).
-- **`stop_early: true` skips runs once the result is clear.** A big drop then takes about a third of the calls. It is a preview and off by default, because small test sets get a clear answer less often with it, and a drop near your limit can fail more easily. [How stopping early works](docs/statistics.md#stopping-early).
+- **`stop_early: true` skips runs once the result is clear.** A big drop then takes about a third of the calls. It is off by default. We suggest it for 100 cases or more, because smaller test sets get a clear answer less often with it. A drop just under your limit can also fail more often. [How stopping early works](docs/statistics.md#stopping-early).
 - **`max_calls` sets a limit.** A check that could need more fails before it makes any. Repeats of failed calls don't count, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
 - **No prompt change, no calls.** A pull request that leaves the prompt alone costs nothing.
 
@@ -202,15 +202,16 @@ CryWolf itself has no server or account. You pay only your model provider, and G
 
 ## Optional extras
 
-These are previews. They come with the code and pass our tests, but v0.1 doesn't support them yet, so they may change.
-
 - **A weekly check of the model.** Providers sometimes change a model without saying so. A second workflow runs all your cases on the unchanged prompt and fails if the answers have shifted more than chance explains. [Set it up](docs/configuration.md#checking-the-model-every-week).
-- **A page of scores over time.** It shows how your scores on `main` moved, when a model got a new name, and which cases keep flipping. It makes no model calls and needs no server. [Set it up](docs/history.md).
 - **A report on your grader.** Label some answers yourself, and it shows how often the grader agrees with you. [Set it up](docs/configuration.md#can-you-trust-the-grader).
+
+Two more are previews. They pass our tests, but aren't supported yet and may change:
+
+- **A page of scores over time.** It shows how your scores on `main` moved, when a model got a new name, and which cases keep flipping. It makes no model calls and needs no server. [Set it up](docs/history.md).
 - **Verdicts for Promptfoo.** If you already test with Promptfoo, you can keep your tests. Save its results for the old and the new prompt, and compare them without any model calls. This needs Node 24. [How to make the two files](docs/configuration.md#if-you-use-promptfoo).
 
   ```sh
-  npx github:Asquarer02/CryWolf#v0.1 promptfoo old.json new.json
+  npx github:Asquarer02/CryWolf#v0.2 promptfoo old.json new.json
   ```
 
 ## Security
@@ -229,7 +230,7 @@ These are previews. They come with the code and pass our tests, but v0.1 doesn't
 - **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then answers from two versions of the model are compared. The weekly check uses every case.
 - **It can't check pull requests from forks.** They are skipped, as explained above.
 
-`@v0.1` will stay as it is. Later versions may change the config or the comment, so read the release notes before you move to one.
+A config from v0.1 works with v0.2 as it is. `@v0.2` won't change. Later versions may change the config or the comment, so read the release notes before you move to one.
 
 ## Contributing
 

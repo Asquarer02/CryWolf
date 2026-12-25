@@ -25,7 +25,7 @@ jobs:
   crywolf:
     runs-on: ubuntu-latest
     steps:
-      - uses: Asquarer02/CryWolf@v0.1
+      - uses: Asquarer02/CryWolf@v0.2
         with:
           api_key: ${{ secrets.MODEL_API_KEY }}
 ```
@@ -154,8 +154,6 @@ grader:
 
 ### Can you trust the grader?
 
-> This is a preview. It comes with v0.1, but isn't supported yet and may change.
-
 Label some answers yourself, and one command shows how often the grader agrees with you:
 
 ```yaml
@@ -178,7 +176,7 @@ Label some answers yourself, and one command shows how often the grader agrees w
 ```
 
 ```sh
-GRADER_API_KEY=... npx github:Asquarer02/CryWolf#v0.1 grader-report tests/labels.yml
+GRADER_API_KEY=... npx github:Asquarer02/CryWolf#v0.2 grader-report tests/labels.yml
 ```
 
 Run it at the top of your repo with Node 24. It reads the `grader` in `crywolf.yml`, or in another file with `--config`, and makes one [model call](#model-calls) per answer, not counting repeats. If the address uses a variable such as `${CLOUDFLARE_ACCOUNT_ID}`, set that too.
@@ -209,8 +207,6 @@ prompts/commit-message.md needs up to 600 model calls: 300 to write answers and 
 ```
 
 ### Stopping early
-
-> This is a preview. It comes with v0.1, but isn't supported yet and may change.
 
 With `stop_early: true` and 3 runs, CryWolf looks at the results after each run and stops once the check clearly passes or fails. A big drop then takes about a third of the calls. The log shows a range, and the comment says how many runs were used and why:
 
@@ -250,8 +246,6 @@ Set `reuse_answers: false` to get fresh answers on every check. Then nothing is 
 
 ## Checking the model every week
 
-> This is a preview. It comes with v0.1, but isn't supported yet and may change.
-
 Providers sometimes change a model without saying so. The five reruns on each check only notice large changes. A second workflow can run the full set of cases on the prompt that nobody changed, and compare the answers with the saved ones:
 
 ```yaml
@@ -274,7 +268,7 @@ jobs:
   crywolf:
     runs-on: ubuntu-latest
     steps:
-      - uses: Asquarer02/CryWolf@v0.1
+      - uses: Asquarer02/CryWolf@v0.2
         with:
           api_key: ${{ secrets.MODEL_API_KEY }}
           only_keep_answers: ${{ github.event.schedule == '23 5 * * 4' }}
@@ -326,7 +320,7 @@ The log gives the reason for each kind of failure.
 
 ## If you use Promptfoo
 
-> This is a preview. It comes with v0.1, but isn't supported yet and may change.
+> This is a preview. It comes with v0.2, but isn't supported yet and may change.
 
 CryWolf can compare two results files from [Promptfoo](https://www.promptfoo.dev), so you don't have to rewrite your tests. Run your tests with the old and the new prompt, then ask for a verdict:
 
@@ -334,7 +328,7 @@ CryWolf can compare two results files from [Promptfoo](https://www.promptfoo.dev
 promptfoo eval --repeat 3 --no-cache -o old.json
 # Change the prompt, then:
 promptfoo eval --repeat 3 --no-cache -o new.json
-npx github:Asquarer02/CryWolf#v0.1 promptfoo old.json new.json
+npx github:Asquarer02/CryWolf#v0.2 promptfoo old.json new.json
 ```
 
 This needs Node 24. It makes no model calls and needs no key or config. The limit is 10 points, or whatever you give with `--biggest-ok-drop`. The verdicts are the [same five](statistics.md#the-verdict), and the command fails on "Worse", so it can stop a CI job.
