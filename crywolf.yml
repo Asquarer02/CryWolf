@@ -1,0 +1,10 @@
+# Guards the prompt behind `npm run commit-message`.
+prompt: prompts/commit-message.md
+cases: prompts/commit-message-cases.yml
+model:
+  base_url: https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1
+  name: "@cf/ibm-granite/granite-4.0-h-micro"
+  max_tokens: 200
+runs: 3
+biggest_ok_drop: 10
+max_calls: 320

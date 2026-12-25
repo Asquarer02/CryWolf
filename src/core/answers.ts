@@ -157,7 +157,7 @@ export function createAnswerer(
 }
 
 /** Puts the input where the prompt says `{{input}}`, or else after the prompt. */
-function fillIn(prompt: string, input: string): string {
+export function fillIn(prompt: string, input: string): string {
   const filled = prompt.replaceAll(/\{\{\s*input\s*\}\}/g, () => input);
   return filled === prompt ? `${prompt.trimEnd()}\n\n${input}` : filled;
 }

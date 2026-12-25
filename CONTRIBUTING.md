@@ -26,6 +26,12 @@ The [score history](docs/history.md) is an action of its own, in `history/action
 
 The verdict statistics are also tested directly, because checking the false alarm rate takes thousands of comparisons. [docs/statistics.md](docs/statistics.md) explains the method.
 
+## Commit messages
+
+`npm run commit-message` drafts a message for the staged changes. It needs the Cloudflare variables from the [provider test](#provider-test), and sends the changes to Cloudflare.
+
+CryWolf guards the prompt it uses, `prompts/commit-message.md`. A pull request that changes the prompt gets a verdict from 50 real changes in `prompts/commit-message-cases.yml`. It runs the action's code from that pull request, so a broken action shows up here too.
+
 ## The study data
 
 `npm run study-data` prepares the public human ratings that the grader is tested against. The data must never be committed. See [`lab/study-data`](lab/study-data/README.md).
