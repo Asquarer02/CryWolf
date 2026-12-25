@@ -10,7 +10,7 @@ test.each(["README.md", "docs/configuration.md", "docs/history.md"])(
       ...text.matchAll(/Asquarer02\/CryWolf(?:\/history)?[@#](\S+)/g),
     ].map(([, tag]) => tag);
 
-    // Version 0.2.0 has the tag v0.2.
+    // Version 1.0.0 has the tag v1.0.
     const tag = `v${version.split(".").slice(0, 2).join(".")}`;
     expect(new Set(used)).toEqual(new Set([tag]));
   },

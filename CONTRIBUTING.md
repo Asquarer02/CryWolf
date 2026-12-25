@@ -46,7 +46,7 @@ CryWolf guards the prompt it uses, `prompts/commit-message.md`. A pull request t
 | Mistral    | `MISTRAL_API_KEY`                             |
 | OpenRouter | `OPENROUTER_API_KEY`                          |
 
-In a Claude cloud session, the keys are saved as network secrets, which are added to each request on its way out. Set the key variables to any placeholder there, and set `NODE_USE_ENV_PROXY=1`.
+If a proxy adds your keys to each request, set the key variables to any placeholder, and set `NODE_USE_ENV_PROXY=1`.
 
 ## Noise test
 
@@ -80,5 +80,5 @@ The site in `site/` has its own packages, so run `npm ci` there too. Then, in `s
 Only the owner decides when a version goes out.
 
 1. Set the new version in `package.json`, `package-lock.json`, and the examples in the README and `docs/` that name one, and run `npm run build`.
-2. Merge that, then tag the commit. Version 0.2.0 has the tag `v0.2`.
+2. Merge that, then tag the commit with a release that is also published to the GitHub Marketplace. Version 1.0.0 has the tag `v1.0`.
 3. Never move a tag that people may use.

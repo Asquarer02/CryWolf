@@ -82166,7 +82166,7 @@ function getOctokit(token, options, ...additionalPlugins) {
 }
 
 // package.json
-var version3 = "0.2.0";
+var version3 = "1.0.0";
 
 // src/core/checks.ts
 function findProblems(text2, checks) {
