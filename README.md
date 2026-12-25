@@ -181,6 +181,16 @@ An answer passes only if every check passes and every question gets a yes. The g
 
 To see whether you can trust the grader, label some answers yourself and run `npx github:Asquarer02/CryWolf grader-report tests/labels.yml`. It shows how often the grader agrees with you, and where it doesn't. [How to label answers](docs/configuration.md#can-you-trust-the-grader).
 
+### Already using Promptfoo?
+
+Keep your tests. Save the results for the old and the new prompt as JSON, and one command gives the verdict without any model calls:
+
+```sh
+npx github:Asquarer02/CryWolf promptfoo old.json new.json
+```
+
+[How to make the two files](docs/configuration.md#if-you-use-promptfoo).
+
 ## How it decides
 
 1. **It runs both prompts** on every case, several times each. The old prompt is the one your branch started from.

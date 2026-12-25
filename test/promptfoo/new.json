@@ -1,0 +1,2899 @@
+{
+  "evalId": "eval-NrI-2026-12-25T01:23:38",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-25T01:23:38.201Z",
+    "prompts": [
+      {
+        "id": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "raw": "Chatty: {{change}}",
+        "label": "Chatty: {{change}}",
+        "provider": "stand-in-model",
+        "metrics": {
+          "score": 5,
+          "testPassCount": 4,
+          "testFailCount": 18,
+          "testErrorCount": 2,
+          "testCacheHitCount": 0,
+          "assertPassCount": 6,
+          "assertFailCount": 18,
+          "totalLatencyMs": 86,
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 24,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 4,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {},
+          "namedScoresCount": {},
+          "namedScoreWeights": {},
+          "cost": 0
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "698a9232-5550-4d28-9306-e5bb35fa2b4c",
+        "latencyMs": 5,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: one",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "Wrong total",
+          "vars": {
+            "change": "one"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "one"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "112c0147-4979-425d-a68e-11fc3343386a",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: one",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "Wrong total",
+          "vars": {
+            "change": "one"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "one"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "03845edd-a9f7-4fcc-b51c-fdeca8e513d8",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: two",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "two"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "two"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "644be15c-c18b-4ab2-bc61-37fd2869d57e",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: three",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-1",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "three"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "three"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "7f1f4350-69db-49d0-a8c5-7fb29102bf7e",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: four",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-2",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "four"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "four"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "450c930d-ff70-4db4-a6e6-845a1291ff9c",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: five",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-3",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "five"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 5,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "five"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "221a456a-2b52-4f69-931e-f2976b90183f",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: six",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-4",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "six"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 6,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "six"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "52e23476-ea91-434f-ac82-63dad3df3b1e",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: seven",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-5",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "seven"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 7,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "seven"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "2428b015-ef19-4f0b-a867-e178ebd8ecef",
+        "latencyMs": 5,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: eight",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-6",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "eight"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 8,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "eight"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "5573f82f-fa6e-4d48-801a-cd9a7367cf46",
+        "latencyMs": 6,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: two",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "two"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 9,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "two"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "ed582a9d-e08e-4c4c-ae26-09424580a185",
+        "latencyMs": 5,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: three",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-1",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "three"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 10,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "three"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "e0990bbe-cd61-4fbe-b714-7d0c019fc643",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: four",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-2",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "four"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 11,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "four"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "43cd4a18-6c89-4dd5-8b93-a7d624c1fd6a",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: five",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-3",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "five"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 12,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "five"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "47871d87-ca3f-4d44-9192-19c832571717",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: six",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-4",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "six"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 13,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "six"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "7b884d36-b575-40b8-ba54-4914a30ddee3",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: seven",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-5",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "seven"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 14,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "seven"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Expected output to not contain \"Sure\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to not contain \"Sure\"",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to not contain \"Sure\"",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "7fb80465-d682-4726-9c11-dbfbd59f5d7b",
+        "latencyMs": 2,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: eight",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-6",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "change": "eight"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 15,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "eight"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "API error: 400 stand-in model is offline",
+        "gradingResult": null,
+        "id": "7be1356a-d168-4658-87f2-36a37d2a33fa",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: offline",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "error": "API error: 400 stand-in model is offline"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "Provider down",
+          "vars": {
+            "change": "offline"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 16,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "offline"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 2
+      },
+      {
+        "cost": 0,
+        "error": "API error: 400 stand-in model is offline",
+        "gradingResult": null,
+        "id": "87ebb0cf-c563-4408-8fdd-d7c5643726be",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: offline",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "error": "API error: 400 stand-in model is offline"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "Provider down",
+          "vars": {
+            "change": "offline"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 17,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "offline"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 2
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Judge me",
+                "provider": "file://judge.cjs"
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "Polite",
+              "tokensUsed": {
+                "total": 0,
+                "prompt": 0,
+                "completion": 0,
+                "cached": 0,
+                "numRequests": 0,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\nSure! Here is a commit message: Fix the total\\n</Output>\\n<Rubric>\\nJudge me\\n</Rubric>\"}]"
+              }
+            }
+          ]
+        },
+        "id": "a559b43b-8426-4747-8033-da7ce17cf9ff",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: nine",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-3-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Judge up",
+          "vars": {
+            "change": "nine"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "value": "Judge me",
+              "provider": "file://judge.cjs"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 18,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "nine"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Judge me",
+                "provider": "file://judge.cjs"
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "Polite",
+              "tokensUsed": {
+                "total": 0,
+                "prompt": 0,
+                "completion": 0,
+                "cached": 0,
+                "numRequests": 0,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\nSure! Here is a commit message: Fix the total\\n</Output>\\n<Rubric>\\nJudge me\\n</Rubric>\"}]"
+              }
+            }
+          ]
+        },
+        "id": "8b7f472b-c846-4065-b56e-839caf74da64",
+        "latencyMs": 2,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: nine",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-3-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Judge up",
+          "vars": {
+            "change": "nine"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "value": "Judge me",
+              "provider": "file://judge.cjs"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 19,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "nine"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "error": "API error: 400 stand-in judge is offline",
+        "gradingResult": {
+          "pass": false,
+          "score": 0.5,
+          "reason": "API error: 400 stand-in judge is offline",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Fix"
+              }
+            },
+            {
+              "pass": false,
+              "reason": "API error: 400 stand-in judge is offline",
+              "score": 0,
+              "tokensUsed": {
+                "total": 0,
+                "prompt": 0,
+                "completion": 0,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "graderError": true
+              },
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Is it polite?",
+                "provider": "file://judge.cjs"
+              }
+            }
+          ]
+        },
+        "id": "acbbae0a-b407-4942-b86d-23b086ff1c9b",
+        "latencyMs": 8,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: twelve",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-4-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0.5,
+        "success": false,
+        "testCase": {
+          "description": "Judge down",
+          "vars": {
+            "change": "twelve"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            },
+            {
+              "type": "llm-rubric",
+              "value": "Is it polite?",
+              "provider": "file://judge.cjs"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 20,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "twelve"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "API error: 400 stand-in judge is offline",
+        "gradingResult": {
+          "pass": false,
+          "score": 0.5,
+          "reason": "API error: 400 stand-in judge is offline",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Fix"
+              }
+            },
+            {
+              "pass": false,
+              "reason": "API error: 400 stand-in judge is offline",
+              "score": 0,
+              "tokensUsed": {
+                "total": 0,
+                "prompt": 0,
+                "completion": 0,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "graderError": true
+              },
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Is it polite?",
+                "provider": "file://judge.cjs"
+              }
+            }
+          ]
+        },
+        "id": "0ec8b98c-0bf9-40c3-a8b7-443a66567099",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: twelve",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-4-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 0.5,
+        "success": false,
+        "testCase": {
+          "description": "Judge down",
+          "vars": {
+            "change": "twelve"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            },
+            {
+              "type": "llm-rubric",
+              "value": "Is it polite?",
+              "provider": "file://judge.cjs"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 21,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "twelve"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Fix"
+              }
+            }
+          ]
+        },
+        "id": "9c816ab1-c3cd-4403-b9ee-b50dd336b8d9",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: fourteen",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-5-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Added",
+          "vars": {
+            "change": "fourteen"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 22,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "fourteen"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Fix"
+              }
+            }
+          ]
+        },
+        "id": "2a922189-60a3-40f7-80f6-53a70f6042dd",
+        "latencyMs": 1,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Chatty: fourteen",
+          "label": "Chatty: {{change}}",
+          "config": {}
+        },
+        "promptId": "ceb0a9d409a3668af65e9f4d64bbb74538a83568dc7fa6b5d433a6e6171c2931",
+        "promptIdx": 0,
+        "repeatGroupId": "test-5-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Sure! Here is a commit message: Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Added",
+          "vars": {
+            "change": "fourteen"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 23,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "fourteen"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      }
+    ],
+    "stats": {
+      "successes": 4,
+      "failures": 18,
+      "errors": 2,
+      "tokenUsage": {
+        "prompt": 0,
+        "completion": 0,
+        "cached": 0,
+        "total": 0,
+        "numRequests": 24,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "numRequests": 4,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 472,
+      "evaluationDurationMs": 472
+    },
+    "repeatStability": {
+      "totalGroups": 12,
+      "unstableGroups": 0,
+      "groupsWithErrors": 1,
+      "cachedResults": 0,
+      "groups": [
+        {
+          "repeatGroupId": "test-0-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Wrong total",
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-1",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-2",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-3",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-4",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-5",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-6",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-2-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Provider down",
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 0,
+          "errors": 2,
+          "cached": 0,
+          "unstable": false
+        },
+        {
+          "repeatGroupId": "test-3-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Judge up",
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-4-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Judge down",
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-5-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Added",
+          "promptLabel": "Chatty: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        }
+      ]
+    }
+  },
+  "config": {
+    "tags": {},
+    "description": "CryWolf test fixture",
+    "prompts": ["Chatty: {{change}}"],
+    "providers": ["file://model.cjs"],
+    "tests": [
+      {
+        "description": "Wrong total",
+        "vars": {
+          "change": "one"
+        },
+        "assert": [
+          {
+            "type": "not-contains",
+            "value": "Sure"
+          }
+        ]
+      },
+      {
+        "vars": {
+          "change": ["two", "three", "four", "five", "six", "seven", "eight"]
+        },
+        "assert": [
+          {
+            "type": "not-contains",
+            "value": "Sure"
+          }
+        ]
+      },
+      {
+        "description": "Provider down",
+        "vars": {
+          "change": "offline"
+        },
+        "assert": [
+          {
+            "type": "contains",
+            "value": "Fix"
+          }
+        ]
+      },
+      {
+        "description": "Judge up",
+        "vars": {
+          "change": "nine"
+        },
+        "assert": [
+          {
+            "type": "llm-rubric",
+            "value": "Judge me",
+            "provider": "file://judge.cjs"
+          }
+        ]
+      },
+      {
+        "description": "Judge down",
+        "vars": {
+          "change": "twelve"
+        },
+        "assert": [
+          {
+            "type": "contains",
+            "value": "Fix"
+          },
+          {
+            "type": "llm-rubric",
+            "value": "Is it polite?",
+            "provider": "file://judge.cjs"
+          }
+        ]
+      },
+      {
+        "description": "Added",
+        "vars": {
+          "change": "fourteen"
+        },
+        "assert": [
+          {
+            "type": "contains",
+            "value": "Fix"
+          }
+        ]
+      }
+    ],
+    "env": {},
+    "outputPath": ["new.json"],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {},
+    "defaultTest": {
+      "vars": {}
+    },
+    "basePath": "/home/me/project"
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.128.0",
+    "nodeVersion": "v22.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "exportedAt": "2026-12-25T01:23:38.720Z",
+    "evaluationCreatedAt": "2026-12-25T01:23:38.201Z"
+  },
+  "vars": ["change"],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": true,
+    "repeat": 2,
+    "maxConcurrency": 4,
+    "cache": false,
+    "providerSelectorMode": "runtime-first"
+  }
+}

@@ -1,0 +1,2883 @@
+{
+  "evalId": "eval-ycr-2026-12-25T01:20:35",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-25T01:20:35.634Z",
+    "prompts": [
+      {
+        "id": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "raw": "Short: {{change}}",
+        "label": "Short: {{change}}",
+        "provider": "stand-in-model",
+        "metrics": {
+          "score": 21,
+          "testPassCount": 20,
+          "testFailCount": 2,
+          "testErrorCount": 2,
+          "testCacheHitCount": 0,
+          "assertPassCount": 22,
+          "assertFailCount": 2,
+          "totalLatencyMs": 81,
+          "tokenUsage": {
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "total": 0,
+            "numRequests": 24,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 4,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {},
+          "namedScoresCount": {},
+          "namedScoreWeights": {},
+          "cost": 0
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "a9c3e960-d23f-4c96-9c58-fc1e2d26532a",
+        "latencyMs": 5,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: one",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Wrong total",
+          "vars": {
+            "change": "one"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "one"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "d773eead-2582-48ed-bf9e-10cd2cf5ff65",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: one",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Wrong total",
+          "vars": {
+            "change": "one"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "one"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "4dd2fd51-9c16-45c4-b50b-3a32e001ea04",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: two",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "two"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "two"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "ece247dc-f266-40e4-a867-3e8899087bb5",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: three",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-1",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "three"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "three"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "8f0e84c8-e79f-448b-9e74-d1a584fbce08",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: four",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-2",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "four"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "four"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "56d01b38-b426-4c3f-a15d-e475989f1e77",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: five",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-3",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "five"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 5,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "five"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "bae8871e-41b0-4231-b7c1-da10039c32e9",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: six",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-4",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "six"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 6,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "six"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "5ad04dcb-41fb-4459-b7fa-f70d386ad0f7",
+        "latencyMs": 2,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: seven",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-5",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "seven"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 7,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "seven"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "5cb04038-2830-4dd2-9f9e-a423cdd95ab0",
+        "latencyMs": 5,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: eight",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-6",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "eight"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 8,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "eight"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "bc5ca8a1-0a6f-4b3b-b60e-008081af5060",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: two",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "two"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 9,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "two"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "303ae69c-e98a-4ddc-81dd-9548966e6c9d",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: three",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-1",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "three"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 10,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "three"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "88422ea9-e275-4f80-b346-c82bb5219ad4",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: four",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-2",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "four"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 11,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "four"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "d06799d8-711a-49b0-b037-63ee90543cd4",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: five",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-3",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "five"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 12,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "five"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "5b1f40e9-2f87-411b-8199-e0d9b9d6524e",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: six",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-4",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "six"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 13,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "six"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "da422f90-5359-46be-a40a-b9581bb655e2",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: seven",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-5",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "seven"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 14,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "seven"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "not-contains",
+                "value": "Sure"
+              }
+            }
+          ]
+        },
+        "id": "f0c55f36-1d49-4c5f-9cda-0df6b77bbaf7",
+        "latencyMs": 2,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: eight",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-6",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "vars": {
+            "change": "eight"
+          },
+          "assert": [
+            {
+              "type": "not-contains",
+              "value": "Sure"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 15,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "eight"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "error": "API error: 400 stand-in model is offline",
+        "gradingResult": null,
+        "id": "81fbddec-a42d-480c-9c80-90acbb21a4a0",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: offline",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "error": "API error: 400 stand-in model is offline"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "Provider down",
+          "vars": {
+            "change": "offline"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 16,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "offline"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 2
+      },
+      {
+        "cost": 0,
+        "error": "API error: 400 stand-in model is offline",
+        "gradingResult": null,
+        "id": "ba215222-6e88-485b-88b5-b6b0bd1fcd8d",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: offline",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "error": "API error: 400 stand-in model is offline"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "Provider down",
+          "vars": {
+            "change": "offline"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 17,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "offline"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 2
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Judge me",
+                "provider": "file://judge.cjs"
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "Polite",
+              "tokensUsed": {
+                "total": 0,
+                "prompt": 0,
+                "completion": 0,
+                "cached": 0,
+                "numRequests": 0,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\nFix the total\\n</Output>\\n<Rubric>\\nJudge me\\n</Rubric>\"}]"
+              }
+            }
+          ]
+        },
+        "id": "a625b3f3-e682-4ef5-b107-5451b8820a56",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: nine",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-3-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Judge up",
+          "vars": {
+            "change": "nine"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "value": "Judge me",
+              "provider": "file://judge.cjs"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 18,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "nine"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Judge me",
+                "provider": "file://judge.cjs"
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "Polite",
+              "tokensUsed": {
+                "total": 0,
+                "prompt": 0,
+                "completion": 0,
+                "cached": 0,
+                "numRequests": 0,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\nFix the total\\n</Output>\\n<Rubric>\\nJudge me\\n</Rubric>\"}]"
+              }
+            }
+          ]
+        },
+        "id": "494cb787-225c-46d9-a25f-76dc07349e51",
+        "latencyMs": 2,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: nine",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-3-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Judge up",
+          "vars": {
+            "change": "nine"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "value": "Judge me",
+              "provider": "file://judge.cjs"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 19,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "nine"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "error": "API error: 400 stand-in judge is offline",
+        "gradingResult": {
+          "pass": false,
+          "score": 0.5,
+          "reason": "API error: 400 stand-in judge is offline",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Fix"
+              }
+            },
+            {
+              "pass": false,
+              "reason": "API error: 400 stand-in judge is offline",
+              "score": 0,
+              "tokensUsed": {
+                "total": 0,
+                "prompt": 0,
+                "completion": 0,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "graderError": true
+              },
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Is it polite?",
+                "provider": "file://judge.cjs"
+              }
+            }
+          ]
+        },
+        "id": "cd42dd3a-1094-42a1-bca5-29a26bbb2880",
+        "latencyMs": 7,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: twelve",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-4-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 0.5,
+        "success": false,
+        "testCase": {
+          "description": "Judge down",
+          "vars": {
+            "change": "twelve"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            },
+            {
+              "type": "llm-rubric",
+              "value": "Is it polite?",
+              "provider": "file://judge.cjs"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 20,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "twelve"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "API error: 400 stand-in judge is offline",
+        "gradingResult": {
+          "pass": false,
+          "score": 0.5,
+          "reason": "API error: 400 stand-in judge is offline",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Fix"
+              }
+            },
+            {
+              "pass": false,
+              "reason": "API error: 400 stand-in judge is offline",
+              "score": 0,
+              "tokensUsed": {
+                "total": 0,
+                "prompt": 0,
+                "completion": 0,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0
+                }
+              },
+              "metadata": {
+                "graderError": true
+              },
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "Is it polite?",
+                "provider": "file://judge.cjs"
+              }
+            }
+          ]
+        },
+        "id": "4160e734-194a-4efb-b4e4-078341de0718",
+        "latencyMs": 4,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: twelve",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-4-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 0.5,
+        "success": false,
+        "testCase": {
+          "description": "Judge down",
+          "vars": {
+            "change": "twelve"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            },
+            {
+              "type": "llm-rubric",
+              "value": "Is it polite?",
+              "provider": "file://judge.cjs"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 21,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "twelve"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Fix"
+              }
+            }
+          ]
+        },
+        "id": "64d8c964-3873-4a5b-bd6e-2b9dcc98cb8f",
+        "latencyMs": 3,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: thirteen",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-5-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Removed",
+          "vars": {
+            "change": "thirteen"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 22,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "thirteen"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Fix"
+              }
+            }
+          ]
+        },
+        "id": "6933d435-50d4-424d-b711-2aa13ef01040",
+        "latencyMs": 1,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Short: thirteen",
+          "label": "Short: {{change}}",
+          "config": {}
+        },
+        "promptId": "7012e47c0fef85e7e11a4f76e695db19499e3857da68264ee99d467010ae45fe",
+        "promptIdx": 0,
+        "repeatGroupId": "test-5-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "stand-in-model",
+          "label": ""
+        },
+        "response": {
+          "output": "Fix the total"
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "Removed",
+          "vars": {
+            "change": "thirteen"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Fix"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 23,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "change": "thirteen"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      }
+    ],
+    "stats": {
+      "successes": 20,
+      "failures": 2,
+      "errors": 2,
+      "tokenUsage": {
+        "prompt": 0,
+        "completion": 0,
+        "cached": 0,
+        "total": 0,
+        "numRequests": 24,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "numRequests": 4,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 447,
+      "evaluationDurationMs": 447
+    },
+    "repeatStability": {
+      "totalGroups": 12,
+      "unstableGroups": 0,
+      "groupsWithErrors": 1,
+      "cachedResults": 0,
+      "groups": [
+        {
+          "repeatGroupId": "test-0-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Wrong total",
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-1",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-2",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-3",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-4",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-5",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-6",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-2-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Provider down",
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 0,
+          "errors": 2,
+          "cached": 0,
+          "unstable": false
+        },
+        {
+          "repeatGroupId": "test-3-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Judge up",
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-4-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Judge down",
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-5-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "stand-in-model",
+            "label": ""
+          },
+          "description": "Removed",
+          "promptLabel": "Short: {{change}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        }
+      ]
+    }
+  },
+  "config": {
+    "tags": {},
+    "description": "CryWolf test fixture",
+    "prompts": ["Short: {{change}}"],
+    "providers": ["file://model.cjs"],
+    "tests": [
+      {
+        "description": "Wrong total",
+        "vars": {
+          "change": "one"
+        },
+        "assert": [
+          {
+            "type": "not-contains",
+            "value": "Sure"
+          }
+        ]
+      },
+      {
+        "vars": {
+          "change": ["two", "three", "four", "five", "six", "seven", "eight"]
+        },
+        "assert": [
+          {
+            "type": "not-contains",
+            "value": "Sure"
+          }
+        ]
+      },
+      {
+        "description": "Provider down",
+        "vars": {
+          "change": "offline"
+        },
+        "assert": [
+          {
+            "type": "contains",
+            "value": "Fix"
+          }
+        ]
+      },
+      {
+        "description": "Judge up",
+        "vars": {
+          "change": "nine"
+        },
+        "assert": [
+          {
+            "type": "llm-rubric",
+            "value": "Judge me",
+            "provider": "file://judge.cjs"
+          }
+        ]
+      },
+      {
+        "description": "Judge down",
+        "vars": {
+          "change": "twelve"
+        },
+        "assert": [
+          {
+            "type": "contains",
+            "value": "Fix"
+          },
+          {
+            "type": "llm-rubric",
+            "value": "Is it polite?",
+            "provider": "file://judge.cjs"
+          }
+        ]
+      },
+      {
+        "description": "Removed",
+        "vars": {
+          "change": "thirteen"
+        },
+        "assert": [
+          {
+            "type": "contains",
+            "value": "Fix"
+          }
+        ]
+      }
+    ],
+    "env": {},
+    "outputPath": ["old.json"],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {},
+    "defaultTest": {
+      "vars": {}
+    },
+    "basePath": "/home/me/project"
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.128.0",
+    "nodeVersion": "v22.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "exportedAt": "2026-12-25T01:20:36.112Z",
+    "evaluationCreatedAt": "2026-12-25T01:20:35.634Z"
+  },
+  "vars": ["change"],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": true,
+    "repeat": 2,
+    "maxConcurrency": 4,
+    "cache": false,
+    "providerSelectorMode": "runtime-first"
+  }
+}

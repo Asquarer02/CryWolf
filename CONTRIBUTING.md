@@ -20,7 +20,7 @@ Tests run the whole action through `runAction` and replace only the outside worl
 
 Saved answers are reused by a key made from the prompt, cases and settings. If you change how CryWolf asks a model, judges an answer or stores it, raise `FORMAT` in `src/core/saved-answers.ts`, or old answers will be reused.
 
-`src/cli.ts` holds the commands that people run themselves, such as `node src/cli.ts grader-report`. They are built into `dist/cli.cjs`. How often the grader agrees with people is worked out in `src/core/agreement.ts`, so the lab can count the same way.
+`src/cli.ts` holds the commands that people run themselves, such as `node src/cli.ts grader-report`. They are built into `dist/cli.cjs`. The `promptfoo` command reads files that another tool writes, so `test/promptfoo/` holds two real ones. If you add support for a newer version, check it against files that version made. How often the grader agrees with people is worked out in `src/core/agreement.ts`, so the lab can count the same way.
 
 The verdict statistics are also tested directly, because checking the false alarm rate takes thousands of comparisons. [docs/statistics.md](docs/statistics.md) explains the method.
 

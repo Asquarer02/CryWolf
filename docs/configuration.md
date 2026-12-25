@@ -258,3 +258,31 @@ A failed call never counts as a failed answer, so a slow or busy provider rarely
 The reruns that check [saved answers](#saved-answers) don't count towards the 20%, because they aren't part of the verdict.
 
 The log gives the reason for each kind of failure.
+
+## If you use Promptfoo
+
+CryWolf can compare two results files from [Promptfoo](https://www.promptfoo.dev), so you don't have to rewrite your tests. Run your tests with the old and the new prompt, then ask for a verdict:
+
+```sh
+promptfoo eval --repeat 3 --no-cache -o old.json
+# Change the prompt, then:
+promptfoo eval --repeat 3 --no-cache -o new.json
+npx github:Asquarer02/CryWolf promptfoo old.json new.json
+```
+
+This needs Node 24. It makes no model calls and needs no key or config. The limit is 10 points, or whatever you give with `--biggest-ok-drop`. The verdicts are the [same five](statistics.md#the-verdict), and the command fails on "Worse", so it can stop a CI job.
+
+- **Use `--no-cache`.** Otherwise Promptfoo can repeat a saved answer instead of asking for a new one.
+- **In CI, set `PROMPTFOO_FAILED_TEST_EXIT_CODE=0`** for the two Promptfoo runs. Otherwise a single failed test stops the job before CryWolf can look.
+- **Use the same `--repeat` for both files.** Repeats of a test count as one case. If one file has fewer results for a test, the rest are missing answers.
+- **A test is the same in both files** if its vars, assertions, threshold and options are. Its description and place don't matter. Tests found in only one file are listed and left out.
+- **Each file needs one prompt and one model.** If your config has several, run one at a time with `--filter-prompts` and `--filter-providers`. Both files must name the same model. If the `providers` in your Promptfoo config changed, such as the temperature, CryWolf warns you. It can't see changes in a file that the config only points to.
+- **Errors are not failed answers.** An answer that never came, or that a grading model couldn't judge, is treated [as in the action](#when-calls-fail). Over 20% of them gives Incomplete.
+
+### Supported versions
+
+CryWolf reads version 3 of Promptfoo's JSON results. We tried it on files from Promptfoo 0.113.0, 0.120.27, 0.121.10, 0.121.11 and 0.128.0, all made with stand-ins for the models. Other formats, such as CSV, YAML and JSONL, give an error.
+
+Use 0.121.10 or later if a model grades your answers, as with `llm-rubric`. Older versions write a failed grading call like a "no", so CryWolf counts it as a failed answer, and warns you that it might.
+
+Promptfoo doesn't mark a failed embedding call in `similar`, so CryWolf recognises it by the reason in the file. It can't do that when `similar` has a list of values. Then a failed call counts as a failed answer.

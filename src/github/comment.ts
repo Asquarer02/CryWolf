@@ -1,21 +1,25 @@
 import { passed, type Run, runResults } from "../core/answers.ts";
-import {
-  type ComparedCase,
-  type ComparisonResult,
-  MOST_MISSING_SHARE,
-  type OldAnswers,
+import type {
+  ComparedCase,
+  ComparisonResult,
+  OldAnswers,
 } from "../core/comparison.ts";
 import type { TestCase } from "../core/config.ts";
 import { planLooks } from "../core/early-stopping.ts";
 import type { Grade } from "../core/grader.ts";
 import { compareUsage, type Usage } from "../core/usage.ts";
-import {
-  mean,
-  type RunResult,
-  type Verdict,
-  type VerdictNumbers,
-} from "../core/verdict.ts";
+import { mean, type RunResult } from "../core/verdict.ts";
 import { shorten } from "../untrusted-text.ts";
+import {
+  counted,
+  countPassed,
+  detectableDrop,
+  difference,
+  explain,
+  percent,
+  rounded,
+  trustedNumbers,
+} from "../verdict-text.ts";
 import type { PromptSetup } from "./changed-prompts.ts";
 
 /** GitHub refuses comments over 65,536 characters. */
@@ -69,11 +73,6 @@ export function summarise(
   return `${prompt}: ${verdict.verdict}${change}`;
 }
 
-/** With too many answers missing, what is left could look like a real result. */
-function trustedNumbers({ verdict, numbers }: Verdict): VerdictNumbers | null {
-  return verdict === "Incomplete" ? null : numbers;
-}
-
 function renderNoOldPrompt({ config }: PromptSetup): string {
   return `## CryWolf: nothing to compare
 
@@ -94,22 +93,13 @@ function renderResult(
 
   const numbers = trustedNumbers(verdict);
   if (numbers) {
-    const { low, high } = numbers.interval;
-    const detectable = numbers.smallestDetectableDrop;
-    const difference = [numbers.change, low, high].map((value) =>
-      signed(value, limit),
-    );
     parts.push(
       `| | Old prompt | New prompt |
 | --- | --- | --- |
 | Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |
 ${renderUsage(cases)}`,
-      `- **Difference:** ${difference[0]} points (95% interval: ${difference[1]} to ${difference[2]})
-- **Smallest drop this check can detect:** ${
-        detectable === null
-          ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed"
-          : `${rounded(detectable)} points`
-      }
+      `- **Difference:** ${difference(numbers, limit)}
+- **Smallest drop this check can detect:** ${detectableDrop(numbers)}
 - **Your limit:** ${limit} points${planLooks(config).length > 1 ? `\n${explainRuns(result, config.runs)}` : ""}`,
     );
   }
@@ -187,29 +177,6 @@ function credit(what: string, models: Set<string | null>): string[] {
   );
 }
 
-function explain({ verdict, check, numbers }: Verdict, limit: number): string {
-  const yourLimit = `your limit of ${limit} points`;
-  switch (verdict) {
-    case "Worse":
-      return `the drop is unlikely to be chance, and it is at or over ${yourLimit}.`;
-    case "Better":
-      return "the gain is unlikely to be chance.";
-    case "No meaningful drop": {
-      if (check === "pass")
-        return `any drop is likely smaller than ${yourLimit}.`;
-      const real = `the drop is real, but within ${yourLimit}.`;
-      const low = numbers?.interval.low ?? 0;
-      return low < -limit
-        ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low, limit)} points.`
-        : real;
-    }
-    case "Not enough tests":
-      return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
-    case "Incomplete":
-      return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
-  }
-}
-
 function explainOldAnswers(answers: OldAnswers): string {
   const made = "The old prompt's answers were made for this check";
   const reused = "The old prompt's answers were reused from an earlier run.";
@@ -229,10 +196,6 @@ function explainOldAnswers(answers: OldAnswers): string {
         ? `${reused} CryWolf reran ${counted(answers.rerunCases, "old case")} and found no clear difference.`
         : `${reused} CryWolf tried to rerun a few old cases to see if they still hold, but those calls failed.`;
   }
-}
-
-function counted(count: number, what: string): string {
-  return `${count} ${what}${count === 1 ? "" : "s"}`;
 }
 
 /** The biggest drops first, then the gains. Leaves out those that don't fit. */
@@ -276,7 +239,7 @@ function renderCase(
   compared: ComparedCase & { name: string; change: number },
 ): string {
   const dropped = compared.change < 0;
-  return `<details><summary>${code(compared.name)} passed ${count(compared.old)} before, ${count(compared.new)} now</summary>
+  return `<details><summary>${code(compared.name)} passed ${countPassed(compared.old)} before, ${countPassed(compared.new)} now</summary>
 
 ${renderFailedQuestions(compared)}
 
@@ -347,12 +310,6 @@ function renderAnswer(
 <pre>${escapeText(shorten(run.answer.text, LONGEST_ANSWER))}</pre>`;
 }
 
-function count(runs: Run[]): string {
-  const ungraded = runs.filter((run) => run.grade === "failed").length;
-  const note = ungraded > 0 ? ` (${ungraded} could not be graded)` : "";
-  return `${runs.filter(passed).length} of ${runs.length}${note}`;
-}
-
 /** A short piece of untrusted text on one line. GitHub makes no links inside `<code>`. */
 function code(text: string): string {
   const line = text.replaceAll(/\s+/g, " ");
@@ -369,28 +326,4 @@ function escapeText(text: string): string {
       // An invisible space after the @ keeps it from notifying anyone.
       .replaceAll("@", "@\u200b")
   );
-}
-
-function percent(value: number): string {
-  return `${rounded(value)}%`;
-}
-
-/** Adds decimals to a change that would otherwise look equal to the limit. */
-function signed(value: number, limit: number): string {
-  const size = Math.abs(value);
-  let digits = 1;
-  while (
-    digits < 6 &&
-    size !== limit &&
-    rounded(size, digits) === rounded(limit, digits)
-  ) {
-    digits += 1;
-  }
-  const text = rounded(size, digits);
-  if (text === "0") return text;
-  return `${value < 0 ? "−" : "+"}${text}`;
-}
-
-function rounded(value: number, digits = 1): string {
-  return String(Number(value.toFixed(digits)));
 }

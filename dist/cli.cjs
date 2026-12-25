@@ -7394,7 +7394,6 @@ var require_x509_transport_state = __commonJS({
 });
 
 // src/grader-report.ts
-var import_promises = require("node:fs/promises");
 var import_node_util = require("node:util");
 
 // src/core/agreement.ts
@@ -7579,9 +7578,9 @@ function floatSafeRemainder(val, step) {
   return ratio - roundedRatio;
 }
 var EVALUATING = /* @__PURE__ */ Symbol("evaluating");
-function defineLazy(object, key, getter) {
+function defineLazy(object2, key, getter) {
   let value = void 0;
-  Object.defineProperty(object, key, {
+  Object.defineProperty(object2, key, {
     get() {
       if (value === EVALUATING) {
         return void 0;
@@ -7593,7 +7592,7 @@ function defineLazy(object, key, getter) {
       return value;
     },
     set(v) {
-      Object.defineProperty(object, key, {
+      Object.defineProperty(object2, key, {
         value: v
         // configurable: true,
       });
@@ -11859,8 +11858,8 @@ function foldObjects(members2) {
   }
   const properties = {};
   const required2 = /* @__PURE__ */ new Set();
-  for (const object of objects) {
-    for (const key in object.properties) {
+  for (const object2 of objects) {
+    for (const key in object2.properties) {
       if (Object.prototype.hasOwnProperty.call(properties, key))
         continue;
       const parts = [];
@@ -11874,18 +11873,18 @@ function foldObjects(members2) {
       const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
       assignProp(properties, key, merged);
     }
-    for (const key of object.required ?? [])
+    for (const key of object2.required ?? [])
       required2.add(key);
   }
   const folded = { type: "object", properties };
   if (required2.size)
     folded.required = [...required2];
-  if (objects.every((object) => object.additionalProperties === false)) {
+  if (objects.every((object2) => object2.additionalProperties === false)) {
     folded.additionalProperties = false;
   } else {
     const constraints = [];
-    for (const object of objects) {
-      const constraint = undeclaredConstraint(object);
+    for (const object2 of objects) {
+      const constraint = undeclaredConstraint(object2);
       if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
         constraints.push(constraint);
     }
@@ -13344,11 +13343,27 @@ var ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
     return util_exports.required(ZodNonOptional, this, args2[0]);
   }
 });
+function object(shape, params) {
+  const def = {
+    type: "object",
+    shape: shape ?? {},
+    ...util_exports.normalizeParams(params)
+  };
+  return new ZodObject(def);
+}
 function strictObject(shape, params) {
   return new ZodObject({
     type: "object",
     shape,
     catchall: never(),
+    ...util_exports.normalizeParams(params)
+  });
+}
+function looseObject(shape, params) {
+  return new ZodObject({
+    type: "object",
+    shape,
+    catchall: unknown(),
     ...util_exports.normalizeParams(params)
   });
 }
@@ -15691,13 +15706,13 @@ function is_non_nullish_primitive(v) {
   return typeof v === "string" || typeof v === "number" || typeof v === "boolean" || typeof v === "symbol" || typeof v === "bigint";
 }
 var sentinel = {};
-function inner_stringify(object, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder, filter, sort, allowDots, serializeDate, format, formatter, encodeValuesOnly, charset, sideChannel) {
-  let obj = object;
+function inner_stringify(object2, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder, filter, sort, allowDots, serializeDate, format, formatter, encodeValuesOnly, charset, sideChannel) {
+  let obj = object2;
   let tmp_sc = sideChannel;
   let step = 0;
   let find_flag = false;
   while ((tmp_sc = tmp_sc.get(sentinel)) !== void 0 && !find_flag) {
-    const pos = tmp_sc.get(object);
+    const pos = tmp_sc.get(object2);
     step += 1;
     if (pos !== void 0) {
       if (pos === step) {
@@ -15783,7 +15798,7 @@ function inner_stringify(object, prefix, generateArrayPrefix, commaRoundTrip, al
     } else {
       key_prefix = adjusted_prefix + (allowDots ? "." + encoded_key : "[" + encoded_key + "]");
     }
-    sideChannel.set(object, step);
+    sideChannel.set(object2, step);
     const valueSideChannel = new WeakMap([[sentinel, sideChannel]]);
     push_to_array(values, inner_stringify(
       value,
@@ -15876,8 +15891,8 @@ function normalize_stringify_options(opts = defaults) {
     strictNullHandling: typeof opts.strictNullHandling === "boolean" ? opts.strictNullHandling : defaults.strictNullHandling
   };
 }
-function stringify(object, opts = {}) {
-  let obj = object;
+function stringify(object2, opts = {}) {
+  let obj = object2;
   const options = normalize_stringify_options(opts);
   let obj_keys;
   let filter;
@@ -27604,8 +27619,8 @@ function parseAgentResult(result, format) {
     throw new AgentOutputParseError(result);
   }
 }
-function ownJSONValue(object, key) {
-  const descriptor = object && Object.getOwnPropertyDescriptor(object, key);
+function ownJSONValue(object2, key) {
+  const descriptor = object2 && Object.getOwnPropertyDescriptor(object2, key);
   return descriptor?.enumerable && "value" in descriptor ? descriptor.value : void 0;
 }
 function agentFormatParser(format) {
@@ -27623,17 +27638,17 @@ function agentFormatParser(format) {
   const parse3 = descriptor.value;
   return { type: "json_schema", schema, $parseRaw: (text2) => parse3.call(format, text2) };
 }
-function snapshotJSONProperty(object, key, capture = (value) => value) {
-  const descriptor = Object.getOwnPropertyDescriptor(object, key);
+function snapshotJSONProperty(object2, key, capture = (value) => value) {
+  const descriptor = Object.getOwnPropertyDescriptor(object2, key);
   if (!descriptor?.enumerable) {
-    return object;
+    return object2;
   }
-  const value = capture(object[key]);
+  const value = capture(object2[key]);
   if ("value" in descriptor && value === descriptor.value) {
-    return object;
+    return object2;
   }
-  return Object.create(Object.getPrototypeOf(object), {
-    ...Object.getOwnPropertyDescriptors(object),
+  return Object.create(Object.getPrototypeOf(object2), {
+    ...Object.getOwnPropertyDescriptors(object2),
     [key]: { value, enumerable: true, configurable: descriptor.configurable, writable: true }
   });
 }
@@ -32299,7 +32314,7 @@ function uniqueLocalTools(tools) {
   }
   return locals;
 }
-function functionDeclarations({ tools: topLevel, input }) {
+function functionDeclarations({ tools: topLevel2, input }) {
   const groups = /* @__PURE__ */ new Map();
   function add(identity, tool) {
     const group = groups.get(identity) ?? [];
@@ -32337,7 +32352,7 @@ function functionDeclarations({ tools: topLevel, input }) {
     collect(localDeclarations(entries, operation !== "developer"));
   }
   const inline = new Set(groups.keys());
-  collect(localDeclarations(topLevel));
+  collect(localDeclarations(topLevel2));
   return { groups, inline };
 }
 function useEncodedToolFields(observed, encoded) {
@@ -32444,7 +32459,7 @@ function resolveFunctionParsers(request, original) {
       }
     }
   }
-  return (tool, topLevel) => withLocalParser(tool, locals.has(tool) ? locals.get(tool) : topLevel);
+  return (tool, topLevel2) => withLocalParser(tool, locals.has(tool) ? locals.get(tool) : topLevel2);
 }
 function withLocalParser(tool, local) {
   if (isAutoParsableTool2(tool) || !isAutoParsableTool2(local) || local.name !== tool.name) {
@@ -32640,12 +32655,12 @@ var OutputTextIndex = class {
       throw new RangeError(`missing output at index ${index}`);
     }
     let node2 = this.capacity + index;
-    const difference = value - (this.values[node2] ?? 0);
-    if (difference === 0) {
+    const difference2 = value - (this.values[node2] ?? 0);
+    if (difference2 === 0) {
       return;
     }
     while (node2 >= 1) {
-      this.values[node2] = (this.values[node2] ?? 0) + difference;
+      this.values[node2] = (this.values[node2] ?? 0) + difference2;
       node2 = Math.floor(node2 / 2);
     }
   }
@@ -35190,11 +35205,11 @@ function selectMatchingSignature(signatureHeader, expectedSignature, firstSignat
     if (!signatureBytes) {
       continue;
     }
-    let difference = 0;
+    let difference2 = 0;
     for (const [index, byte] of signatureBytes.entries()) {
-      difference |= byte ^ (expectedSignature[index] ?? 0);
+      difference2 |= byte ^ (expectedSignature[index] ?? 0);
     }
-    if (difference === 0) {
+    if (difference2 === 0) {
       matchingSignature = signatureBytes;
     }
   }
@@ -37578,6 +37593,17 @@ async function runAll(tasks) {
   );
 }
 
+// src/read-text.ts
+var import_promises = require("node:fs/promises");
+async function readText(file) {
+  try {
+    return await (0, import_promises.readFile)(file, "utf8");
+  } catch (error2) {
+    const { code } = error2;
+    throw new ConfigError(`${file}: can't be read (${code})`);
+  }
+}
+
 // src/untrusted-text.ts
 var CONTROLS = /(?![\n\t])[\p{Cc}\p{Bidi_Control}]/gu;
 function withoutControls(text2) {
@@ -37691,14 +37717,6 @@ ${failed.join("\n")}`
     );
   }
 }
-async function readText(file) {
-  try {
-    return await (0, import_promises.readFile)(file, "utf8");
-  } catch (error2) {
-    const { code } = error2;
-    throw new ConfigError(`${file}: can't be read (${code})`);
-  }
-}
 function describeOne({ agreed, labels, accuracy }) {
   const missing = ENOUGH_LABELS - labels;
   if (labels === 0) return `NO LABELS. Label at least ${missing}.`;
@@ -37724,13 +37742,617 @@ function quote(answer) {
   return start.replaceAll(/^/gm, "  | ");
 }
 
+// src/promptfoo-verdict.ts
+var import_node_util2 = require("node:util");
+
+// src/core/verdict.ts
+function barFor(looks) {
+  const threshold = 0.05 / looks;
+  return {
+    threshold,
+    minChangedCases: Math.ceil(Math.log2(2 / threshold)),
+    // 0.84 for the 80%, plus what it takes to reach the threshold.
+    detectableErrors: 0.84 + { 1: 1.96, 2: 2.24, 3: 2.39 }[looks]
+  };
+}
+var MAX_SUBSETS = 1e4;
+function decideVerdict(cases, settings) {
+  const bar = barFor(settings.looks ?? 1);
+  const numbers = compare(
+    cases.filter((c) => c.old.length > 0 && c.new.length > 0),
+    bar
+  );
+  return { ...judge(numbers, settings, bar), numbers };
+}
+function judge(numbers, { biggestOkDrop, incomplete }, bar) {
+  if (incomplete) return { verdict: "Incomplete", check: "warn" };
+  if (!numbers) return { verdict: "Not enough tests", check: "warn" };
+  const { change, interval, pValue } = numbers;
+  if (isReal(pValue, bar)) {
+    if (change > 0) return { verdict: "Better", check: "pass" };
+    if (-change >= biggestOkDrop) return { verdict: "Worse", check: "fail" };
+    return { verdict: "No meaningful drop", check: "warn" };
+  }
+  if (interval.low > -biggestOkDrop) {
+    return { verdict: "No meaningful drop", check: "pass" };
+  }
+  return { verdict: "Not enough tests", check: "warn" };
+}
+function isReal(pValue, { threshold }) {
+  return pValue <= threshold;
+}
+function compare(cases, bar) {
+  if (cases.length === 0) return null;
+  const changes = cases.map((c) => round(passRate(c.new) - passRate(c.old))).sort((a, b) => a - b);
+  const oldPassRate = round(mean(cases.map((c) => passRate(c.old))));
+  const change = round(mean(changes));
+  const pValue = chanceIfEqual(changes);
+  const interval = likelyRange(changes, bar);
+  if (isReal(pValue, bar)) {
+    if (change < 0) interval.high = Math.min(interval.high, 0);
+    else interval.low = Math.max(interval.low, 0);
+  }
+  return {
+    cases: cases.length,
+    oldPassRate,
+    newPassRate: round(mean(cases.map((c) => passRate(c.new)))),
+    change,
+    interval,
+    pValue,
+    smallestDetectableDrop: detectableDrop(cases, bar)
+  };
+}
+function chanceIfEqual(changes) {
+  const means = subsetMeans(changes);
+  const down = means.filter((m) => m >= 0).length;
+  const up = means.filter((m) => m <= 0).length;
+  return Math.min(1, 2 * (1 + Math.min(down, up)) / (1 + means.length));
+}
+function likelyRange(changes, { threshold }) {
+  const lows = subsetMeans([...changes, -100]);
+  const highs = subsetMeans([...changes, 100]);
+  const leftOut = Math.floor(threshold / 2 * (lows.length + 1)) - 1;
+  return {
+    low: lows[leftOut] ?? -100,
+    high: highs[highs.length - 1 - leftOut] ?? 100
+  };
+}
+function detectableDrop(cases, { minChangedCases, detectableErrors }) {
+  const oldRates = cases.map((c) => passRate(c.old) / 100);
+  const changes = cases.map((c) => (passRate(c.new) - passRate(c.old)) / 100);
+  const oldRate = mean(oldRates);
+  if (cases.length < minChangedCases || oldRate === 0) return null;
+  const change = mean(changes);
+  const noise = mean(changes.map((c) => (c - change) ** 2));
+  const oldRateSquared = mean(oldRates.map((rate) => rate ** 2));
+  const perCase = detectableErrors ** 2 / (cases.length - 3);
+  const a = oldRate ** 2 * (1 + perCase);
+  const b = perCase * oldRateSquared;
+  const aboveNoise = (b + Math.sqrt(b * b + 4 * a * perCase * noise)) / (2 * a);
+  const canBreak = mean(oldRates.map((rate) => rate > 0 ? 1 : 0));
+  const enoughCases = shareThatBreaksEnough(cases.length, minChangedCases) / canBreak;
+  const share = Math.max(aboveNoise, enoughCases);
+  return share <= 1 ? round(100 * share * oldRate) : null;
+}
+function shareThatBreaksEnough(cases, enough) {
+  let low = 0;
+  let high = 1;
+  for (let step = 0; step < 40; step++) {
+    const share = (low + high) / 2;
+    let chance = (1 - share) ** cases;
+    let tooFew = chance;
+    for (let broken = 1; broken < enough; broken++) {
+      chance *= (cases - broken + 1) / broken * share / (1 - share);
+      tooFew += chance;
+    }
+    if (tooFew > 0.2) low = share;
+    else high = share;
+  }
+  return high;
+}
+function subsetMeans(values) {
+  const listAll = 2 ** values.length <= MAX_SUBSETS;
+  const means = new Float64Array(
+    (listAll ? 2 ** values.length : MAX_SUBSETS) - 1
+  );
+  const randomBits = seededRandomBits();
+  for (let filled = 0; filled < means.length; ) {
+    let bits = filled + 1;
+    let sum = 0;
+    let size = 0;
+    for (let i = 0; i < values.length; i++) {
+      if (!listAll && i % 32 === 0) bits = randomBits();
+      const included = bits >>> i % 32 & 1;
+      sum += included * (values[i] ?? 0);
+      size += included;
+    }
+    if (size > 0) means[filled++] = round(sum / size);
+  }
+  return means.sort();
+}
+function seededRandomBits() {
+  let state2 = 1;
+  return () => {
+    state2 = state2 + 1831565813 | 0;
+    let bits = Math.imul(state2 ^ state2 >>> 15, 1 | state2);
+    bits = bits + Math.imul(bits ^ bits >>> 7, 61 | bits) ^ bits;
+    return bits ^ bits >>> 14;
+  };
+}
+function passRate(results) {
+  return 100 * mean(results.map(Number));
+}
+function mean(values) {
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+function round(points) {
+  return Math.round(points * 1e6) / 1e6;
+}
+
+// src/core/answers.ts
+function passed({ problems, grade }) {
+  if (problems.length > 0) return false;
+  if (grade === "failed") return void 0;
+  return grade?.passed ?? true;
+}
+function runResults(cases) {
+  const overall = yesShare(cases.flat());
+  const results = [];
+  for (const runs of cases) {
+    const estimate = yesShare(runs) ?? overall;
+    const known = runs.flatMap((run2) => passed(run2) ?? estimate ?? []);
+    if (known.length < runs.length) return void 0;
+    results.push(known);
+  }
+  return results;
+}
+function yesShare(runs) {
+  const grades = runs.flatMap(
+    ({ grade }) => grade && grade !== "failed" ? [Number(grade.passed)] : []
+  );
+  return grades.length > 0 ? mean(grades) : void 0;
+}
+
+// src/core/saved-answers.ts
+var modelAnswerSchema = object({
+  text: string2(),
+  model: string2().nullable(),
+  tokens: object({ input: number2(), output: number2() }).nullable(),
+  responseTimeMs: number2(),
+  finishReason: string2().nullable(),
+  attempts: number2(),
+  limits: record(string2(), string2())
+});
+var runsSchema = array(
+  array(
+    object({
+      answer: modelAnswerSchema,
+      problems: array(string2()),
+      grade: object({
+        answers: array(boolean2()),
+        passed: boolean2(),
+        reply: modelAnswerSchema
+      }).optional()
+    })
+  )
+);
+
+// src/core/comparison.ts
+var MOST_MISSING_SHARE = 0.2;
+
+// src/promptfoo-results.ts
+var partSchema = object({
+  pass: boolean2(),
+  reason: string2().nullish(),
+  assertion: object({ type: string2().optional() }).nullish(),
+  metadata: object({ graderError: unknown().optional() }).nullish(),
+  get componentResults() {
+    return array(partSchema.nullable()).nullish();
+  }
+});
+var FAILED_AN_ASSERTION = 1;
+var testCaseSchema = object({
+  description: string2().nullish(),
+  vars: record(string2(), unknown()).nullish(),
+  assert: array(looseObject({ type: string2().optional() })).nullish(),
+  threshold: unknown().optional(),
+  assertScoringFunction: unknown().optional(),
+  options: looseObject({ storeOutputAs: string2().nullish() }).nullish()
+});
+var rowSchema = object({
+  /** Promptfoo gives each combination of prompt and model its own number. */
+  promptIdx: number2(),
+  provider: object({ id: string2() }),
+  success: boolean2(),
+  failureReason: number2(),
+  error: string2().nullish(),
+  gradingResult: partSchema.nullish(),
+  testCase: testCaseSchema
+});
+var fileSchema = object({
+  results: object({ version: number2() }),
+  metadata: object({ promptfooVersion: string2().optional() }).nullish(),
+  config: object({ providers: unknown().optional() }).nullish()
+});
+var VERSION2 = 3;
+var rowsSchema = object({
+  results: object({ results: array(rowSchema) })
+});
+var HOW_TO_SAVE = "Save results with: promptfoo eval --repeat 3 --no-cache -o results.json";
+function parsePromptfoo(source, file) {
+  let content;
+  try {
+    content = JSON.parse(source);
+  } catch {
+    throw new ConfigError(`${file}: is not JSON. ${HOW_TO_SAVE}`);
+  }
+  const about = fileSchema.safeParse(content).data;
+  if (!about) {
+    throw new ConfigError(
+      `${file}: is not a Promptfoo results file. ${HOW_TO_SAVE}`
+    );
+  }
+  const { version: version2 } = about.results;
+  if (version2 !== VERSION2) {
+    const advice = version2 < VERSION2 ? " Run the tests again with a newer Promptfoo." : "";
+    throw new ConfigError(
+      `${file}: has version ${version2} of Promptfoo's results format, and CryWolf reads version ${VERSION2}.${advice}`
+    );
+  }
+  const parsed = rowsSchema.safeParse(content);
+  if (!parsed.success) {
+    const place2 = parsed.error.issues[0]?.path.map(String).join(".");
+    throw new ConfigError(
+      `${file}: ${place2} is missing or not what CryWolf expects. Try a Promptfoo version that CryWolf was tested with.`
+    );
+  }
+  const rows = parsed.data.results.results;
+  const [first] = rows;
+  if (!first) throw new ConfigError(`${file}: has no results`);
+  const combinations = new Set(rows.map((row) => row.promptIdx)).size;
+  if (combinations > 1) {
+    throw new ConfigError(
+      `${file}: has results for ${combinations} combinations of prompt and model, and CryWolf compares one with one. Run Promptfoo for one at a time, using --filter-prompts and --filter-providers.`
+    );
+  }
+  return {
+    tests: groupRepeats(rows),
+    provider: first.provider.id,
+    providerSettings: sortedJson(about.config?.providers ?? null),
+    marksJudgeErrors: marksJudgeErrors(about.metadata?.promptfooVersion)
+  };
+}
+function groupRepeats(rows) {
+  const memory = /* @__PURE__ */ new Set([
+    "_conversation",
+    ...rows.map((row) => row.testCase.options?.storeOutputAs)
+  ]);
+  const tests = /* @__PURE__ */ new Map();
+  for (const { testCase, ...row } of rows) {
+    const vars = Object.fromEntries(
+      Object.entries(testCase.vars ?? {}).filter(([name]) => !memory.has(name))
+    );
+    const cleaned = { ...testCase, vars };
+    const key = identify(cleaned);
+    const test = tests.get(key) ?? { name: nameOf(cleaned), rows: [] };
+    test.rows.push({ ...row, testCase: cleaned });
+    tests.set(key, test);
+  }
+  return tests;
+}
+function identify(testCase) {
+  const { vars, assert: assert2, threshold, assertScoringFunction, options } = testCase;
+  const parts = [vars, assert2, threshold, assertScoringFunction, options];
+  return sortedJson(parts.map(emptyToNull));
+}
+function sortedJson(content) {
+  return JSON.stringify(
+    content,
+    (_, value) => typeof value === "object" && value !== null && !Array.isArray(value) ? Object.fromEntries(
+      Object.entries(value).sort(([a], [b]) => a < b ? -1 : 1)
+    ) : value
+  );
+}
+function emptyToNull(value) {
+  const isEmpty = typeof value === "object" && value !== null && Object.keys(value).length === 0;
+  return isEmpty ? null : value;
+}
+function nameOf({ description, vars }) {
+  const input = JSON.stringify(vars ?? {});
+  return description ? `${description} ${input}` : input;
+}
+var MARKS_JUDGE_ERRORS = "0.121.10";
+function marksJudgeErrors(version2) {
+  return version2 !== void 0 && version2.localeCompare(MARKS_JUDGE_ERRORS, "en", { numeric: true }) >= 0;
+}
+function failedJudges(rows) {
+  return new Set(
+    rows.flatMap(
+      (row) => assertionsOf(row).filter(hasJudgeError).flatMap((part) => part.assertion?.type ?? [])
+    )
+  );
+}
+function judgeRow(row, judges) {
+  const { success, failureReason: failureReason2 } = row;
+  if (!success && failureReason2 !== FAILED_AN_ASSERTION) return void 0;
+  const parts = assertionsOf(row);
+  const isJudged = (part) => hasJudgeError(part) || judges.has(part.assertion?.type ?? "");
+  const byCode = { problems: success ? [] : ["failed an assertion"] };
+  if (parts.some((part) => part.assertion?.type === "human")) return byCode;
+  if (!success && failedByCode(row, isJudged)) return byCode;
+  if (parts.some(hasJudgeError)) return { problems: [], grade: "failed" };
+  return parts.some(isJudged) ? { problems: [], grade: { passed: success } } : byCode;
+}
+function failedByCode({ gradingResult, testCase }, isJudged) {
+  const { threshold, assertScoringFunction, assert: assert2 } = testCase;
+  if (isSet(threshold) || isSet(assertScoringFunction)) return false;
+  const setsHaveThreshold = (assert2 ?? []).some(
+    (a) => a.type === "assert-set" && isSet(a.threshold)
+  );
+  return topLevel(gradingResult).some((part) => {
+    if (part.pass) return false;
+    const inside = part.componentResults;
+    if (!inside) return !isJudged(part);
+    const parts = inside.filter((p) => p !== null);
+    return setsHaveThreshold ? !parts.some(isJudged) : parts.some((p) => !p.pass && !isJudged(p));
+  });
+}
+function isSet(value) {
+  return value !== void 0 && value !== null;
+}
+function whyLost(row) {
+  const reason = assertionsOf(row).find(hasJudgeError)?.reason || row.error;
+  return reason?.trim().split("\n")[0] || "no reason given";
+}
+function hasJudgeError(part) {
+  return !part.pass && (part.metadata?.graderError === true || hasEmbeddingError(part));
+}
+function hasEmbeddingError({ assertion, reason }) {
+  return /^(not-)?similar(:|$)/.test(assertion?.type ?? "") && !/^(Similarity|Distance|None of) /.test(reason ?? "");
+}
+function assertionsOf({ gradingResult }) {
+  return partsOf(gradingResult).filter((part) => !part.componentResults);
+}
+function topLevel(result) {
+  const parts = partsOf(result);
+  const top = [];
+  for (let n = 0; n < parts.length; n++) {
+    const part = parts[n];
+    top.push(part);
+    n += part.componentResults?.length ?? 0;
+  }
+  return top;
+}
+function partsOf(result) {
+  return (result?.componentResults ?? []).filter((part) => part !== null);
+}
+
+// src/verdict-text.ts
+function trustedNumbers({
+  verdict,
+  numbers
+}) {
+  return verdict === "Incomplete" ? null : numbers;
+}
+function explain({ verdict, check, numbers }, limit2) {
+  const yourLimit = `your limit of ${limit2} points`;
+  switch (verdict) {
+    case "Worse":
+      return `the drop is unlikely to be chance, and it is at or over ${yourLimit}.`;
+    case "Better":
+      return "the gain is unlikely to be chance.";
+    case "No meaningful drop": {
+      if (check === "pass")
+        return `any drop is likely smaller than ${yourLimit}.`;
+      const real = `the drop is real, but within ${yourLimit}.`;
+      const low = numbers?.interval.low ?? 0;
+      return low < -limit2 ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low, limit2)} points.` : real;
+    }
+    case "Not enough tests":
+      return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
+    case "Incomplete":
+      return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
+  }
+}
+function difference({ change, interval }, limit2) {
+  const [size, low, high] = [change, interval.low, interval.high].map(
+    (value) => signed(value, limit2)
+  );
+  return `${size} points (95% interval: ${low} to ${high})`;
+}
+function detectableDrop2({
+  smallestDetectableDrop
+}) {
+  return smallestDetectableDrop === null ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed" : `${rounded(smallestDetectableDrop)} points`;
+}
+function countPassed(runs) {
+  const ungraded = runs.filter((run2) => run2.grade === "failed").length;
+  const note = ungraded > 0 ? ` (${ungraded} could not be graded)` : "";
+  return `${runs.filter(passed).length} of ${runs.length}${note}`;
+}
+function percent2(value) {
+  return `${rounded(value)}%`;
+}
+function signed(value, limit2) {
+  const size = Math.abs(value);
+  let digits = 1;
+  while (digits < 6 && size !== limit2 && rounded(size, digits) === rounded(limit2, digits)) {
+    digits += 1;
+  }
+  const text2 = rounded(size, digits);
+  if (text2 === "0") return text2;
+  return `${value < 0 ? "\u2212" : "+"}${text2}`;
+}
+function rounded(value, digits = 1) {
+  return String(Number(value.toFixed(digits)));
+}
+function counted(count, what) {
+  return `${count} ${what}${count === 1 ? "" : "s"}`;
+}
+
+// src/promptfoo-verdict.ts
+var USAGE2 = "crywolf promptfoo <old results> <new results> [--biggest-ok-drop 10]";
+async function judgePromptfoo(args2, log) {
+  const { values, positionals } = (0, import_node_util2.parseArgs)({
+    args: args2,
+    options: { "biggest-ok-drop": { type: "string", default: "10" } },
+    allowPositionals: true
+  });
+  const [oldFile, newFile, ...others] = positionals;
+  if (!oldFile || !newFile || others.length > 0) {
+    throw new ConfigError(`Name two results files: ${USAGE2}`);
+  }
+  const limit2 = parseLimit(values["biggest-ok-drop"]);
+  const old = parsePromptfoo(await readText(oldFile), oldFile);
+  const now = parsePromptfoo(await readText(newFile), newFile);
+  if (old.provider !== now.provider) {
+    throw new ConfigError(
+      `${oldFile} has answers from ${clean(old.provider)}, but ${newFile} has them from ${clean(now.provider)}. Compare prompts with the same model.`
+    );
+  }
+  const shared = [...now.tests].flatMap(([key, test]) => {
+    const same = old.tests.get(key);
+    return same ? [{ name: test.name, old: same, new: test }] : [];
+  });
+  if (shared.length === 0) {
+    throw new ConfigError(
+      `${oldFile} and ${newFile} have no test in common. A test is the same if its vars, assertions, threshold and options are.`
+    );
+  }
+  const { verdict, before, after, repeats, planned } = compare2(shared, limit2);
+  log(`${verdict.verdict}: ${explain(verdict, limit2)}`);
+  const numbers = trustedNumbers(verdict);
+  if (numbers) {
+    log(`
+  Old prompt passed: ${percent2(numbers.oldPassRate)}
+  New prompt passed: ${percent2(numbers.newPassRate)}
+  Difference: ${difference(numbers, limit2)}
+  Smallest drop this comparison can detect: ${detectableDrop2(numbers)}`);
+  }
+  log(
+    `
+Tests in both files: ${shared.length}, run up to ${counted(repeats, "time")} each.`
+  );
+  if (numbers) describeChanges(shared, before, after, log);
+  describeUnshared(oldFile, old, now, log);
+  describeUnshared(newFile, now, old, log);
+  describeLosses(oldFile, before.lost, planned, log);
+  describeLosses(newFile, after.lost, planned, log);
+  if (old.providerSettings !== now.providerSettings) {
+    log(
+      "\nWARNING: the providers in the two Promptfoo configs differ, so the prompt may not be the only thing that changed."
+    );
+  }
+  if (!old.marksJudgeErrors) warnAboutJudgeErrors(oldFile, log);
+  if (!now.marksJudgeErrors) warnAboutJudgeErrors(newFile, log);
+  return verdict.check;
+}
+function parseLimit(text2) {
+  const limit2 = text2.trim() === "" ? Number.NaN : Number(text2);
+  if (limit2 >= 0 && limit2 <= 100) return limit2;
+  throw new ConfigError("--biggest-ok-drop must be a number from 0 to 100");
+}
+function compare2(tests, limit2) {
+  const old = tests.map((test) => test.old.rows);
+  const now = tests.map((test) => test.new.rows);
+  const judges = failedJudges([...old, ...now].flat());
+  const repeats = tests.map(
+    (_, n) => Math.max(old[n]?.length ?? 0, now[n]?.length ?? 0)
+  );
+  const planned = repeats.reduce((sum, count) => sum + count, 0);
+  const before = judgeSide(old, judges, planned);
+  const after = judgeSide(now, judges, planned);
+  const verdict = decideVerdict(
+    tests.map((_, n) => ({
+      old: before.results?.[n] ?? [],
+      new: after.results?.[n] ?? []
+    })),
+    {
+      biggestOkDrop: limit2,
+      incomplete: [before, after].some(
+        ({ results, lost }) => !results || lost.length / planned > MOST_MISSING_SHARE
+      )
+    }
+  );
+  return { verdict, before, after, planned, repeats: Math.max(...repeats) };
+}
+function judgeSide(tests, judges, planned) {
+  const lost = [];
+  const runs = tests.map(
+    (rows) => rows.flatMap((row) => {
+      const run2 = judgeRow(row, judges);
+      if (!run2 || run2.grade === "failed") {
+        lost.push(whyLost(row));
+      }
+      return run2 ?? [];
+    })
+  );
+  const absent = planned - tests.flat().length;
+  lost.push(...Array(absent).fill("not in the file"));
+  return { runs, results: runResults(runs), lost };
+}
+function describeChanges(tests, before, after, log) {
+  const passShare = ({ results }, n) => mean((results?.[n] ?? []).map(Number));
+  const changed = tests.map(({ name }, n) => ({
+    line: `  ${clean(name)}: passed ${countPassed(before.runs[n] ?? [])} before, ${countPassed(after.runs[n] ?? [])} now`,
+    change: passShare(after, n) - passShare(before, n)
+  })).filter(({ change }) => Math.abs(change) > 1e-9).sort((a, b) => a.change - b.change);
+  if (changed.length === 0) {
+    log("\nNo test changed.");
+    return;
+  }
+  log(
+    `
+${changed.length} of ${counted(tests.length, "test")} changed:
+${changed.map(({ line }) => line).join("\n")}`
+  );
+}
+function describeUnshared(file, { tests }, other, log) {
+  const unshared = [...tests].filter(([key]) => !other.tests.has(key));
+  if (unshared.length === 0) return;
+  const verbs = unshared.length === 1 ? ["is", "was"] : ["are", "were"];
+  log(
+    `
+${counted(unshared.length, "test")} ${verbs[0]} only in ${file} and ${verbs[1]} left out:`
+  );
+  for (const [, { name }] of unshared) log(`  ${clean(name)}`);
+}
+function warnAboutJudgeErrors(file, log) {
+  log(
+    `
+WARNING: ${file} was made by a Promptfoo older than ${MARKS_JUDGE_ERRORS}, which doesn't mark the errors of a model that grades, such as in llm-rubric. If any of its calls failed, those answers count as failed here.`
+  );
+}
+function describeLosses(file, lost, planned, log) {
+  if (lost.length === 0) return;
+  log(
+    `
+${file}: ${lost.length} of ${planned} answers are missing or could not be graded. None of them counts as a failed answer.`
+  );
+  for (const [reason, all] of Map.groupBy(lost, clean)) {
+    log(`  ${counted(all.length, "time")}: ${reason}`);
+  }
+}
+var LONGEST_TEXT = 200;
+function clean(text2) {
+  return shorten(oneLine(text2), LONGEST_TEXT);
+}
+
 // src/cli.ts
 var [command, ...args] = process.argv.slice(2);
 async function run() {
-  if (command !== "grader-report") {
-    throw new Error(`Usage: ${USAGE}`);
+  switch (command) {
+    case "grader-report":
+      return reportOnGrader(args, process.env, console.log);
+    case "promptfoo":
+      if (await judgePromptfoo(args, console.log) === "fail") {
+        process.exitCode = 1;
+      }
+      return;
+    default:
+      throw new Error(`Usage: ${USAGE}
+       ${USAGE2}`);
   }
-  await reportOnGrader(args, process.env, console.log);
 }
 run().catch((error2) => {
   console.error(error2 instanceof Error ? error2.message : error2);
