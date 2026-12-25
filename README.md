@@ -234,8 +234,9 @@ CryWolf itself has no server or account. You pay only your model provider, and G
 
 ## What it can't do yet
 
-- **It hasn't been proven on real models.** Its tests use a stand-in for the model, and it hasn't given a verdict on a real one yet. We also haven't checked the grader against people, or measured how often the verdict is right outside simulations.
-- **The newer parts haven't run on real GitHub either:** reusing saved answers, the weekly check and the page of scores. Their tests use a stand-in for GitHub.
+- **It has hardly been tried on real models.** Its first real check, on 25 December 2026, compared two versions of a prompt that writes commit messages. With only 10 cases, the pass rate went from 93.3% to 90%, and the verdict was "Not enough tests". Reusing saved answers and the page of scores worked in the same repo.
+- **We don't know yet how often it is right.** We haven't finished checking the grader against people, or measured how often the verdict is right outside simulations.
+- **The weekly check hasn't run for real.** Its tests use a stand-in for GitHub and the model.
 - **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then answers from two versions of the model are compared. The weekly check uses every case.
 - **It can't check pull requests from forks.** They are skipped, as explained above.
 
