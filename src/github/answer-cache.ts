@@ -1,8 +1,14 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Environment } from "../core/config.ts";
-import { type AnswerStore, parseSavedAnswers } from "../core/saved-answers.ts";
+import type { Run } from "../core/answers.ts";
+import { type Environment, graderInUse, modelAddress } from "../core/config.ts";
+import {
+  type AnswerStore,
+  answersKey,
+  parseSavedAnswers,
+} from "../core/saved-answers.ts";
+import type { PromptSetup } from "./changed-prompts.ts";
 
 /** The parts of GitHub's cache that CryWolf uses. `@actions/cache` provides it. */
 export interface Cache {
@@ -21,17 +27,40 @@ export interface Cache {
   saveCache(paths: string[], key: string): Promise<number>;
 }
 
+export interface DatedAnswers {
+  runs: Run[][];
+  savedAt: Date;
+}
+
+export interface CachedAnswers extends AnswerStore {
+  /**
+   * The newest full set, with the time it was saved. It can be one of a weekly
+   * run, which `load` never gives.
+   */
+  newest(): Promise<DatedAnswers | undefined>;
+}
+
 /**
  * Keeps answers in GitHub's cache. Pull requests can read what `main` saved,
  * but not what other pull requests saved. The cache only saves calls, so
- * trouble with it is logged and never stops a check.
+ * trouble with it is logged and never stops a check. `prompt` is the one that
+ * wrote the answers, which need not be the one in the setup.
  */
 export function cachedAnswers(
   cache: Cache,
-  key: string,
+  { file, cases, config }: PromptSetup,
+  prompt: string,
   env: Environment,
   log: (message: string) => void,
-): AnswerStore {
+): CachedAnswers {
+  const grader = graderInUse(config, cases);
+  const key = answersKey({
+    prompt,
+    cases,
+    config,
+    writerUrl: modelAddress(config.model, "model", file, env),
+    graderUrl: grader && modelAddress(grader, "grader", file, env),
+  });
   const name = `crywolf-answers-${key}`;
   // The paths are part of what GitHub looks up, so they must not change.
   const folder = join(env.RUNNER_TEMP ?? tmpdir(), "crywolf");
@@ -69,16 +98,26 @@ export function cachedAnswers(
     return (await cache.saveCache([file], entry)) !== -1;
   };
 
+  /** The newest usable entry whose name starts like this. */
+  const find = async (start: string): Promise<DatedAnswers | undefined> => {
+    const found = await cache.restoreCache([path], start, [start]);
+    if (!found) return undefined;
+    const runs = parseSavedAnswers(await readFile(path, "utf8"));
+    // Every name ends with the time.
+    const savedAt = new Date(Number(found.split("-").at(-1)));
+    return runs && { runs, savedAt };
+  };
+  const findReusable = () => attempt(async () => find(await findPrefix()));
+
   return {
-    load: () =>
-      attempt(async () => {
-        const current = await findPrefix();
-        // The newest one is found first.
-        const found = await cache.restoreCache([path], current, [current]);
-        return found
-          ? parseSavedAnswers(await readFile(path, "utf8"))
-          : undefined;
-      }),
+    load: async () => (await findReusable())?.runs,
+    newest: async () => {
+      // One after the other, because both are restored to the same path.
+      const reusable = await findReusable();
+      const weekly = await attempt(() => find(`crywolf-weekly-${key}-`));
+      if (!reusable || !weekly) return reusable ?? weekly;
+      return weekly.savedAt > reusable.savedAt ? weekly : reusable;
+    },
     save: async (runs) =>
       (await attempt(async () => {
         const entry = `${await findPrefix()}${Date.now()}`;

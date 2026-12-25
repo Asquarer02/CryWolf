@@ -236,6 +236,8 @@ The old prompt is the same for every pull request, so its answers don't have to 
 
 The cache holds the models' answers. Anyone who can open a pull request can read it, so don't put anything secret in your cases.
 
+The optional [score history](history.md) draws its page from these answers.
+
 Set `reuse_answers: false` to get fresh answers on every check. Then nothing is saved either.
 
 ## Checking the model every week

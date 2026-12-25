@@ -1,0 +1,12 @@
+name: CryWolf history
+description: Draws a page of your prompts' scores over time. It makes no model calls.
+inputs:
+  config:
+    description: The config file. For several prompts, list one file per line.
+    default: crywolf.yml
+  github_token:
+    description: Reads your files and saves the page on the branch crywolf-history.
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: ../dist/history.cjs

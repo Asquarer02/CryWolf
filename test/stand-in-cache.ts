@@ -31,6 +31,8 @@ export function standInCache() {
       [...entries(branch)].flatMap(([key, text]) =>
         key.startsWith(start) ? [text] : [],
       ),
+    /** What a branch has saved, by key. Adding to it saves an entry. */
+    entriesOn: (branch: string) => entries(branch),
     /** Makes every later use of the cache fail. */
     breakDown: () => {
       broken = true;

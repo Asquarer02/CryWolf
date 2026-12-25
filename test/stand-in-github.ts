@@ -11,19 +11,33 @@ export type Comment = {
 const BOT = { type: "Bot" } as const;
 const PULL_REQUEST = 7;
 
+/** What a workflow that updates the history branch sends to GitHub. */
+interface Commit {
+  files: Files;
+  parents: string[];
+}
+
 /**
  * A stand-in for GitHub's API: one repo and its pull requests. `main` has
  * moved on since the pull request branched off, as it often has in real use.
  */
 export async function standInGitHub(
   branchedFrom: Files,
-  { comments, canComment }: { comments: Comment[]; canComment: boolean },
+  {
+    comments = [],
+    canComment = true,
+    canPush = true,
+  }: { comments?: Comment[]; canComment?: boolean; canPush?: boolean } = {},
 ) {
   const commits: Record<string, Files> = {
     branchpoint: branchedFrom,
     maintip: { ...branchedFrom, "prompts/commit.md": "Changed on main" },
   };
   const requests: string[] = [];
+  /** Branches that a workflow made through the API: names, commits and trees. */
+  const refs = new Map<string, string>();
+  const pushed: Record<string, Commit> = {};
+  const trees: Record<string, Files> = {};
 
   const origin = await localServer(async (request, response) => {
     let raw = "";
@@ -44,10 +58,23 @@ export async function standInGitHub(
     if (route.startsWith(`GET ${repo}/compare/main...`)) {
       return send(200, { merge_base_commit: { sha: "branchpoint" } });
     }
+    const compared = /\/compare\/merge(\d+)\.\.\.merge(\d+)$/.exec(route);
+    if (compared) {
+      // The commits on main are numbered in order.
+      const ahead = Number(compared[2]) - Number(compared[1]);
+      const status = ahead < 0 ? "behind" : ahead > 0 ? "ahead" : "identical";
+      return send(200, { status });
+    }
     if (route.startsWith(`GET ${repo}/contents/`)) {
       const path = route.slice(`GET ${repo}/contents/`.length);
-      const text = commits[url.searchParams.get("ref") ?? ""]?.[path];
+      const ref = url.searchParams.get("ref") ?? "";
+      const files = commits[ref] ?? pushed[refs.get(ref) ?? ref]?.files;
+      const text = files?.[path];
       if (text === undefined) return send(404, { message: "Not Found" });
+      if (request.headers.accept?.includes("raw")) {
+        response.writeHead(200, { "content-type": "text/plain" });
+        return response.end(text);
+      }
       if (text.length > 1_000_000) {
         return send(200, { type: "file", encoding: "none", content: "" });
       }
@@ -56,6 +83,40 @@ export async function standInGitHub(
         encoding: "base64",
         content: Buffer.from(text).toString("base64"),
       });
+    }
+    const branch = /\/git\/refs?\/heads\/(.+)$/.exec(route)?.[1] ?? "";
+    if (route.startsWith(`GET ${repo}/git/ref/`)) {
+      const sha = refs.get(branch);
+      return sha
+        ? send(200, { ref: `refs/heads/${branch}`, object: { sha } })
+        : send(404, { message: "Not Found" });
+    }
+    if (!canPush && route.includes("/git/")) {
+      return send(403, { message: "Resource not accessible by integration" });
+    }
+    if (route === `POST ${repo}/git/trees`) {
+      const sha = `tree${Object.keys(trees).length}`;
+      const files: { path: string; content: string }[] = sent.tree;
+      trees[sha] = Object.fromEntries(files.map((f) => [f.path, f.content]));
+      return send(201, { sha });
+    }
+    if (route === `POST ${repo}/git/commits`) {
+      const sha = `history${Object.keys(pushed).length}`;
+      pushed[sha] = { files: trees[sent.tree] ?? {}, parents: sent.parents };
+      return send(201, { sha });
+    }
+    if (route === `POST ${repo}/git/refs`) {
+      refs.set(sent.ref.replace("refs/heads/", ""), sent.sha);
+      return send(201, {});
+    }
+    if (route.startsWith(`PATCH ${repo}/git/refs/`)) {
+      // GitHub refuses a commit that doesn't build on the branch's last one.
+      const isNext = pushed[sent.sha]?.parents.includes(refs.get(branch) ?? "");
+      if (!isNext && !sent.force) {
+        return send(422, { message: "Update is not a fast forward" });
+      }
+      refs.set(branch, sent.sha);
+      return send(200, {});
     }
     // Every pull request here shares one list of comments.
     if (/^GET .*\/issues\/\d+\/comments$/.test(route)) {
@@ -89,6 +150,8 @@ export async function standInGitHub(
 
   return {
     requests,
+    /** The files on a branch that a workflow made. */
+    branch: (name: string) => pushed[refs.get(name) ?? ""]?.files,
     /** The context the runner gives an action after these files reach a branch. */
     merge(files: Files, branch = "main") {
       const sha = `merge${Object.keys(commits).length}`;
