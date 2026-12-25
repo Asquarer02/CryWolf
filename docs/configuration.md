@@ -154,6 +154,8 @@ grader:
 
 ### Can you trust the grader?
 
+> This is a preview. It comes with v0.1, but isn't supported yet and may change.
+
 Label some answers yourself, and one command shows how often the grader agrees with you:
 
 ```yaml
@@ -208,6 +210,8 @@ prompts/commit-message.md needs up to 600 model calls: 300 to write answers and 
 
 ### Stopping early
 
+> This is a preview. It comes with v0.1, but isn't supported yet and may change.
+
 With `stop_early: true` and 3 runs, CryWolf looks at the results after each run and stops once the check clearly passes or fails. A big drop then takes about a third of the calls. The log shows a range, and the comment says how many runs were used and why:
 
 ```text
@@ -245,6 +249,8 @@ The optional [score history](history.md) draws its page from these answers.
 Set `reuse_answers: false` to get fresh answers on every check. Then nothing is saved either.
 
 ## Checking the model every week
+
+> This is a preview. It comes with v0.1, but isn't supported yet and may change.
 
 Providers sometimes change a model without saying so. The five reruns on each check only notice large changes. A second workflow can run the full set of cases on the prompt that nobody changed, and compare the answers with the saved ones:
 
@@ -319,6 +325,8 @@ The reruns that check [saved answers](#saved-answers) don't count towards the 20
 The log gives the reason for each kind of failure.
 
 ## If you use Promptfoo
+
+> This is a preview. It comes with v0.1, but isn't supported yet and may change.
 
 CryWolf can compare two results files from [Promptfoo](https://www.promptfoo.dev), so you don't have to rewrite your tests. Run your tests with the old and the new prompt, then ask for a verdict:
 

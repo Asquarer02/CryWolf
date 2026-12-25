@@ -30,7 +30,7 @@ The verdict statistics are also tested directly, because checking the false alar
 
 `npm run commit-message` drafts a message for the staged changes. It needs the Cloudflare variables from the [provider test](#provider-test), and sends the changes to Cloudflare.
 
-CryWolf guards the prompt it uses, `prompts/commit-message.md`. A pull request that changes the prompt gets a verdict from 50 real changes in `prompts/commit-message-cases.yml`. It runs the action's code from that pull request, so a broken action shows up here too.
+CryWolf guards the prompt it uses, `prompts/commit-message.md`. A pull request that changes the prompt gets a verdict from 50 real changes in `prompts/commit-message-cases.yml`. The workflow runs the action's code from the same pull request, and needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## The study data
 
@@ -74,3 +74,11 @@ The site in `site/` has its own packages, so run `npm ci` there too. Then, in `s
 - **Numbers:** pages work out the noise test's results from its raw results, and read the main experiment's and the grader test's from the notes that the lab generates. Don't type results by hand. If those notes change, the site's tests show which figures did, so read the text on the results page again.
 - **The look:** colours, fonts and drawings are all in [`site/src/theme`](site/src/theme/README.md).
 - **Publishing:** the "Publish the website" workflow only runs when someone starts it, and needs GitHub Pages turned on.
+
+## Releasing
+
+Only the owner decides when a version goes out.
+
+1. Set the new version in `package.json`, `package-lock.json`, and the examples in the README and `docs/` that name one, and run `npm run build`.
+2. Merge that, then tag the commit. Version 0.1.0 has the tag `v0.1`.
+3. Never move a tag that people may use.
