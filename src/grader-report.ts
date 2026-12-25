@@ -53,6 +53,7 @@ export async function reportOnGrader(
     baseUrl: modelAddress(settings, "grader", values.config, env),
     apiKey,
     model: settings.name,
+    extraBody: settings.extra_body,
   });
   log(`Asking ${settings.name} about ${labelled.length} answers`);
   const maxTokens = settings.max_tokens;

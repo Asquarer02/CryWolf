@@ -427,6 +427,52 @@ test("both prompts use the same model and settings, taken from the pull request"
   }
 });
 
+test("extra_body is added to every request of its own model", async () => {
+  const thinkingOff = { chat_template_kwargs: { enable_thinking: false } };
+  const { push, received } = await setUp({
+    repo: (baseUrl) => ({
+      "crywolf.yml":
+        `${gradedConfig(baseUrl)}\n  extra_body: ${JSON.stringify(thinkingOff)}`.replace(
+          "name: writer",
+          "$&\n  extra_body: { top_k: 5 }",
+        ),
+      "tests/cases.yml": SIX_QUESTIONS,
+    }),
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const sentTo = (model: string) =>
+    received.map(({ body }) => body).filter((body) => body.model === model);
+  expect(sentTo("writer").length).toBeGreaterThan(0);
+  for (const body of sentTo("writer")) {
+    expect(body).toMatchObject({ top_k: 5 });
+    expect(body).not.toHaveProperty("chat_template_kwargs");
+  }
+  expect(sentTo("grader").length).toBeGreaterThan(0);
+  for (const body of sentTo("grader")) {
+    expect(body).toMatchObject(thinkingOff);
+    expect(body).not.toHaveProperty("top_k");
+  }
+});
+
+test("extra_body can't replace what CryWolf sends itself", async () => {
+  const { push, received, baseUrl } = await setUp();
+
+  const { failures } = await push({
+    "prompts/commit.md": NEW_PROMPT,
+    "crywolf.yml": config(baseUrl).replace(
+      "name: writer",
+      "$&\n  extra_body: { stream: true }",
+    ),
+  });
+
+  expect(JSON.stringify(failures)).toContain(
+    "model.extra_body can't set stream",
+  );
+  expect(received).toHaveLength(0);
+});
+
 test("the comment gives the numbers behind the verdict", async () => {
   // Six of eight cases break: 100% to 25%.
   const { push, comments } = await setUp({
@@ -1700,6 +1746,10 @@ test.each<[string, (baseUrl: string) => Files]>([
     "max_tokens",
     (url) => ({ "crywolf.yml": config(url, "  max_tokens: 9\n") }),
   ],
+  [
+    "extra_body",
+    (url) => ({ "crywolf.yml": config(url, "  extra_body: { top_k: 5 }\n") }),
+  ],
   ["the runs", (url) => ({ "crywolf.yml": config(url, "runs: 2\n") })],
 ])("saved answers are not reused after a change to %s", async (_, change) => {
   const { push, merge, received, comments, baseUrl } = await setUp();
@@ -1726,6 +1776,12 @@ test.each<[string, (baseUrl: string) => Files]>([
   [
     "the grader's max_tokens",
     (url) => ({ "crywolf.yml": `${gradedConfig(url)}\n  max_tokens: 9` }),
+  ],
+  [
+    "the grader's extra_body",
+    (url) => ({
+      "crywolf.yml": `${gradedConfig(url)}\n  extra_body: { top_k: 5 }`,
+    }),
   ],
   [
     "a question",
