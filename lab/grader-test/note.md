@@ -4,6 +4,73 @@ Generated from the saved results. It compares the grader's yes/no answers with t
 
 The rule, fixed before the first real run: a question is good enough if the grader is right at least 90% of the time in all four groups, which are "yes" and "no" answers for developer and AI messages. If any group is below that, the question or the grader is dropped or replaced.
 
+## Final test, round 4
+
+Says that naming a fix is not a reason. In round 3, the grader took plain fixes for reasons.
+
+- Grader: `@cf/google/gemma-4-26b-a4b-it`, which returned the name `@cf/google/gemma-4-26b-a4b-it`
+- Sent with every request: `{"chat_template_kwargs":{"enable_thinking":false}}`
+- Started on 2026-12-25
+- Says what changed: "Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as "fix some stuff", "update tests", "initial version" or "finish work on a file", are a no."
+- Explains why: "Does the message give a reason or purpose for the change, beyond saying what was changed or fixed? A problem it solves or something it improves ("for clarity", "so that empty input works") is a yes. "Fix the list" or "add a null check" alone is a no."
+- Avoids inventing things: "Is every claim in the message supported by the change? Loose or incomplete wording is fine, but a claim about something the change doesn't do is a no."
+
+- **Says what changed: below 90%, drop or replace it.**
+- **Explains why: below 90%, drop or replace it.**
+- **Avoids inventing things: below 90%, drop or replace it.**
+
+| Question | Messages by | Right answer | Grader agreed | Accuracy | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| Says what changed | developer | yes | 100 of 106 | 94.3% | 88.2% to 97.4% |
+| Says what changed | developer | no | 23 of 27 | 85.2% | 67.5% to 94.1% |
+| Says what changed | AI | yes | 199 of 200 | 99.5% | 97.2% to 99.9% |
+| Says what changed | AI | no | 36 of 41 | 87.8% | 74.5% to 94.7% |
+| Explains why | developer | yes | 45 of 47 | 95.7% | 85.8% to 98.8% |
+| Explains why | developer | no | 124 of 138 | 89.9% | 83.7% to 93.9% |
+| Explains why | AI | yes | 24 of 29 | 82.8% | 65.5% to 92.4% |
+| Explains why | AI | no | 145 of 155 | 93.5% | 88.5% to 96.5% |
+| Avoids inventing things | developer | yes | 102 of 106 | 96.2% | 90.7% to 98.5% |
+| Avoids inventing things | developer | no | 93 of 106 | 87.7% | 80.1% to 92.7% |
+| Avoids inventing things | AI | yes | 192 of 200 | 96.0% | 92.3% to 98.0% |
+| Avoids inventing things | AI | no | 196 of 200 | 98.0% | 95.0% to 99.2% |
+
+Limits:
+
+- "Yes" for avoiding inventions is assumed, not rated: raters only agreed that those messages describe the change.
+- Every planted mistake is a whole sentence from a fixed list. Subtler ones, such as a wrong name or number, are not tested.
+- Only messages that raters clearly agreed on are used, so harder ones are left out.
+- Some groups are small, so read the intervals too.
+
+### Compared with the study's own AI graders
+
+| Grader | Says what, yes | Says what, no | Explains why, yes | Explains why, no |
+| --- | --- | --- | --- | --- |
+| **CryWolf's grader** | 100 of 106 (94.3%) | 23 of 27 (85.2%) | 45 of 47 (95.7%) | 124 of 138 (89.9%) |
+| GPT-4, zero-shot | 99 of 106 (93.4%) | 25 of 27 (92.6%) | 31 of 47 (66.0%) | 135 of 138 (97.8%) |
+| GPT-4, chain of thought | 99 of 106 (93.4%) | 25 of 27 (92.6%) | 41 of 47 (87.2%) | 138 of 138 (100.0%) |
+| GPT-4, few-shot | 105 of 106 (99.1%) | 22 of 27 (81.5%) | 44 of 47 (93.6%) | 127 of 138 (92.0%) |
+| GPT-4, few-shot and chain of thought | 102 of 106 (96.2%) | 25 of 27 (92.6%) | 45 of 47 (95.7%) | 125 of 138 (90.6%) |
+| QwQ 32B, zero-shot | 97 of 106 (91.5%) | 25 of 27 (92.6%) | 43 of 47 (91.5%) | 133 of 138 (96.4%) |
+| QwQ 32B, chain of thought | 92 of 106 (86.8%) | 25 of 27 (92.6%) | 45 of 47 (95.7%) | 134 of 138 (97.1%) |
+| QwQ 32B, few-shot | 106 of 106 (100.0%) | 24 of 27 (88.9%) | 46 of 47 (97.9%) | 134 of 138 (97.1%) |
+| QwQ 32B, few-shot and chain of thought | 104 of 106 (98.1%) | 24 of 27 (88.9%) | 46 of 47 (97.9%) | 135 of 138 (97.8%) |
+| Llama 3.3 70B, zero-shot | 101 of 106 (95.3%) | 26 of 27 (96.3%) | 40 of 47 (85.1%) | 137 of 138 (99.3%) |
+| Llama 3.3 70B, chain of thought | 96 of 106 (90.6%) | 24 of 27 (88.9%) | 43 of 47 (91.5%) | 136 of 138 (98.6%) |
+| Llama 3.3 70B, few-shot | 104 of 106 (98.1%) | 24 of 27 (88.9%) | 42 of 47 (89.4%) | 130 of 138 (94.2%) |
+| Llama 3.3 70B, few-shot and chain of thought | 103 of 106 (97.2%) | 25 of 27 (92.6%) | 45 of 47 (95.7%) | 113 of 138 (81.9%) |
+| Qwen 2.5 72B, zero-shot | 92 of 106 (86.8%) | 26 of 27 (96.3%) | 41 of 47 (87.2%) | 132 of 138 (95.7%) |
+| Qwen 2.5 72B, chain of thought | 97 of 106 (91.5%) | 25 of 27 (92.6%) | 40 of 47 (85.1%) | 129 of 138 (93.5%) |
+| Qwen 2.5 72B, few-shot | 103 of 106 (97.2%) | 24 of 27 (88.9%) | 44 of 47 (93.6%) | 120 of 138 (87.0%) |
+| Qwen 2.5 72B, few-shot and chain of thought | 103 of 106 (97.2%) | 23 of 27 (85.2%) | 44 of 47 (93.6%) | 111 of 138 (80.4%) |
+
+These are the developer messages of the final test, because the study's graders scored no others. The 16 shown answered both questions in one call, as ours does. Their scores go from 0 to 4 and are the average of three gradings, while ours is a single yes or no. We count an average above 2 as a yes.
+
+### Cost
+
+- Per grading: 7.76 Neurons, for 850 tokens in and 12 out on average
+- Per grading of a code change of up to 1,500 characters: 5.33 Neurons
+- The main experiment's 3,600 messages and gradings would then use about 22,234 Neurons, with 0.85 per message written, as in the noise test
+
 ## Wording, round 1
 
 Not finished: 7 of 266 messages graded.
