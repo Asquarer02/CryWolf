@@ -49,7 +49,7 @@ async function report(
 prompt: prompt.md
 cases: cases.yml
 model: { base_url: "https://writer.example/v1", name: writer }
-grader: { base_url: "${provider.baseUrl}", name: the-grader, max_tokens: 1500 }
+grader: { base_url: "${provider.baseUrl}", name: the-grader, max_tokens: 1500, extra_body: { top_k: 5 } }
 `,
   );
   await writeFile(
@@ -97,6 +97,7 @@ test("agreement is reported separately for yes and no, for each question", async
   expect(received[0]?.body).toMatchObject({
     model: "the-grader",
     max_tokens: 1500,
+    top_k: 5,
   });
 });
 

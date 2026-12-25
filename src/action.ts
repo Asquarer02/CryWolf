@@ -426,6 +426,7 @@ function prepare(
         baseUrl: writerUrl,
         apiKey,
         model: config.model.name,
+        extraBody: config.model.extra_body,
       }),
       grader: grader && createModelClient(grader),
     },
@@ -471,7 +472,12 @@ function prepareGrader(
     );
   }
   runner.setSecret(apiKey);
-  return { baseUrl, apiKey, model: grader.name };
+  return {
+    baseUrl,
+    apiKey,
+    model: grader.name,
+    extraBody: grader.extra_body,
+  };
 }
 
 /** Logs a result and sets the check. */

@@ -52,6 +52,10 @@ export function answersKey(made: {
     runs,
     [writerUrl, model.name, model.max_tokens],
     graderUrl && [graderUrl, grader?.name, grader?.max_tokens],
+    // Only when used, so that answers saved before it existed still count.
+    ...(model.extra_body || grader?.extra_body
+      ? [[model.extra_body, grader?.extra_body]]
+      : []),
   ];
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }

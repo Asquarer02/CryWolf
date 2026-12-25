@@ -68,7 +68,8 @@ biggest_ok_drop: 10
 | `model.base_url`   | required | Any OpenAI-compatible address, without `/chat/completions`                                |
 | `model.name`       | required | The model name your provider expects                                                      |
 | `model.max_tokens` | none     | The longest answer to ask for. Without it, your provider's own limit applies              |
-| `grader`           | none     | The model that answers your [questions](#the-grader). Same three fields as `model`        |
+| `model.extra_body` | none     | Extra [settings for each request](#the-grader), for options that only some models have    |
+| `grader`           | none     | The model that answers your [questions](#the-grader). Same fields as `model`              |
 | `runs`             | 3        | How often each prompt answers each case                                                   |
 | `stop_early`       | false    | Skips the runs that are left once the [result is clear](#stopping-early)                  |
 | `max_calls`        | none     | A check that could need more [model calls](#model-calls) than this stops before the first |
@@ -125,6 +126,8 @@ grader:
   base_url: https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1
   name: "@cf/google/gemma-4-26b-a4b-it"
   max_tokens: 1500
+  extra_body: # optional, sent with every request as it is
+    chat_template_kwargs: { enable_thinking: false }
 ```
 
 ```yaml
@@ -146,7 +149,8 @@ grader:
 - **The grader sees** the input, the facts, the answer and the questions. It isn't told whether the old or the new prompt wrote the answer.
 - **An answer can try to talk the grader into a yes.** The grader is told to treat it as text to judge, but no model resists this every time.
 - **Replies must be a plain yes or no per question.** CryWolf asks up to three times. If the reply still can't be read, the grading has [failed](#when-calls-fail).
-- **`max_tokens`** needs room for models that reason before they reply. 1,500 was enough in our tests.
+- **`max_tokens`** needs room for models that reason before they reply. With Gemma 4's thinking on, 1,500 was not always enough in [our test](../lab/grader-test/README.md).
+- **Turn off a grader's thinking to save quota**, if its provider allows it. In the same test, that made Gemma 4 on Cloudflare about five times cheaper. The setting goes in `extra_body`, and its name differs between providers. Measure the grader [with your own labels](#can-you-trust-the-grader) afterwards.
 
 ### Can you trust the grader?
 
@@ -226,7 +230,7 @@ The limit also covers the calls to replace saved answers that no longer hold. If
 
 The old prompt is the same for every pull request, so its answers don't have to be made each time. When something is pushed to `main`, CryWolf saves the answers of the prompt there in GitHub's cache, and pull requests reuse them. If they are already saved, the push makes no calls. The comment says whether answers were reused.
 
-- **They are reused only for the same** prompt, cases, runs, model and grader, including their addresses and `max_tokens`. A pull request that changes any of these makes its own.
+- **They are reused only for the same** prompt, cases, runs, model and grader, including their addresses, `max_tokens` and `extra_body`. A pull request that changes any of these makes its own.
 - **Nothing breaks without them.** GitHub deletes a cache that nobody used for a week. The check then makes the answers itself and keeps them for later pushes to the same pull request. GitHub doesn't let other pull requests read those.
 - **Five old cases are rerun on each check**, once each and picked at random. If they [look different](statistics.md#do-saved-answers-still-hold) from the saved ones, all the old answers are made again.
 - **A check that [stops early](#stopping-early) saves nothing**, because it has only some of the runs. It can still reuse saved answers, and then compares as many old ones as new ones. Pushes to `main` always save every run, so set that up if you use `stop_early`.

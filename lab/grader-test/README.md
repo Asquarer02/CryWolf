@@ -2,7 +2,17 @@
 
 This is Part A of the experiment: does CryWolf's grader agree with people? The grader is Gemma 4 on Cloudflare. It answers three yes/no questions about each commit message, and we compare its answers with [the study's human ratings and our planted mistakes](../study-data/README.md).
 
-**It has not run on the real model yet.**
+**Gemma 4 narrowly missed the bar.** It ran on 25 December 2026, and each of the three questions had at least one group below 90%. What happens next is not decided yet.
+
+| Question                | Developer, "yes" | Developer, "no"        | AI, "yes"            | AI, "no"             |
+| ----------------------- | ---------------- | ---------------------- | -------------------- | -------------------- |
+| Says what changed       | 94.3%            | **85.2%** (23 of 27)   | 99.5%                | **87.8%** (36 of 41) |
+| Explains why            | 95.7%            | **89.9%** (124 of 138) | **82.8%** (24 of 29) | 93.5%                |
+| Avoids inventing things | 96.2%            | **87.7%** (93 of 106)  | 96.0%                | 98.0%                |
+
+The 95% interval of every group in bold includes 90%, so the test can't tell whether Gemma's true rate is above or below the bar. [note.md](note.md) has every number, the wording and the comparison with the study's own graders.
+
+**Thinking is turned off.** With it on, Gemma used about 41 Neurons a grading and sometimes ran out of room to answer. That is from seven gradings, too few to say whether thinking makes it more accurate. With it off, the final test cost 7.76.
 
 ## Running it
 
@@ -14,7 +24,7 @@ You need `labelled.json` from [`npm run study-data`](../study-data/README.md) an
 | Run the final test on the other 300          | `npm run grader-test -- final`   | 819      |
 | Rebuild every number, without any calls      | `npm run grader-test`            | 0        |
 
-At about 8 Neurons each, a guess from a few test calls, that is 2,100 and 6,600 of Cloudflare's 10,000 free Neurons a day. Each start prints an estimate first, using the measured cost once there is one.
+At about 8 Neurons each, that is 2,100 and 6,600 of Cloudflare's 10,000 free Neurons a day. Each start prints an estimate first, using the measured cost once there is one.
 
 - **Resuming:** each grading is saved as it arrives. The command stops when the daily quota is used up, or at the first call that still fails after retries. It also stops after 8 refusals in a row, or if the provider doesn't report what a call cost. Start it again to continue.
 - **Limit:** one start stops at 9,000 Neurons. Change that with `--max-neurons <number>`, for example to try a few gradings first.

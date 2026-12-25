@@ -23,6 +23,9 @@ const NOT_AN_ADDRESS =
 const isAddress = (value: string) =>
   z.url({ protocol: /^https?$/ }).safeParse(value).success;
 
+/** CryWolf sets these itself, or could not read the reply if they changed. */
+const RESERVED = ["model", "messages", "max_tokens", "stream"];
+
 const modelSchema = z.strictObject({
   base_url: text.refine(
     // One with a variable can only be judged once that is filled in.
@@ -31,6 +34,15 @@ const modelSchema = z.strictObject({
   ),
   name: text,
   max_tokens: z.int().min(1).optional(),
+  /** Added to every request as it is, for settings that only some models have. */
+  extra_body: z
+    .record(text, z.json())
+    .superRefine((body, context) => {
+      for (const key of RESERVED.filter((name) => name in body)) {
+        context.addIssue(`can't set ${key}`);
+      }
+    })
+    .optional(),
 });
 
 const yesOrNo = z
