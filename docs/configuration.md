@@ -275,14 +275,18 @@ This needs Node 24. It makes no model calls and needs no key or config. The limi
 - **Use `--no-cache`.** Otherwise Promptfoo can repeat a saved answer instead of asking for a new one.
 - **In CI, set `PROMPTFOO_FAILED_TEST_EXIT_CODE=0`** for the two Promptfoo runs. Otherwise a single failed test stops the job before CryWolf can look.
 - **Use the same `--repeat` for both files.** Repeats of a test count as one case. If one file has fewer results for a test, the rest are missing answers.
-- **A test is the same in both files** if its vars, assertions, threshold and options are. Its description and place don't matter. Tests found in only one file are listed and left out.
+- **A test is the same in both files** if its vars, assertions, threshold, options and own `provider` are. Its description and place don't matter. Tests found in only one file are listed and left out.
 - **Each file needs one prompt and one model.** If your config has several, run one at a time with `--filter-prompts` and `--filter-providers`. Both files must name the same model. If the `providers` in your Promptfoo config changed, such as the temperature, CryWolf warns you. It can't see changes in a file that the config only points to.
 - **Errors are not failed answers.** An answer that never came, or that a grading model couldn't judge, is treated [as in the action](#when-calls-fail). Over 20% of them gives Incomplete.
 
 ### Supported versions
 
-CryWolf reads version 3 of Promptfoo's JSON results. We tried it on files from Promptfoo 0.113.0, 0.120.27, 0.121.10, 0.121.11 and 0.128.0, all made with stand-ins for the models. Other formats, such as CSV, YAML and JSONL, give an error.
+CryWolf reads version 3 of Promptfoo's JSON results. We tried it on files from Promptfoo 0.113.0, 0.120.27, 0.121.10, 0.121.11 and 0.123.1 to 0.128.0, all made with stand-ins for the models. Other formats, such as CSV, YAML and JSONL, give an error.
 
-Use 0.121.10 or later if a model grades your answers, as with `llm-rubric`. Older versions write a failed grading call like a "no", so CryWolf counts it as a failed answer, and warns you that it might.
+**Use 0.124.0 or later if a model grades your answers.** Older versions write some failed grading calls like a "no", so CryWolf counts them as failed answers, and warns you that it might. Before 0.121.10 that goes for all of them, and after that still for some assertions, such as `factuality`.
 
-Promptfoo doesn't mark a failed embedding call in `similar`, so CryWolf recognises it by the reason in the file. It can't do that when `similar` has a list of values. Then a failed call counts as a failed answer.
+Three limits remain in newer versions too:
+
+- Promptfoo doesn't mark errors in `similar`, `context-faithfulness` and `webhook`. CryWolf recognises them by the reason in the file, but not when `similar` has a list of values. Then a failed call counts as a failed answer.
+- The file doesn't say when a test uses `assertScoringFunction`. So CryWolf can't notice that you changed it, and if a grading call also failed, it may count a failed assertion as a failed answer.
+- A `javascript` or `python` assertion that calls a model itself has to handle its own errors.

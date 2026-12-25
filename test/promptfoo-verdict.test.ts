@@ -38,14 +38,14 @@ test("two real Promptfoo files get a verdict", async () => {
   expect(output).not.toContain("WARNING");
 });
 
-/** Assertion results, as Promptfoo 0.121.10 and later write them. */
+/** Assertion results, as Promptfoo 0.124.0 and later write them. */
 const YES = { pass: true, assertion: { type: "contains" } };
 const NO = { pass: false, assertion: { type: "contains" } };
-const JUDGE_YES = { pass: true, assertion: { type: "llm-rubric" } };
-const JUDGE_NO = { pass: false, assertion: { type: "llm-rubric" } };
-const JUDGE_DOWN = {
+const GRADER_YES = { pass: true, assertion: { type: "llm-rubric" } };
+const GRADER_NO = { pass: false, assertion: { type: "llm-rubric" } };
+const GRADER_DOWN = {
   pass: false,
-  reason: "judge is down",
+  reason: "grader is down",
   assertion: { type: "llm-rubric" },
   metadata: { graderError: true },
 };
@@ -169,24 +169,24 @@ test("too many provider errors give Incomplete and no pass rates", async () => {
   expect(output).not.toContain("passed:");
 });
 
-test("an answer that Promptfoo's judge could not grade doesn't lower the pass rate", async () => {
-  const good = [YES, JUDGE_YES];
+test("an answer that Promptfoo's grader could not grade doesn't lower the pass rate", async () => {
+  const good = [YES, GRADER_YES];
   const { output } = await compare(tests(10, [good, good]), [
     ...tests(8, [good, good]),
-    // Code already failed the first answer, so the judge's error is no excuse.
+    // Code already failed the first answer, so the grader's error is no excuse.
     {
       name: "Test 9",
       runs: [
-        [NO, JUDGE_DOWN],
-        [YES, JUDGE_YES],
+        [NO, GRADER_DOWN],
+        [YES, GRADER_YES],
       ],
     },
     // Unknown, so it counts as the other answer to this test.
     {
       name: "Test 10",
       runs: [
-        [YES, JUDGE_DOWN],
-        [YES, JUDGE_NO],
+        [YES, GRADER_DOWN],
+        [YES, GRADER_NO],
       ],
     },
   ]);
@@ -194,7 +194,7 @@ test("an answer that Promptfoo's judge could not grade doesn't lower the pass ra
   // Eight tests with both, one with half, one with none: 8.5 of 10.
   expect(output).toContain("New prompt passed: 85%");
   expect(output).toContain("new.json: 1 of 20 answers are missing");
-  expect(output).toContain("1 time: judge is down");
+  expect(output).toContain("1 time: grader is down");
 });
 
 /** Promptfoo lists what is in a set again after the set. */
@@ -203,16 +203,16 @@ function set(pass: boolean, ...parts: object[]) {
 }
 
 test.each([
-  ["the test", { threshold: 0.7 }, [NO, JUDGE_DOWN]],
+  ["the test", { threshold: 0.7 }, [NO, GRADER_DOWN]],
   [
     "a set of assertions",
     { assert: [{ type: "assert-set", threshold: 0.5 }] },
-    set(false, NO, JUDGE_DOWN),
+    set(false, NO, GRADER_DOWN),
   ],
   [
     "the test's own scoring",
     { assertScoringFunction: "file://score.js" },
-    [NO, JUDGE_DOWN],
+    [NO, GRADER_DOWN],
   ],
 ])(
   "with a threshold in %s, one failed assertion doesn't decide the answer",
@@ -222,8 +222,8 @@ test.each([
       { name: "Scored", runs, testCase },
     ];
     const { output } = await compare(
-      judged([YES, JUDGE_YES], [YES, JUDGE_YES]),
-      judged(unknown, [YES, JUDGE_YES]),
+      judged([YES, GRADER_YES], [YES, GRADER_YES]),
+      judged(unknown, [YES, GRADER_YES]),
     );
 
     expect(output).toContain("New prompt passed: 100%");
@@ -234,8 +234,8 @@ test.each([
 test("without a threshold, a failure in a set decides the answer", async () => {
   const testCase = { assert: [{ type: "assert-set" }] };
   const { output } = await compare(
-    [{ name: "A", runs: [set(true, YES, JUDGE_YES)], testCase }],
-    [{ name: "A", runs: [set(false, NO, JUDGE_DOWN)], testCase }],
+    [{ name: "A", runs: [set(true, YES, GRADER_YES)], testCase }],
+    [{ name: "A", runs: [set(false, NO, GRADER_DOWN)], testCase }],
   );
 
   expect(output).toContain("New prompt passed: 0%");
@@ -263,7 +263,9 @@ test("a file with far fewer repeats than the other gives Incomplete", async () =
 
   expect(check).toBe("warn");
   expect(output).toContain("Incomplete: ");
-  expect(output).toContain("200 times: not in the file");
+  expect(output).toContain(
+    "200 times: not in the file. Use the same --repeat for both files",
+  );
 });
 
 test("a set's threshold doesn't excuse a failure outside the set", async () => {
@@ -271,33 +273,33 @@ test("a set's threshold doesn't excuse a failure outside the set", async () => {
     assert: [{ type: "assert-set", threshold: 0.5 }, { type: "equals" }],
   };
   const { output } = await compare(
-    [{ name: "A", runs: [[...set(true, YES, JUDGE_YES), YES]], testCase }],
-    [{ name: "A", runs: [[...set(true, YES, JUDGE_DOWN), NO]], testCase }],
+    [{ name: "A", runs: [[...set(true, YES, GRADER_YES), YES]], testCase }],
+    [{ name: "A", runs: [[...set(true, YES, GRADER_DOWN), NO]], testCase }],
   );
 
   expect(output).toContain("New prompt passed: 0%");
   expect(output).not.toContain("are missing");
 });
 
-test("a judge's error on an assertion without weight changes nothing", async () => {
+test("a grader's error on an assertion without weight changes nothing", async () => {
   // Promptfoo always passes an assertion with a weight of 0.
-  const ignored = { ...JUDGE_DOWN, pass: true };
+  const ignored = { ...GRADER_DOWN, pass: true };
   const { output } = await compare(
-    tests(9, [[YES, JUDGE_YES]]),
-    tests(9, [[JUDGE_NO, ignored]]),
+    tests(9, [[YES, GRADER_YES]]),
+    tests(9, [[GRADER_NO, ignored]]),
   );
 
   expect(output).toContain("New prompt passed: 0%");
   expect(output).not.toContain("are missing");
 });
 
-test("with a threshold, a judge's error is unknown even if the answer passed", async () => {
+test("with a threshold, a grader's error is unknown even if the answer passed", async () => {
   // Keeping only the passes would make the prompt look better than it is.
-  const passed = { ...row({ name: "A", runs: [] }, [YES, JUDGE_DOWN]) };
+  const passed = { ...row({ name: "A", runs: [] }, [YES, GRADER_DOWN]) };
   const rows = [
     { ...passed, success: true, failureReason: 0 },
-    row({ name: "A", runs: [] }, [YES, JUDGE_YES]),
-    ...Array(4).fill(row({ name: "A", runs: [] }, [YES, JUDGE_NO])),
+    row({ name: "A", runs: [] }, [YES, GRADER_YES]),
+    ...Array(4).fill(row({ name: "A", runs: [] }, [YES, GRADER_NO])),
   ].map((r) => ({ ...r, testCase: { ...r.testCase, threshold: 0.5 } }));
   const file = { results: { version: 3, results: rows } };
   const { output } = await compare(file, file);
@@ -306,59 +308,105 @@ test("with a threshold, a judge's error is unknown even if the answer passed", a
   expect(output).toContain("new.json: 1 of 6 answers are missing");
 });
 
-test("a person's rating in Promptfoo counts, whatever the judge did", async () => {
+test("a person's rating in Promptfoo counts, whatever the grader did", async () => {
   const human = { pass: false, assertion: { type: "human" } };
   const ratedGood = {
     ...row({ name: "Test 9", runs: [] }, [
-      JUDGE_DOWN,
+      GRADER_DOWN,
       { ...human, pass: true },
     ]),
     success: true,
     failureReason: 0,
   };
-  const file = resultsFile(tests(8, [[YES, JUDGE_DOWN, human]]));
+  const file = resultsFile(tests(8, [[YES, GRADER_DOWN, human]]));
   file.results.results.push(ratedGood);
-  const { output } = await compare(tests(9, [[YES, JUDGE_YES]]), file);
+  const { output } = await compare(tests(9, [[YES, GRADER_YES]]), file);
 
   expect(output).toContain("New prompt passed: 11.1%");
   expect(output).not.toContain("are missing");
 });
 
-test("an embedding error is no failure, though Promptfoo doesn't mark it", async () => {
-  const similar = (pass: boolean, reason: string) => [
-    { pass, reason, assertion: { type: "similar" } },
-  ];
-  const close = similar(true, "Assertion passed");
-  const { output } = await compare(tests(10, [close]), [
-    ...tests(8, [close]),
-    {
-      name: "Test 9",
-      runs: [similar(false, "Similarity 0.41 is less than threshold 0.8")],
-    },
-    { name: "Test 10", runs: [similar(false, "400 embedder is down")] },
-  ]);
+test.each([
+  ["similar", "Similarity 0.41 is less than threshold 0.8", "400 is down"],
+  ["not-similar", "Similarity 0.9 is greater than threshold 0.8", "400 down"],
+  ["similar:euclidean", "Distance 0.9 is greater than threshold 0.8", "400"],
+  ["context-faithfulness", "Faithfulness 0.20 is < 0.5", "400 is down"],
+  ["webhook", "Webhook returned false", "Webhook error: 400"],
+  ["webhook", "Too rude", "Webhook error: 400"],
+])(
+  "an error in %s is no failure, though Promptfoo doesn't mark it",
+  async (type, no, error) => {
+    const result = (pass: boolean, reason: string) => [
+      { pass, reason, assertion: { type } },
+    ];
+    const yes = result(true, "Assertion passed");
+    const { output } = await compare(tests(10, [yes]), [
+      ...tests(8, [yes]),
+      { name: "Test 9", runs: [result(false, no)] },
+      { name: "Test 10", runs: [result(false, error)] },
+    ]);
 
-  expect(output).toContain(
-    "1 of 10 answers are missing or could not be graded",
-  );
-  expect(output).toContain("1 time: 400 embedder is down");
-  // Eight passes, one failure, and one that counts as the average of those.
-  expect(output).toContain("New prompt passed: 88.9%");
-});
+    expect(output).toContain(
+      "1 of 10 answers are missing or could not be graded",
+    );
+    expect(output).toContain(`1 time: ${error}`);
+    // Eight passes, one failure, and one that counts as the average of those.
+    expect(output).toContain("New prompt passed: 88.9%");
+  },
+);
 
 test("what a test remembers from earlier answers doesn't make it another test", async () => {
-  // Promptfoo 0.113 writes earlier answers into the vars.
-  const memory = (answer: string) => ({
-    vars: { input: "A", _conversation: [{ output: answer }], saved: answer },
-    options: { storeOutputAs: "saved" },
-  });
-  const { output } = await compare(
-    [{ name: "A", runs: ["pass"], testCase: memory("one") }],
-    [{ name: "A", runs: ["pass"], testCase: memory("two") }],
-  );
+  // Up to at least 0.119.14, Promptfoo writes earlier answers into the vars.
+  const remembering = (answer: string) =>
+    resultsFile(
+      [
+        {
+          name: "A",
+          runs: ["pass"],
+          testCase: {
+            vars: { a: 1, _conversation: [{ output: answer }], saved: answer },
+            options: { storeOutputAs: "saved" },
+          },
+        },
+      ],
+      {},
+      { metadata: { promptfooVersion: "0.119.14" } },
+    );
+  const { output } = await compare(remembering("one"), remembering("two"));
 
   expect(output).toContain("Tests in both files: 1,");
   expect(output).not.toContain("only in");
+});
+
+test("a var that shares its name with a stored answer still tells tests apart", async () => {
+  const given = ["one", "two"].map((summary) => ({
+    name: summary,
+    runs: ["pass" as const],
+    testCase: { vars: { summary } },
+  }));
+  const storing = {
+    name: "Stores",
+    runs: ["pass" as const],
+    testCase: { options: { storeOutputAs: "summary" } },
+  };
+  const { output } = await compare([...given, storing], [...given, storing]);
+
+  expect(output).toContain("Tests in both files: 3,");
+});
+
+test("tests that name another model are other tests", async () => {
+  // Promptfoo uses a test's own provider, but writes the config's to the row.
+  const using = (id: string) => ({ testCase: { provider: { id } } });
+  const strong = { name: "A", runs: ["pass" as const], ...using("strong") };
+  const weak = { name: "A", runs: ["fail" as const], ...using("weak") };
+  const oneFile = [strong, weak];
+
+  expect((await compare([strong], [weak])).failure).toContain(
+    "have no test in common",
+  );
+  expect((await compare(oneFile, oneFile)).output).toContain(
+    "Tests in both files: 2, run up to 1 time each.",
+  );
 });
 
 test("changed provider settings come with a warning", async () => {
@@ -382,8 +430,8 @@ test("changed provider settings come with a warning", async () => {
 test("a threshold inside one assertion doesn't excuse its failure", async () => {
   const testCase = { assert: [{ type: "similar", threshold: 0.8 }] };
   const { output } = await compare(
-    [{ name: "Similar", runs: [[YES, JUDGE_YES]], testCase }],
-    [{ name: "Similar", runs: [[NO, JUDGE_DOWN]], testCase }],
+    [{ name: "Similar", runs: [[YES, GRADER_YES]], testCase }],
+    [{ name: "Similar", runs: [[NO, GRADER_DOWN]], testCase }],
   );
 
   expect(output).toContain("New prompt passed: 0%");
@@ -436,6 +484,7 @@ test.each([
   ["assertions", { assert: [{ type: "contains", value: "a" }] }],
   ["threshold", { threshold: 0.5 }],
   ["options", { options: { transform: "output.trim()" } }],
+  ["provider", { provider: "another-model" }],
 ])(
   "a test whose %s changed is no longer the same test",
   async (_, testCase) => {
@@ -480,19 +529,19 @@ test("the limit can be set", async () => {
   );
 });
 
-test("files older than 0.121.10 come with a warning about judge errors", async () => {
+test("files older than 0.124.0 come with a warning about grading errors", async () => {
   const from = (promptfooVersion: string) =>
     resultsFile(tests(9, ["pass"]), {}, { metadata: { promptfooVersion } });
-  const { output } = await compare(from("0.121.9"), from("0.121.10"));
+  const { output } = await compare(from("0.123.1"), from("0.124.0"));
   // 0.113 didn't write its version.
   const unnamed = resultsFile(tests(9, ["pass"]), {}, { metadata: undefined });
 
   expect(output).toContain(
-    "WARNING: old.json was made by a Promptfoo older than 0.121.10",
+    "WARNING: old.json was made by a Promptfoo older than 0.124.0",
   );
   expect(output).not.toContain("WARNING: new.json");
   expect((await compare(unnamed, unnamed)).output).toContain(
-    "WARNING: new.json was made by a Promptfoo older than 0.121.10",
+    "WARNING: new.json was made by a Promptfoo older than 0.124.0",
   );
 });
 
@@ -544,7 +593,7 @@ test.each([
   [
     "no test in common",
     resultsFile(tests(9, ["pass"], "Other")),
-    "old.json and new.json have no test in common. A test is the same if its vars, assertions, threshold and options are.",
+    "old.json and new.json have no test in common. A test is the same if its vars, assertions, threshold, options and own provider are.",
   ],
 ])("a file with %s gives a clear error", async (_, file, message) => {
   const { failure, output } = await compare(GOOD, file);

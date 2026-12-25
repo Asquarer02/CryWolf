@@ -1,17 +1,12 @@
 import { parseArgs } from "node:util";
-import { type Judged, runResults } from "./core/answers.ts";
+import { changedCases, type Judged, runResults } from "./core/answers.ts";
 import { MOST_MISSING_SHARE } from "./core/comparison.ts";
 import { ConfigError } from "./core/config.ts";
+import { decideVerdict, type RunResult, type Verdict } from "./core/verdict.ts";
 import {
-  decideVerdict,
-  mean,
-  type RunResult,
-  type Verdict,
-} from "./core/verdict.ts";
-import {
-  failedJudges,
+  failedGraders,
   judgeRow,
-  MARKS_JUDGE_ERRORS,
+  MARKS_GRADER_ERRORS,
   type PromptfooResults,
   type PromptfooTest,
   parsePromptfoo,
@@ -64,7 +59,7 @@ export async function judgePromptfoo(
   });
   if (shared.length === 0) {
     throw new ConfigError(
-      `${oldFile} and ${newFile} have no test in common. A test is the same if its vars, assertions, threshold and options are.`,
+      `${oldFile} and ${newFile} have no test in common. A test is the same if its vars, assertions, threshold, options and own provider are.`,
     );
   }
   const { verdict, before, after, repeats, planned } = compare(shared, limit);
@@ -91,8 +86,8 @@ export async function judgePromptfoo(
       "\nWARNING: the providers in the two Promptfoo configs differ, so the prompt may not be the only thing that changed.",
     );
   }
-  if (!old.marksJudgeErrors) warnAboutJudgeErrors(oldFile, log);
-  if (!now.marksJudgeErrors) warnAboutJudgeErrors(newFile, log);
+  if (!old.marksGraderErrors) warnAboutGraderErrors(oldFile, log);
+  if (!now.marksGraderErrors) warnAboutGraderErrors(newFile, log);
   return verdict.check;
 }
 
@@ -112,14 +107,14 @@ interface SharedTest {
 function compare(tests: SharedTest[], limit: number) {
   const old = tests.map((test) => test.old.rows);
   const now = tests.map((test) => test.new.rows);
-  const judges = failedJudges([...old, ...now].flat());
+  const graders = failedGraders([...old, ...now].flat());
   // Both files should have as many results, so any that one lacks are missing.
   const repeats = tests.map((_, n) =>
     Math.max(old[n]?.length ?? 0, now[n]?.length ?? 0),
   );
   const planned = repeats.reduce((sum, count) => sum + count, 0);
-  const before = judgeSide(old, judges, planned);
-  const after = judgeSide(now, judges, planned);
+  const before = judgeSide(old, graders, planned);
+  const after = judgeSide(now, graders, planned);
   const verdict = decideVerdict(
     tests.map((_, n) => ({
       old: before.results?.[n] ?? [],
@@ -145,11 +140,15 @@ interface Side {
   lost: string[];
 }
 
-function judgeSide(tests: Row[][], judges: Set<string>, planned: number): Side {
+function judgeSide(
+  tests: Row[][],
+  graders: Set<string>,
+  planned: number,
+): Side {
   const lost: string[] = [];
   const runs = tests.map((rows) =>
     rows.flatMap((row) => {
-      const run = judgeRow(row, judges);
+      const run = judgeRow(row, graders);
       if (!run || run.grade === "failed") {
         lost.push(whyLost(row));
       }
@@ -157,7 +156,11 @@ function judgeSide(tests: Row[][], judges: Set<string>, planned: number): Side {
     }),
   );
   const absent = planned - tests.flat().length;
-  lost.push(...Array(absent).fill("not in the file"));
+  lost.push(
+    ...Array(absent).fill(
+      "not in the file. Use the same --repeat for both files",
+    ),
+  );
   return { runs, results: runResults(runs), lost };
 }
 
@@ -168,22 +171,16 @@ function describeChanges(
   after: Side,
   log: Log,
 ): void {
-  const passShare = ({ results }: Side, n: number) =>
-    mean((results?.[n] ?? []).map(Number));
-  const changed = tests
-    .map(({ name }, n) => ({
-      line: `  ${clean(name)}: passed ${countPassed(before.runs[n] ?? [])} before, ${countPassed(after.runs[n] ?? [])} now`,
-      change: passShare(after, n) - passShare(before, n),
-    }))
-    // A test with no answers on one side has no change to show.
-    .filter(({ change }) => Math.abs(change) > 1e-9)
-    .sort((a, b) => a.change - b.change);
+  const changed = changedCases(before.results, after.results).map(
+    ({ index: n }) =>
+      `  ${clean(tests[n]?.name ?? "")}: passed ${countPassed(before.runs[n] ?? [])} before, ${countPassed(after.runs[n] ?? [])} now`,
+  );
   if (changed.length === 0) {
     log("\nNo test changed.");
     return;
   }
   log(
-    `\n${changed.length} of ${counted(tests.length, "test")} changed:\n${changed.map(({ line }) => line).join("\n")}`,
+    `\n${changed.length} of ${counted(tests.length, "test")} changed:\n${changed.join("\n")}`,
   );
 }
 
@@ -202,9 +199,9 @@ function describeUnshared(
   for (const [, { name }] of unshared) log(`  ${clean(name)}`);
 }
 
-function warnAboutJudgeErrors(file: string, log: Log): void {
+function warnAboutGraderErrors(file: string, log: Log): void {
   log(
-    `\nWARNING: ${file} was made by a Promptfoo older than ${MARKS_JUDGE_ERRORS}, which doesn't mark the errors of a model that grades, such as in llm-rubric. If any of its calls failed, those answers count as failed here.`,
+    `\nWARNING: ${file} was made by a Promptfoo older than ${MARKS_GRADER_ERRORS}, which doesn't mark every failed call to a model that grades answers. If any of those calls failed, their answers may count as failed here.`,
   );
 }
 

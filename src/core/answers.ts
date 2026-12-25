@@ -52,6 +52,25 @@ export function runResults(cases: Judged[][]): RunResult[][] | undefined {
   return results;
 }
 
+/** The cases whose pass rate changed, the biggest drops first, then the gains. */
+export function changedCases(
+  old: RunResult[][] | undefined,
+  now: RunResult[][] | undefined,
+): { index: number; change: number }[] {
+  const passShare = (results: RunResult[] | undefined) =>
+    mean((results ?? []).map(Number));
+  return (
+    (now ?? [])
+      .map((results, index) => ({
+        index,
+        change: passShare(results) - passShare(old?.[index]),
+      }))
+      // A case with no answers on one side has no change to show.
+      .filter(({ change }) => Math.abs(change) > 1e-9)
+      .sort((a, b) => a.change - b.change)
+  );
+}
+
 /** Undefined when no run was graded. */
 function yesShare(runs: Judged[]): number | undefined {
   const grades = runs.flatMap(({ grade }) =>
