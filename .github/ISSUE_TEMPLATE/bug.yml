@@ -15,10 +15,8 @@ body:
     id: version
     attributes:
       label: Version
-      description: The first line of the log names it.
+      description: The first line of the log names it. Leave it empty for the website.
       placeholder: "1.0.0"
-    validations:
-      required: true
   - type: dropdown
     id: part
     attributes:
