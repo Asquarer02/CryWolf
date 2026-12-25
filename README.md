@@ -207,9 +207,9 @@ The two differ in smaller checks. We drew many checks of 50 code changes from th
 
 So a fail from CryWolf is more trustworthy, but it misses more small breaks. [The main experiment](lab/experiment/README.md) has every number, and a harmless-looking rewording that got worse.
 
-**These are first results, and they could change.** They cover one prompt, one writing model and one grader, and the table reuses the same few runs. We still have to read a sample of the answers ourselves.
+**Don't read these as general rates.** They cover one prompt, one writing model and one grader, and the table reuses the same few runs.
 
-**The grader makes mistakes too.** Gemma 4 alone decided which messages passed. We compared it with people's ratings, and wanted at least 90% agreement in every group. It passed on spotting the invented claims that we planted, but missed on "says what changed": it caught only 21 of 27 vague messages written by developers. We used it anyway, because it caught 37 of 41 written by AI, as in the experiment. [The grader test](lab/grader-test/README.md) has the details.
+**The grader makes mistakes too.** Gemma 4 alone decided which messages passed. We compared it with people's ratings, and wanted at least 90% agreement in every group. It passed on spotting the invented claims that we planted, but missed on "says what changed": it caught only 21 of 27 vague messages written by developers. We used it anyway, because it caught 37 of 41 written by AI, as in the experiment. The project's owner also read 20 of the experiment's answers, picked to show passes and fails and not at random. Gemma was too lenient on four of them, which doesn't change the results. [The grader test](lab/grader-test/README.md) has the details.
 
 ## How many cases do you need?
 
