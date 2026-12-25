@@ -56,15 +56,17 @@ You need `labelled.json` from [`npm run study-data`](../study-data/README.md), t
 
 | Step                                    | Command                           | Answers | Neurons, about |
 | --------------------------------------- | --------------------------------- | ------- | -------------- |
-| Rehearse                                | `npm run experiment -- rehearsal` | 280     | 2,500          |
-| Run it                                  | `npm run experiment -- main`      | 3,600   | 31,900         |
+| Rehearse                                | `npm run experiment -- rehearsal` | 280     | 1,800          |
+| Run it                                  | `npm run experiment -- main`      | 3,600   | 22,700         |
 | Write about 20 answers for you to read  | `npm run experiment -- read`      | 0       | 0              |
 | Rebuild every number, without any calls | `npm run experiment`              | 0       | 0              |
 
-That is about four days of Cloudflare's free 10,000 Neurons a day. It assumes 0.85 per message, as in the noise test, and 8 per grading, a guess from a few test calls. Each start prints a new estimate from the measured cost. If the grader test ends with Qwen 3.8 27B instead of Gemma, at about 84 Neurons a grading, the total is about 330,000. That is over a month of free quota, so the design would have to shrink first.
+The estimate uses 0.85 Neurons per message, as in the noise test, and 5.45 per grading of a short code change, as in the grader test. Cloudflare's plan includes 10,000 Neurons a day and charges $0.011 per 1,000 after that, so the whole experiment costs less than $0.30. Each start prints a new estimate from the measured cost.
 
-- **Resuming:** each reply is saved as it arrives. The command stops when the daily quota is used up, or at the first call that still fails after retries. It also stops when writing or grading fails 8 times in a row on at least three different code changes, or if the provider doesn't report what a call cost. Start it again to continue.
-- **Limit:** one start stops at 9,000 Neurons. Change that with `--max-neurons <number>`. It doesn't know about earlier starts on the same day, but the free plan refuses calls over its quota, so nothing is charged.
+The grader gets the same settings as in the grader test. Gemma's thinking is off, because a grading costs about five times as much with it on. If the grader test ends with another model, check its cost first: Qwen 3.8 27B took about 84 Neurons a grading, or 330,000 in total.
+
+- **Resuming:** each reply is saved as it arrives. The command stops at the first call that still fails after retries, as it does when a quota is used up. It also stops when writing or grading fails 8 times in a row on at least three different code changes, or if the provider doesn't report what a call cost. Start it again to continue.
+- **Limit:** the experiment stops at 40,000 Neurons in total, or $0.44, counting every earlier start, the rehearsal and all rounds. Change that with `--max-neurons <number>`.
 - **One commit:** a run records the commit it started from, and refuses to go on if the code in `src/` or `lab/` or a dependency has changed. Run it in its own copy, made with `git worktree add <folder> <commit>`, so that other work can go on. Committing the results is fine.
 - **One model:** it stops if a model returns another name than before, because the answers could no longer be compared. The names must also match the rehearsal's, and the grader test's.
 - **Failed calls:** if a reply can't be used, or the provider refuses one request, it is tried up to three times. Then it is left out and counted in the note, never as a failed answer. Tries made while the provider failed on everything don't count.

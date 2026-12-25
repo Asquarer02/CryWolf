@@ -536,6 +536,18 @@ test("the main experiment's quota is worked out from the measured cost", async (
   expect(note).toContain("39,060 Neurons");
 });
 
+test("the settled grader keeps the settings it was tested with", async () => {
+  const { run, studyData, outDir } = await setUp();
+  const extraBody = { chat_template_kwargs: { enable_thinking: false } };
+  const rounds = [{ ...ROUND, extraBody }];
+  await run({ rounds });
+  await run({ rounds, use: "final" });
+
+  expect(await readSettledGrader({ rounds, studyData, outDir })).toMatchObject({
+    extraBody,
+  });
+});
+
 test("only a finished final test settles the grader, and only for questions that passed", async () => {
   const { run, studyData, outDir } = await setUp({
     set: studySet(

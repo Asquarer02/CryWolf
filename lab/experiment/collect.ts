@@ -32,7 +32,10 @@ const ENOUGH_ON_ONE_CASE = 4;
 export interface CollectOptions {
   baseUrl: string;
   apiKey: string;
-  /** The most to use in one start. Calls already under way can pass it. */
+  /**
+   * The most to use in all, counting every earlier start and round. Calls
+   * already under way can pass it.
+   */
   maxNeurons: number;
   log: (line: string) => void;
 }
@@ -65,14 +68,20 @@ export async function collectAnswers(
   saved: SavedRun,
   messages: SavedMessages,
   diffs: Map<string, string>,
+  usedBefore: number,
   { baseUrl, apiKey, maxNeurons, log }: CollectOptions,
 ): Promise<void> {
   const { settings } = saved;
   const writer = createModelClient({ baseUrl, apiKey, model: settings.writer });
-  const grader = createModelClient({ baseUrl, apiKey, model: settings.grader });
+  const grader = createModelClient({
+    baseUrl,
+    apiKey,
+    model: settings.grader,
+    extraBody: settings.graderExtraBody,
+  });
   const prompts = new Map(settings.versions.map((v) => [v.id, v.prompt]));
 
-  let used = 0;
+  let used = usedBefore;
   let stopped = false;
   const stop = (reason: string) => {
     if (!stopped) log(`Stopped: ${reason}`);
@@ -146,7 +155,9 @@ export async function collectAnswers(
     });
     while (!stopped && triesUsed(place, step) < TRIES) {
       if (used >= maxNeurons) {
-        stop(`reached the limit of ${maxNeurons} Neurons for one start`);
+        stop(
+          `reached the limit of ${maxNeurons} Neurons for the whole experiment`,
+        );
         return;
       }
       try {

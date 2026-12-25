@@ -185,7 +185,17 @@ async function setUp({
       .map((line) => JSON.parse(line));
   const saved = (name: string) => readLines(outDir, name);
   const calls = () => provider.received.map(read);
-  return { run, note, saved, readLines, calls, repo, outDir, studyData };
+  return {
+    run,
+    note,
+    saved,
+    readLines,
+    received: provider.received,
+    calls,
+    repo,
+    outDir,
+    studyData,
+  };
 }
 
 /** What each saved outcome of one kind is about. */
@@ -320,11 +330,50 @@ test("one start stops at the Neurons it may use, and says what is left", async (
   const first = await run("rehearsal", { maxNeurons: 45 });
 
   expect(first.finished).toBe(false);
-  expect(first.output).toContain("40 of 40 answers left, about 354 Neurons");
-  expect(first.output).toContain("limit of 45 Neurons");
+  expect(first.output).toContain("40 of 40 answers left, about 252 Neurons");
+  expect(first.output).toContain(
+    "limit of 45 Neurons for the whole experiment",
+  );
   // Five answers of 9, plus the calls already under way.
   expect(calls().length).toBeLessThanOrEqual(18);
   expect((await run("rehearsal")).output).toContain("(measured)");
+});
+
+test("the limit on Neurons counts earlier starts and the rehearsal", async () => {
+  const { run, calls } = await setUp();
+  // 40 answers at 9 each.
+  await run("rehearsal", { maxNeurons: 200 });
+  await run("rehearsal", { maxNeurons: 400 });
+  expect(calls()).toHaveLength(80);
+
+  const { finished } = await run("main", { maxNeurons: 370 });
+
+  expect(finished).toBe(false);
+  // Two more answers make 378, plus the calls already under way.
+  expect(calls().length - 80).toBeLessThanOrEqual(8 + 4);
+  const before = calls().length;
+  await run("main", { maxNeurons: 370 });
+  expect(calls()).toHaveLength(before);
+});
+
+test("the grader gets the settings it was tested with, and the note shows them", async () => {
+  const { run, received, note } = await setUp();
+  const extraBody = { chat_template_kwargs: { enable_thinking: false } };
+  const tested = {
+    grader: GRADER,
+    extraBody,
+    model: "grader-name",
+    questions: { saysWhat: "What?", avoidsInventing: "True?" },
+  };
+  await run("rehearsal", { readGrader: async () => tested });
+
+  for (const { body } of received) {
+    if (body.model === GRADER) expect(body).toMatchObject(extraBody);
+    else expect(body).not.toHaveProperty("chat_template_kwargs");
+  }
+  expect(await note()).toContain('"enable_thinking":false');
+  // Without them, it is another grader.
+  await expect(run("main")).rejects.toThrow("other settings");
 });
 
 test("a run keeps to the commit it started from", async () => {
@@ -414,7 +463,7 @@ test("the main run can't use other instructions than the rehearsal", async () =>
       .join(""),
   );
 
-  await expect(run("main")).rejects.toThrow("other questions or instructions");
+  await expect(run("main")).rejects.toThrow("questions or instructions");
 });
 
 test("a crash while a run starts doesn't spoil its file", async () => {
