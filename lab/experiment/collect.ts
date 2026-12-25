@@ -1,0 +1,188 @@
+import { gradeAnswer } from "../../src/core/grader.ts";
+import {
+  createModelClient,
+  type ModelAnswer,
+  ModelCallError,
+  UnusableReplyError,
+} from "../../src/core/model-client.ts";
+import { runAll } from "../../src/core/run-all.ts";
+import { NEURONS_HEADER, neurons } from "../note-parts.ts";
+import {
+  type Failed,
+  keyOf,
+  type Place,
+  type SavedMessages,
+  type SavedRun,
+  type Step,
+  TRIES,
+} from "./saved.ts";
+
+const MAX_TOKENS = 1500;
+/**
+ * Much of this file repeats `collectGradings` in the grader test, which should
+ * not change just before its real run. Bring them together once both have run.
+ */
+
+/** Refusals of one request, such as one that is too long. Others affect them all. */
+const REFUSED = [400, 413, 422];
+/** With this many failures of one step in a row, the provider is the problem. */
+const TOO_MANY_FAILED = 8;
+
+export interface CollectOptions {
+  baseUrl: string;
+  apiKey: string;
+  /** The most to use in one start. Calls already under way can pass it. */
+  maxNeurons: number;
+  log: (line: string) => void;
+}
+
+/** Makes the calls that are missing, and stops when the provider can't go on. */
+export async function collectAnswers(
+  saved: SavedRun,
+  messages: SavedMessages,
+  diffs: Map<string, string>,
+  { baseUrl, apiKey, maxNeurons, log }: CollectOptions,
+): Promise<void> {
+  const { settings } = saved;
+  const writer = createModelClient({ baseUrl, apiKey, model: settings.writer });
+  const grader = createModelClient({ baseUrl, apiKey, model: settings.grader });
+  const prompts = new Map(settings.versions.map((v) => [v.id, v.prompt]));
+
+  let used = 0;
+  let stopped = false;
+  const stop = (reason: string) => {
+    if (!stopped) log(`Stopped: ${reason}`);
+    stopped = true;
+  };
+  /** Without the cost of each call, the limit on Neurons can't work. */
+  const spend = (call: { limits: Record<string, string> }): number | null => {
+    const spent = neurons([call]);
+    if (!call.limits[NEURONS_HEADER] || !Number.isFinite(spent)) {
+      stop("the provider didn't report the Neurons it used");
+      return null;
+    }
+    used += spent;
+    return spent;
+  };
+
+  // A comparison must never mix models, not even versions of one.
+  const names = saved.modelNames;
+  const isSameModel = (step: Step, { model }: ModelAnswer) => {
+    if (names[step] === undefined) names[step] = model;
+    if (model === names[step]) return true;
+    stop(
+      `the ${step} model now calls itself ${model}, not ${names[step]}. The answers can't be compared any more`,
+    );
+    return false;
+  };
+
+  // A failure only counts against its answer once another call of the same step
+  // gets through. Until then, that model may be failing on everything.
+  const held: Record<Step, Omit<Failed, "isCounted">[]> = {
+    writing: [],
+    grading: [],
+  };
+  const settle = (step: Step, isCounted: boolean) => {
+    for (const failed of held[step]) saved.add({ ...failed, isCounted });
+    held[step] = [];
+  };
+  const triesUsed = (place: Place, step: Step) =>
+    saved.triesUsed(place, step) +
+    held[step].filter((failed) => keyOf(failed) === keyOf(place)).length;
+
+  /** Tries one call until its outcome is saved, or there is no point. */
+  const attempt = async <T>(
+    place: Place,
+    step: Step,
+    call: () => Promise<T>,
+    replyOf: (result: T) => ModelAnswer,
+    keep: (result: T, reply: Pick<Failed, "neurons">) => void,
+  ): Promise<void> => {
+    const failed = (reason: Failed["reason"], cost: number | null) => ({
+      type: "failed" as const,
+      ...place,
+      step,
+      reason,
+      neurons: cost,
+    });
+    while (!stopped && triesUsed(place, step) < TRIES) {
+      if (used >= maxNeurons) {
+        stop(`reached the limit of ${maxNeurons} Neurons for one start`);
+        return;
+      }
+      try {
+        const result = await call();
+        const reply = replyOf(result);
+        const cost = spend(reply);
+        if (isSameModel(step, reply)) {
+          settle(step, true);
+          keep(result, { neurons: cost });
+        } else {
+          saved.add({ ...failed("other model", cost), isCounted: false });
+        }
+        return;
+      } catch (error) {
+        if (!(error instanceof ModelCallError)) throw error;
+        if (error instanceof UnusableReplyError) {
+          held[step].push(failed("unusable", spend(error)));
+        } else if (REFUSED.includes(error.status ?? 0)) {
+          held[step].push(failed("refused", 0));
+        } else {
+          stop(error.message);
+          return;
+        }
+        if (held[step].length >= TOO_MANY_FAILED) {
+          stop(
+            `${step} failed ${held[step].length} times in a row, last with: ${error.message}`,
+          );
+        }
+      }
+    }
+  };
+
+  const complete = async (place: Place) => {
+    const diff = diffs.get(place.case) ?? "";
+    if (!saved.answer(place).written) {
+      await attempt(
+        place,
+        "writing",
+        () =>
+          writer.ask(`${prompts.get(place.version)}\n\n${diff}`, {
+            maxTokens: MAX_TOKENS,
+          }),
+        (reply) => reply,
+        ({ text, model, tokens }, cost) => {
+          // First, so that a saved answer always has its message.
+          messages.add(place, text);
+          saved.add({ type: "written", ...place, model, tokens, ...cost });
+        },
+      );
+    }
+    if (!saved.answer(place).written) return;
+    const answer = messages.get(place);
+    await attempt(
+      place,
+      "grading",
+      () =>
+        gradeAnswer(
+          grader,
+          { input: diff, answer, questions: settings.questions },
+          // One try, so that the cost of every reply is saved.
+          { maxTokens: MAX_TOKENS, tries: 1 },
+        ),
+      ({ reply }) => reply,
+      ({ answers, reply: { model, tokens } }, cost) =>
+        saved.add({
+          type: "graded",
+          ...place,
+          answers,
+          model,
+          tokens,
+          ...cost,
+        }),
+    );
+  };
+  await runAll(saved.placesLeft().map((place) => () => complete(place)));
+  settle("writing", !stopped);
+  settle("grading", !stopped);
+}

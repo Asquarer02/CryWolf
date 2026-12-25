@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import {
   type GraderTestOptions,
+  readSettledGrader,
   runGraderTest,
 } from "../lab/grader-test/grader-test.ts";
 import type { LabelledSet, Message } from "../lab/study-data/label.ts";
@@ -521,4 +522,34 @@ test("the main experiment's quota is worked out from the measured cost", async (
 
   // 1,440 gradings at 10, and as many messages written at 0.85.
   expect(note).toContain("15,624 Neurons");
+});
+
+test("only a finished final test settles the grader, and only for questions that passed", async () => {
+  const { run, studyData, outDir } = await setUp({
+    set: studySet(
+      (["developer", "ai"] as const).flatMap((writer) => [
+        ...group(20, writer, { saysWhat: true, explainsWhy: true }, "good"),
+        ...group(20, writer, { saysWhat: false, explainsWhy: false }, "bad"),
+      ]),
+    ),
+    // Right about what changed, but always sees a reason.
+    reply: (_, received) =>
+      promptOf(received).includes("bad")
+        ? costing("1. No\n2. Yes\n3. Yes")
+        : undefined,
+  });
+  const settled = () =>
+    readSettledGrader({ rounds: [ROUND], studyData, outDir });
+  await run();
+  expect(settled).toThrow("isn't settled yet");
+  await run({ use: "final", maxNeurons: 50 });
+  expect(settled).toThrow("isn't settled yet");
+
+  await run({ use: "final" });
+
+  expect(settled()).toEqual({
+    grader: "grader-a",
+    model: "grader-a",
+    questions: { saysWhat: "What?" },
+  });
 });
