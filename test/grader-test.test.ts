@@ -594,6 +594,12 @@ test("only a finished final test settles the grader, and only for questions that
     await readSettledGrader({ rounds: [round], studyData, outDir }),
   ).toMatchObject({ accepted, usable: Object.keys(ROUND.questions) });
 
+  // A later round without a final test was only tried, so this one still counts.
+  const tried = { ...ROUND, questions: { saysWhat: "Specific?" } };
+  expect(
+    await readSettledGrader({ rounds: [round, tried], studyData, outDir }),
+  ).toMatchObject({ accepted, questions: ROUND.questions });
+
   // Stands in for a change to the grader's own instructions.
   const file = join(studyData, "labelled.json");
   const set = await readFile(file, "utf8");

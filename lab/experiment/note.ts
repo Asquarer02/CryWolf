@@ -25,7 +25,7 @@ const limits = ({ settings }: SavedRun) => `### Limits
 - The code changes are public, so the models may have seen them in training.
 - The grader makes mistakes too. [The grader test](../grader-test/README.md) measures how many.
 - The breaks were written by us, and had to show in a small rehearsal. Real ones may be harder to see.
-- The code only checks that a message names something from the change, not that it says anything useful about it. A question to the grader about that missed the grader test's bar of 90%, but the check wouldn't reach it either: on the study's 100 wording commits, it accepts 77 of 93 messages that people found clear, and 6 of 17 that they found vague. It fits here because every prompt meant to work asks for a name.
+- The grader missed the grader test's bar of 90% on what changed, so the code also checks that a message names something from the change. On the study's 100 wording commits, the two together reject 16 of 17 messages that people found vague, but also 17 of 93 that they found clear. Most of those name nothing, which every prompt meant to work asks for. The check can't tell whether the message says anything useful about the name.
 - A message isn't asked to explain why the change was made, because a code change seldom shows it.
 - The rates over many draws reuse the same few runs, so they can easily be some points off. They are estimates for this prompt and these cases, not general facts.`;
 

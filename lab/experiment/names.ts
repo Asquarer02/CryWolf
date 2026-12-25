@@ -17,9 +17,9 @@ const EVERYDAY = new Set(
 );
 
 /**
- * Whether a message names something from its code change. It replaces the
- * grader's question about saying what changed, which missed the grader test's
- * bar. It can't tell whether the message says anything useful about that name.
+ * Whether a message names something from its code change. It backs up the
+ * grader, which lets some vague messages through. It can't tell whether the
+ * message says anything useful about that name.
  */
 export function namesTheChange(message: string, diff: string): boolean {
   const names = new Set([

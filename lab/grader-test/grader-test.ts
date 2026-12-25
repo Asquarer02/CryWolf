@@ -122,7 +122,7 @@ export interface SettledGrader {
   accepted?: string | undefined;
 }
 
-/** The grader and wording that the last round's final test found good enough. */
+/** The grader and wording of the last final test. Later rounds without one were only tried. */
 export async function readSettledGrader({
   rounds,
   studyData,
@@ -131,9 +131,8 @@ export async function readSettledGrader({
   GraderTestOptions,
   "rounds" | "studyData" | "outDir"
 >): Promise<SettledGrader> {
-  const final = readTested(rounds, readMessages(studyData), outDir).find(
-    ({ number, results }) =>
-      number === rounds.length && results.use === "final",
+  const final = readTested(rounds, readMessages(studyData), outDir).findLast(
+    ({ results }) => results.use === "final",
   );
   if (!final || !isFinished(final)) {
     throw new Error(
@@ -154,7 +153,7 @@ export async function readSettledGrader({
   if (models.size > 1) {
     throw new Error("More than one model answered in the grader's final test.");
   }
-  const accepted = rounds.at(-1)?.accepted;
+  const accepted = rounds[final.number - 1]?.accepted;
   return {
     grader,
     ...(accepted && { accepted }),
