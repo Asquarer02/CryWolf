@@ -2,7 +2,7 @@
 
 This is Part B of the experiment: can CryWolf's verdict be trusted? We compare versions of one commit message prompt, where we know which ones are broken. Then we count false alarms and missed breaks, and do the same for two simple rules: "fail on any drop" and "fail on a 5-point drop".
 
-**It has not run on the real models yet.** It needs a grader that passed [the grader test](../grader-test/README.md), or that the project's owner accepted anyway. The note then says so.
+**It has not run on the real models yet.** It needs a grader that passed [the grader test](../grader-test/README.md) on the question asked here, or that the project's owner accepted anyway. The note then says so.
 
 ## The design
 
@@ -21,7 +21,7 @@ It differs from the plan in three ways:
 
 - **120 commits instead of 60.** With 60, a small break is too easily missed, as the next table shows. The study has 161 commits with short code changes in its final-test part, so 120 fit.
 - **Three identical copies instead of one.** With the original, that gives 12 runs of the same prompt. The note compares random groups of them with each other 500 times, to estimate a false alarm rate. The same few runs are used again and again, so the rate can easily be some points off.
-- **Two questions instead of three.** A message passes if it says what changed and invents nothing. We don't ask whether it explains why, because a code change seldom shows the reason. A prompt then has to guess or leave it out, so it passes or fails by luck. The noise test's prompt passed all three questions 45% of the time, and these two 73% of the time.
+- **One question and one code check, instead of three questions.** A message passes if it names something from the code change, such as a function or a file, and invents nothing. The code checks the name ([`names.ts`](names.ts)), because the grader missed the bar on "says what changed". All the prompts meant to work ask for such a name. The check can't tell whether the message says anything useful about it. The grader judges only invented claims, which it did well enough in [the grader test](../grader-test/README.md). We don't ask whether it explains why, because a code change seldom shows the reason. A prompt then has to guess or leave it out, so it passes or fails by luck. The noise test's prompt passed all three questions 45% of the time, and "says what changed" and "invents nothing" 73% of the time. The new check may pass more or less often, which the rehearsal will show.
 
 `npm run experiment -- power` simulates what to expect, in about 40 seconds and without any calls:
 
@@ -56,18 +56,18 @@ You need `labelled.json` from [`npm run study-data`](../study-data/README.md), t
 
 | Step                                    | Command                           | Answers | Neurons, about |
 | --------------------------------------- | --------------------------------- | ------- | -------------- |
-| Rehearse                                | `npm run experiment -- rehearsal` | 280     | 10,400         |
-| Run it                                  | `npm run experiment -- main`      | 3,600   | 133,600        |
+| Rehearse                                | `npm run experiment -- rehearsal` | 280     | 9,500          |
+| Run it                                  | `npm run experiment -- main`      | 3,600   | 121,600        |
 | Write about 20 answers for you to read  | `npm run experiment -- read`      | 0       | 0              |
 | Rebuild every number, without any calls | `npm run experiment`              | 0       | 0              |
 
-The estimate uses 0.85 Neurons per message, as in the noise test, and 36.26 per grading of a short code change, as in round 6 of the grader test. Cloudflare's plan includes 10,000 Neurons a day and charges $0.011 per 1,000 after that, so the whole experiment costs about $1.60. Each start prints a new estimate from the measured cost.
+The estimate uses 0.85 Neurons per message, as in the noise test, and 32.92 per grading of a short code change, as in the final test of round 6 of the grader test. Cloudflare's plan includes 10,000 Neurons a day and charges $0.011 per 1,000 after that, so the whole experiment costs about $1.45. Each start prints a new estimate from the measured cost.
 
-The grader gets the same settings as in the grader test. The estimate is for Gemma with its thinking on, which costs about seven times as much as with it off. If the grader test ends with another grader, check its cost first.
+The grader gets the same settings as in the grader test. The estimate is for Gemma with its thinking on, which costs about six times as much as with it off. If the grader test ends with another grader, check its cost first.
 
 - **Resuming:** each reply is saved as it arrives. The command stops at the first call that still fails after retries, as it does when a quota is used up. It also stops when writing or grading fails 8 times in a row on at least three different code changes, or if the provider doesn't report what a call cost. Start it again to continue.
 - **Limit:** the experiment stops at 230,000 Neurons in total, or $2.53, counting every earlier start, the rehearsal and all rounds. Change that with `--max-neurons <number>`.
-- **Too fast:** Cloudflare can refuse several of these gradings at once. If the command keeps stopping for that, add `--calls-at-once 2` (4 by default) and start it again.
+- **Speed:** it makes 4 calls at once. In the grader test, 10 at once worked and 14 were refused, so `--calls-at-once 10` is faster. If the provider refuses, use a lower number and start it again.
 - **One commit:** a run records the commit it started from, and refuses to go on if the code in `src/` or `lab/` or a dependency has changed. Run it in its own copy, made with `git worktree add <folder> <commit>`, so that other work can go on. Committing the results is fine.
 - **One model:** it stops if a model returns another name than before, because the answers could no longer be compared. The names must also match the rehearsal's, and the grader test's.
 - **Failed calls:** if a reply can't be used, or the provider refuses one request, it is tried up to three times. Then it is left out and counted in the note, never as a failed answer. Tries made while the provider failed on everything don't count.

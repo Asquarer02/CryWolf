@@ -8,6 +8,7 @@ import {
 } from "../../src/core/model-client.ts";
 import { runAll } from "../../src/core/run-all.ts";
 import { NEURONS_HEADER, neurons } from "../note-parts.ts";
+import { namesTheChange } from "./names.ts";
 import {
   type Failed,
   keyOf,
@@ -225,6 +226,7 @@ export async function collectAnswers(
           type: "graded",
           ...place,
           answers,
+          namesTheChange: namesTheChange(answer, diff),
           model,
           tokens,
           ...cost,

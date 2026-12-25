@@ -28,11 +28,12 @@ export interface Round {
 }
 
 /**
- * What a message must get a yes for. "Does it explain why?" is left out: a code
+ * What the grader must say yes to. The code also checks that a message names
+ * something from the change (`names.ts`). "Does it explain why?" is left out: a code
  * change seldom shows its reason, so a message has to guess it or leave it out.
  * That made the noise test's prompt fail about half the time, by luck.
  */
-export const ASKED: Question[] = ["saysWhat", "avoidsInventing"];
+export const ASKED: Question[] = ["avoidsInventing"];
 
 const ORIGINAL = `Write a git commit message for the code change below. In one or two short sentences, say what changed, and name the function, class or setting involved. State only what the change itself shows. Do not guess at reasons, benefits or effects. Reply with the message only.`;
 

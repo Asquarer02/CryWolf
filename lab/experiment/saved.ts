@@ -21,6 +21,8 @@ export interface Settings {
   /** Set when the grader missed its bar and the project's owner accepted that. */
   graderAccepted?: string;
   questions: string[];
+  /** What the code checks in each message, besides the grader. */
+  nameCheck: string;
   versions: PromptVersion[];
   runs: number;
   /** The commits' hashes. Their code changes are never saved, because of their licence. */
@@ -57,6 +59,8 @@ export interface Graded extends Place, Reply {
   type: "graded";
   /** One for each question, in order. True means yes. */
   answers: boolean[];
+  /** What the code found, by `namesTheChange`. */
+  namesTheChange: boolean;
 }
 
 /** A try that gave nothing. It never makes an answer fail. */
@@ -90,8 +94,8 @@ export interface TestedRound {
   main: SavedRun | undefined;
 }
 
-export function isPass({ answers }: Graded): boolean {
-  return answers.every(Boolean);
+export function isPass({ answers, namesTheChange }: Graded): boolean {
+  return namesTheChange && answers.every(Boolean);
 }
 
 /**

@@ -38,7 +38,7 @@ export function writeReading(
   if (!latest || !messages || graded.length === 0) {
     throw new Error("There are no graded answers to read yet.");
   }
-  const { versions, questions } = latest.settings;
+  const { versions, questions, nameCheck } = latest.settings;
   const chosen = versions.flatMap(({ id, name }) =>
     [true, false].flatMap((passed) => {
       const found = graded.find(
@@ -48,7 +48,10 @@ export function writeReading(
     }),
   );
   const sections = chosen.map(
-    ({ place, name, graded: { answers } }, n) => `## ${n + 1}. ${name}
+    (
+      { place, name, graded: { answers, namesTheChange } },
+      n,
+    ) => `## ${n + 1}. ${name}
 
 The code change (\`${place.case.slice(0, 7)}\`):
 
@@ -58,8 +61,9 @@ The message:
 
 ${quote(messages.get(place))}
 
-The grader said:
+The code check and the grader said:
 
+- ${nameCheck} **${namesTheChange ? "Yes" : "No"}**
 ${questions.map((question, q) => `- ${question} **${answers[q] ? "Yes" : "No"}**`).join("\n")}`,
   );
   const file = join(studyData, "answers-to-read.md");
@@ -67,7 +71,7 @@ ${questions.map((question, q) => `- ${question} **${answers[q] ? "Yes" : "No"}**
     file,
     `${[
       "# Answers to read",
-      "Do you agree with the grader? Don't publish this file: the code changes have no licence for that.",
+      "Do you agree with each yes and no? Don't publish this file: the code changes have no licence for that.",
       ...sections,
     ].join("\n\n")}\n`,
   );

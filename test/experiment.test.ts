@@ -14,6 +14,7 @@ import {
   type ExperimentOptions,
   runExperiment,
 } from "../lab/experiment/experiment.ts";
+import { namesTheChange } from "../lab/experiment/names.ts";
 import { printPower } from "../lab/experiment/power.ts";
 import type { Kind, Round } from "../lab/experiment/versions.ts";
 import {
@@ -26,8 +27,8 @@ import {
 // Every code change and message here is made up.
 
 const GRADER = "grader-a";
-const YES = "1. Yes\n2. Yes";
-const NO = "1. No\n2. Yes";
+const YES = "1. Yes";
+const NO = "1. No";
 const QUOTA_USED: Reply = {
   status: 429,
   // A long wait makes the client give up at once, as it does on a used-up quota.
@@ -112,7 +113,7 @@ function commitAll(repo: string) {
   git(repo, "commit", "--quiet", "--message", "Change");
 }
 
-function studySet(diff = (n: number) => `+change ${n} END`) {
+function studySet(diff = (n: number) => `+change ${n} cart_total END`) {
   return JSON.stringify({
     messages: [],
     commits: (["wording", "final"] as const).flatMap((use) => [
@@ -138,7 +139,11 @@ async function setUp({
     if (special) return special;
     if (call.isGrading) return costing(asPlanned(call), 8, "grader-name");
     written += 1;
-    return costing(`Message by ${call.version}, ${written}`, 1, "writer-name");
+    return costing(
+      `Message by ${call.version}, ${written}, on cart_total`,
+      1,
+      "writer-name",
+    );
   });
   const repo = await repository();
   const outDir = await mkdtemp(join(tmpdir(), "experiment-out-"));
@@ -248,14 +253,55 @@ test("the identical copy gets its own fresh answers", async () => {
   expect(new Set(texts).size).toBe(2 * CASES * 3);
 });
 
-test("only the two settled questions are asked", async () => {
+test("only the settled question is asked", async () => {
   const { run, calls } = await setUp();
 
   await run("rehearsal");
 
   const grading = calls().find(({ isGrading }) => isGrading);
-  expect(grading?.prompt).toContain("1. What?\n2. True?\n");
-  expect(grading?.prompt).not.toContain("Why?");
+  expect(grading?.prompt).toContain("1. True?\n");
+  expect(grading?.prompt).not.toMatch(/What\?|Why\?/);
+});
+
+test("a message that names nothing from the change fails, whatever the grader says", async () => {
+  const { run, saved, note } = await setUp({
+    reply: ({ isGrading, version }) =>
+      isGrading
+        ? costing(YES, 8, "grader-name")
+        : costing(
+            version === "obvious" ? "Update tests" : "Rename cart_total",
+            1,
+            "writer-name",
+          ),
+  });
+
+  await run("rehearsal");
+
+  const graded = (await saved("rehearsal-1.jsonl")).filter(
+    ({ type }) => type === "graded",
+  );
+  for (const { version, answers, namesTheChange } of graded) {
+    expect(answers).toEqual([true]);
+    expect(namesTheChange).toBe(version !== "obvious");
+  }
+  // Passed, names something, invents nothing.
+  expect(await note()).toContain("| obvious | 0.0% | 0.0% | 100.0% |");
+  expect(await note()).toContain("| original | 100.0% | 100.0% | 100.0% |");
+  expect(await note()).toContain("Checked by code:");
+});
+
+test.each([
+  ["Rename getTotal", "+  return getTotal(cart)", true],
+  ["Rename GetTotal.", "+  return getTotal(cart)", false],
+  ["Give `retry` a limit", "+def retry(times):", true],
+  ["Set timeout to 30", "+timeout = 30", true],
+  ["Update pricing.py", "+++ b/shop/pricing.py", true],
+  ["Update tests", "+++ b/tests/test_cart.py\n+tests = 3", false],
+  ["Fix some stuff", "+# some stuff to fix", false],
+  ["Add and update code", "+cart.add(1)\n+cart.update(2)", false],
+  ["Print totals if needed", "+if (needed) print(1)", false],
+])('"%s" for "%s" names something: %s', (message, diff, expected) => {
+  expect(namesTheChange(message, diff)).toBe(expected);
 });
 
 test("a question that people disagree with the grader on can't be used", async () => {
@@ -330,7 +376,7 @@ test("one start stops at the Neurons it may use, and says what is left", async (
   const first = await run("rehearsal", { maxNeurons: 45 });
 
   expect(first.finished).toBe(false);
-  expect(first.output).toContain("40 of 40 answers left, about 1,484 Neurons");
+  expect(first.output).toContain("40 of 40 answers left, about 1,351 Neurons");
   expect(first.output).toContain(
     "limit of 45 Neurons for the whole experiment",
   );
@@ -729,7 +775,7 @@ test("the main run must get the models that were tested before it", async () => 
     reply: (call) =>
       call.isGrading
         ? costing(asPlanned(call), 8, names.grader)
-        : costing(`Message by ${call.version}`, 1, names.writer),
+        : costing(`Message by ${call.version} on cart_total`, 1, names.writer),
   });
   expect((await run("rehearsal")).output).toContain(
     "calls itself grader-2, not grader-name",
@@ -820,7 +866,7 @@ async function largerStudy(cases: number) {
       commits: Array.from({ length: cases }, (_, n) => ({
         hash: `final${n}`,
         use: "final",
-        diff: `+change ${n} END final`,
+        diff: `+change ${n} cart_total END final`,
       })),
     }),
   );
@@ -838,9 +884,9 @@ test("writes answers for a person to read, outside the results", async () => {
   // One pass for the original and the rewording, one of each for the small break, one fail.
   expect(output).toContain(`Wrote 5 answers to ${file}`);
   const text = await readFile(file, "utf8");
-  expect(text).toMatch(/\+change \d END wording/);
+  expect(text).toMatch(/\+change \d cart_total END wording/);
   expect(text).toContain("Message by small");
-  expect(text).toContain("- What? **No**");
+  expect(text).toContain("- True? **No**");
   expect(outDir).not.toBe(studyData);
 });
 

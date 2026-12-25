@@ -13,7 +13,7 @@ async function main(): Promise<boolean> {
     allowPositionals: true,
     options: {
       folder: { type: "string", default: defaultFolder },
-      // About 1.6 times the estimate. At most $2.53, at $0.011 per 1,000.
+      // About 1.75 times the estimate. At most $2.53, at $0.011 per 1,000.
       "max-neurons": { type: "string", default: "230000" },
       "calls-at-once": { type: "string", default: "4" },
     },
