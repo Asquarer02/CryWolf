@@ -5,6 +5,7 @@ import {
 } from "../../src/core/agreement.ts";
 import type { Message } from "../study-data/label.ts";
 import {
+  costPerGrading,
   type Grading,
   isFinished,
   type TestedRound,
@@ -267,16 +268,16 @@ function costSection({ results, messages }: TestedRound): string {
   const diffs = new Map(messages.map(({ id, diff }) => [id, diff]));
   const isShort = ({ message }: { message: string }) =>
     (diffs.get(message)?.length ?? 0) <= SHORT_DIFF;
-  if (results.gradings.length === 0) return "No gradings, so no cost.";
   const all = costPerGrading(results.gradings, results.failed);
   const short = costPerGrading(
     results.gradings.filter(isShort),
     results.failed.filter(isShort),
   );
+  if (all === undefined) return "The cost isn't known.";
   const lines = [
     `- Per grading: ${all.toFixed(2)} Neurons${tokensPerGrading(results.gradings)}`,
   ];
-  if (results.gradings.some(isShort)) {
+  if (short !== undefined) {
     const total = EXPERIMENT_ANSWERS * (short + NEURONS_PER_MESSAGE);
     lines.push(
       `- Per grading of a code change of up to ${SHORT_DIFF.toLocaleString("en")} characters: ${short.toFixed(2)} Neurons`,
@@ -284,18 +285,6 @@ function costSection({ results, messages }: TestedRound): string {
     );
   }
   return lines.join("\n");
-}
-
-/** Counts failed tries too, because unreadable replies use quota as well. */
-function costPerGrading(
-  gradings: Grading[],
-  failed: { neurons: number }[],
-): number {
-  const total = [...gradings, ...failed].reduce(
-    (sum, call) => sum + call.neurons,
-    0,
-  );
-  return total / gradings.length;
 }
 
 function tokensPerGrading(gradings: Grading[]): string {

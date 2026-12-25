@@ -16,14 +16,14 @@ You need `labelled.json` from [`npm run study-data`](../study-data/README.md) an
 
 At about 8 Neurons each, a guess from a few test calls, that is 2,100 and 6,600 of Cloudflare's 10,000 free Neurons a day. Each start prints an estimate first, using the measured cost once there is one.
 
-- **Resuming:** each grading is saved as it arrives. The command stops when the daily quota is used up, or at the first call that still fails after retries. Start it again to continue.
+- **Resuming:** each grading is saved as it arrives. The command stops when the daily quota is used up, or at the first call that still fails after retries. It also stops after 8 refusals in a row, or if the provider doesn't report what a call cost. Start it again to continue.
 - **Limit:** one start stops at 9,000 Neurons. Change that with `--max-neurons <number>`, for example to try a few gradings first.
 - **Failed gradings:** if a reply can't be read, or the provider refuses one message, it is tried up to three times. Then it is left out of the counts, and the note says so. A question only passes if it would still pass with those messages counted as wrong.
 - **One at a time:** two starts at once would overwrite each other's results.
 
 ## Improving the wording
 
-The questions are in [`rounds.ts`](rounds.ts). To change or drop a question, or to change the grader, add a round that says what changed and why. The questions and grader of a round that has run can't be edited, so the note lists everything we tried. The final test always uses the last round, and only starts once that round has finished on the wording commits.
+The questions are in [`rounds.ts`](rounds.ts). To change or drop a question, or to change the grader, add a round that says what changed and why. The questions and grader of a round that has run can't be edited, so the note lists everything we tried. The final test always uses the last round. It only starts once that round has finished on the wording commits, with the same grading instructions.
 
 If Gemma 4 misses the bar, Qwen 3.8 27B is next, at about 84 Neurons a grading. That is about 69,000 for its final test, a week of the free quota.
 

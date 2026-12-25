@@ -9,13 +9,14 @@ import {
   UnusableReplyError,
 } from "../../src/core/model-client.ts";
 import { runAll } from "../../src/core/run-all.ts";
-import { neurons } from "../note-parts.ts";
+import { NEURONS_HEADER, neurons } from "../note-parts.ts";
 import { inFixedOrder } from "../study-data/fixed-order.ts";
 import type { LabelledSet } from "../study-data/label.ts";
 import type { Use } from "../study-data/planted.ts";
 import type { Outside } from "../study-data/prepare.ts";
 import { writeNote } from "./note.ts";
 import {
+  costPerGrading,
   type FailedTry,
   fileName,
   isFinished,
@@ -133,14 +134,19 @@ async function currentRound(
     tested.find(
       (round) => round.number === number && round.results.use === wanted,
     );
-  const tried = saved("wording");
-  if (use === "final" && !(tried && isFinished(tried))) {
-    throw new Error(
-      `Finish round ${number} on the wording commits first, so that the final test runs once its wording is fixed.`,
-    );
-  }
   const earlier = saved(use);
   if (earlier && isFinished(earlier)) return earlier;
+  if (use === "final") {
+    const tried = saved("wording");
+    if (!tried || !isFinished(tried)) {
+      throw new Error(
+        `Finish round ${number} on the wording commits first, so that the final test runs once its wording is fixed.`,
+      );
+    }
+    // The grader's own instructions may have changed since then.
+    const now = await fingerprintRequests(tried.messages, questions);
+    if (tried.results.requests !== now) throw otherSettings("wording", number);
+  }
   const requests = await fingerprintRequests(messages, questions);
   if (earlier) {
     if (earlier.results.requests !== requests) throw otherSettings(use, number);
@@ -192,6 +198,16 @@ async function collectGradings(
     if (!stopped) log(`Stopped: ${reason}`);
     stopped = true;
   };
+  /** Without the cost of each call, the limit on Neurons can't work. */
+  const spend = (call: { limits: Record<string, string> }): number | null => {
+    if (!call.limits[NEURONS_HEADER]) {
+      stop("the provider didn't report the Neurons it used");
+      return null;
+    }
+    const spent = neurons([call]);
+    used += spent;
+    return spent;
+  };
   // Refusals only count against a message once another one gets through. Until
   // then, the provider may be refusing everything.
   let refused: FailedTry[] = [];
@@ -214,8 +230,7 @@ async function collectGradings(
           // One try, so that the cost of every reply is saved.
           { maxTokens: MAX_TOKENS, tries: 1 },
         );
-        const spent = neurons([reply]);
-        used += spent;
+        const spent = spend(reply);
         keepRefused();
         results.gradings.push({
           message: id,
@@ -229,8 +244,7 @@ async function collectGradings(
       } catch (error) {
         if (!(error instanceof ModelCallError)) throw error;
         if (error instanceof UnusableReplyError) {
-          const spent = neurons([error]);
-          used += spent;
+          const spent = spend(error);
           results.failed.push({
             message: id,
             reason: "unreadable",
@@ -271,15 +285,13 @@ function costOfEach(tested: TestedRound[], { grader, guessedNeurons }: Round) {
   const own = tested
     .map(({ results }) => results)
     .filter((results) => results.grader === grader);
-  const gradings = own.flatMap((results) => results.gradings);
-  if (gradings.length === 0) {
-    return { each: guessedNeurons, source: "a guess from a few test calls" };
-  }
-  const total = [...gradings, ...own.flatMap(({ failed }) => failed)].reduce(
-    (sum, call) => sum + call.neurons,
-    0,
+  const each = costPerGrading(
+    own.flatMap(({ gradings }) => gradings),
+    own.flatMap(({ failed }) => failed),
   );
-  return { each: total / gradings.length, source: "measured" };
+  return each === undefined
+    ? { each: guessedNeurons, source: "a guess from a few test calls" }
+    : { each, source: "measured" };
 }
 
 /** Without them, the rest of the note is still worth having. */

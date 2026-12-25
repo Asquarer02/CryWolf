@@ -116,6 +116,10 @@ test("a change that keeps a result on an object is never said to cache by mistak
     "this.results[key] = work()",
     "this.result ??= work()",
     "self.result: int = work()",
+    "this.#result = work()",
+    "this.result &&= work()",
+    "self.a, b = work()",
+    "results.put(key, work())",
   ];
   const { set } = await run(
     study(stores.map((line) => ({ diff: `+    ${line}  # ${others}` }))),
@@ -232,7 +236,8 @@ test("this repository holds none of the study's files", () => {
   const files = execFileSync("git", ["ls-files", "-co", "-x", "node_modules"], {
     encoding: "utf8",
   }).split("\n");
-  const names = /(^|\/)(human_ratings|commits)\.csv$|(^|\/)labelled\.json$/;
+  const names =
+    /(^|\/)(human_ratings|commits)\.csv$|(^|\/)labelled\.json$|(^|\/)study-graders\/|unified\.csv$/;
   // Text that only appears in the files themselves, whatever they are called.
   const content =
     /human_what@V1,human_why@[V]1|human_what_on_(dev|gen),|"saysWhat": (true|false)/;
