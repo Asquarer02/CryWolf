@@ -9,7 +9,8 @@ import {
 } from "../../src/core/model-client.ts";
 import { neurons } from "../note-parts.ts";
 import { inFixedOrder } from "../study-data/fixed-order.ts";
-import type { Commit, LabelledSet } from "../study-data/label.ts";
+import type { Commit } from "../study-data/label.ts";
+import { readLabelledSet } from "../study-data/prepare.ts";
 import { writeNote } from "./note.ts";
 
 const WRITER = "@cf/ibm-granite/granite-4.0-h-micro";
@@ -226,14 +227,9 @@ function neuronsUsed({ answers, failures }: NoiseResults): number {
 }
 
 /** Only commits set aside for wording, so the final test's stay unseen. */
-async function chooseCommits(folder: string, count: number): Promise<Commit[]> {
-  const file = join(folder, "labelled.json");
-  const content = await readFile(file, "utf8").catch(() => {
-    throw new Error(`Can't read ${file}. Run \`npm run study-data\` first.`);
-  });
-  const set: LabelledSet = JSON.parse(content);
+function chooseCommits(folder: string, count: number): Commit[] {
   return inFixedOrder(
-    set.commits.filter(
+    readLabelledSet(folder).commits.filter(
       ({ use, diff }) => use === "wording" && diff.length <= LONGEST_DIFF,
     ),
     ({ hash }) => `noise-test:${hash}`,

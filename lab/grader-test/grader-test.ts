@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { type GradeRequest, gradeAnswer } from "../../src/core/grader.ts";
@@ -11,9 +11,8 @@ import {
 import { runAll } from "../../src/core/run-all.ts";
 import { NEURONS_HEADER, neurons } from "../note-parts.ts";
 import { inFixedOrder } from "../study-data/fixed-order.ts";
-import type { LabelledSet } from "../study-data/label.ts";
 import type { Use } from "../study-data/planted.ts";
-import type { Outside } from "../study-data/prepare.ts";
+import { type Outside, readLabelledSet } from "../study-data/prepare.ts";
 import { goodQuestions, writeNote } from "./note.ts";
 import {
   costPerGrading,
@@ -469,11 +468,7 @@ function sha256(value: unknown): string {
  * run is then a fair sample, so its cost predicts the rest.
  */
 function readMessages(folder: string): Record<Use, StudyMessage[]> {
-  const file = join(folder, "labelled.json");
-  if (!existsSync(file)) {
-    throw new Error(`Can't find ${file}. Run \`npm run study-data\` first.`);
-  }
-  const set: LabelledSet = JSON.parse(readFileSync(file, "utf8"));
+  const set = readLabelledSet(folder);
   const commits = new Map(set.commits.map((commit) => [commit.hash, commit]));
   const byUse: Record<Use, StudyMessage[]> = { wording: [], final: [] };
   for (const message of inFixedOrder(
@@ -481,7 +476,8 @@ function readMessages(folder: string): Record<Use, StudyMessage[]> {
     ({ id }) => `grader-test:${id}`,
   )) {
     const commit = commits.get(message.commit);
-    if (!commit) throw new Error(`${file} has no commit for ${message.id}.`);
+    if (!commit)
+      throw new Error(`labelled.json has no commit for ${message.id}.`);
     byUse[commit.use].push({ ...message, diff: commit.diff });
   }
   return byUse;

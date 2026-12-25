@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { runCommand } from "../run-command.ts";
 import { draftMessage } from "./commit-message.ts";
 
 const { CLOUDFLARE_API_KEY = "" } = process.env;
@@ -21,7 +22,4 @@ async function main(): Promise<void> {
   );
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+runCommand(main);

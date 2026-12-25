@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { cloudflare, runCommand } from "../run-command.ts";
 import { defaultFolder } from "../study-data/prepare.ts";
 import { runGraderTest } from "./grader-test.ts";
 import { ROUNDS } from "./rounds.ts";
@@ -26,12 +27,10 @@ async function main(): Promise<boolean> {
       "Usage: npm run grader-test -- [wording | final] [--folder <folder>] [--max-neurons <number>] [--calls-at-once <number>]",
     );
   }
-  const { CLOUDFLARE_API_KEY = "", CLOUDFLARE_ACCOUNT_ID = "" } = process.env;
   return runGraderTest({
     use,
     rounds: ROUNDS,
-    baseUrl: `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1`,
-    apiKey: CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_KEY,
+    ...cloudflare(),
     studyData: values.folder,
     outDir: "lab/grader-test",
     maxNeurons,
@@ -41,12 +40,4 @@ async function main(): Promise<boolean> {
   });
 }
 
-main().then(
-  (finished) => {
-    if (!finished) process.exitCode = 1;
-  },
-  (error) => {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
-  },
-);
+runCommand(main);
