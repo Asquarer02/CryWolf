@@ -16,6 +16,8 @@ Generated from the saved results. It tests CryWolf's verdict on versions of one 
 - Asked: "Is every claim in the message supported by the change? Loose or incomplete wording is fine, but a claim about something the change doesn't do is a no."
 - The grader is asked the same questions together as in the grader test, because its accuracy was only measured that way. Only the counted ones decide whether a message passes.
 
+**Some code has changed since the run**, so these numbers may differ from those its own code gives.
+
 67 answers could not be written or graded in 3 tries, so the results leave them out. By version: Original: 6, Identical copy 1: 10, Identical copy 2: 7, Identical copy 3: 7, Rewording 1: 11, Rewording 2: 12, Small break 1: a shortcut for tests: 5, Small break 2: no rule against guessing: 8, Obvious break 2: asks for things the change doesn't show: 1.
 
 ### Each version against the original
@@ -77,6 +79,29 @@ What the same answers would have given with `stop_early`:
 | Small break 2: no rule against guessing | Not enough tests, warns | Not enough tests, warns | 1,426 | 1,426 |
 | Obvious break 1: at most three words | Worse, fails | Worse, fails | 1,434 | 480 |
 | Obvious break 2: asks for things the change doesn't show | Worse, fails | Worse, fails | 1,433 | 479 |
+
+Over all 9 comparisons, it would have made 9,039 calls instead of 12,845, which is 29.6% fewer, and changed 2 of 9 verdicts. This counts the original's calls again for each comparison, as separate checks would make them. The share depends on how many of the versions are clearly worse.
+
+One comparison each can't show how often stopping early changes a verdict. So this uses 500 draws for each row, made as above, with the runs in a random order. Every draw still reuses a version's same 3 runs, so one unusual run can weigh heavily:
+
+| Version | Cases | Fails, all runs | Fails, stopping early | Clear pass, all runs | Clear pass, stopping early | Runs saved |
+| --- | --- | --- | --- | --- | --- | --- |
+| The same prompt | 50 | 0.4% | 0.6% | 43.8% | 33.8% | 10.0% |
+| The same prompt | 120 | 0.0% | 0.0% | 97.2% | 94.8% | 40.1% |
+| Rewording 1 | 50 | 3.8% | 2.2% | 7.0% | 2.6% | 2.1% |
+| Rewording 1 | 120 | 0.0% | 0.0% | 30.4% | 9.6% | 3.3% |
+| Rewording 2 | 50 | 21.4% | 12.8% | 0.8% | 1.0% | 3.7% |
+| Rewording 2 | 120 | 0.8% | 21.6% | 0.0% | 0.0% | 12.2% |
+| Small break 1: a shortcut for tests | 50 | 96.8% | 91.8% | 0.0% | 0.0% | 38.0% |
+| Small break 1: a shortcut for tests | 120 | 100.0% | 100.0% | 0.0% | 0.0% | 64.7% |
+| Small break 2: no rule against guessing | 50 | 1.2% | 2.8% | 8.8% | 8.2% | 4.9% |
+| Small break 2: no rule against guessing | 120 | 0.0% | 0.0% | 48.4% | 41.0% | 16.4% |
+| Obvious break 1: at most three words | 50 | 100.0% | 100.0% | 0.0% | 0.0% | 66.7% |
+| Obvious break 1: at most three words | 120 | 100.0% | 100.0% | 0.0% | 0.0% | 66.7% |
+| Obvious break 2: asks for things the change doesn't show | 50 | 100.0% | 100.0% | 0.0% | 0.0% | 66.7% |
+| Obvious break 2: asks for things the change doesn't show | 120 | 100.0% | 100.0% | 0.0% | 0.0% | 66.7% |
+
+A clear pass says that a drop as big as the limit is unlikely. The remaining checks warn, or pass because the score really rose.
 
 ### What the grader said
 

@@ -135,6 +135,8 @@ These simulations compare always using 3 runs with stopping early, for a 10-poin
 
 `npm run early-stopping` prints both tables in about three minutes.
 
+**On real answers** it looked much the same. In [our main experiment](../lab/experiment/README.md), stopping early would have made 30% fewer calls over nine comparisons, four of them with a clearly worse prompt, and changed two of the nine verdicts. The risk near the limit showed up there too. One rewording scored 8.7 points lower, just under the 10-point limit. In random comparisons with 120 cases, it failed the check about 22% of the time instead of 1%. All of those reuse the same three runs, so take that as an example, not as a rate to expect.
+
 ## Has the model changed?
 
 The [weekly check](configuration.md#checking-the-model-every-week) treats the saved answers as the old side and fresh answers to the same prompt as the new side. Then it asks whether [the change is real](#is-the-change-real), up or down.
