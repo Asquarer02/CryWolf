@@ -9,18 +9,11 @@
 
 CryWolf is a GitHub Action for people who keep their LLM prompts in a repo. When a pull request changes a prompt, it tests the old and new versions on the same cases and comments with a verdict: is the drop in the score real, or just chance?
 
+**[Website](https://asquarer02.github.io/CryWolf/)** · [Marketplace](https://github.com/marketplace/actions/crywolf-prompt-check) · [Setup guide](docs/configuration.md) · [Test size calculator](https://asquarer02.github.io/CryWolf/calculator/)
+
 ![One unchanged prompt, tested ten times, scores between 10% and 60%. Nothing changed, so the difference is luck.](docs/images/crywolf-readme.gif)
 
-**[Website](https://asquarer02.github.io/CryWolf/)** · [Test size calculator](https://asquarer02.github.io/CryWolf/calculator/)
-
-> [!NOTE]
-> So far, CryWolf has been tested on only one kind of prompt. See [how well it works](#how-well-does-it-work) and [what it can't do yet](#what-it-cant-do-yet).
-
-## Why the name?
-
-In the story, the boy cries wolf so often that nobody comes when the wolf is real. Prompt tests can do the same. A model answers differently each time, so a score can fall when nothing got worse. After a few false alarms, people stop looking.
-
-We tested one unchanged prompt against itself, 10 times on 10 cases. Its score moved between 10% and 60%. With three runs per case, a check that fails on any 5-point drop would have raised a false alarm in 37% of the comparisons. That is one unsteady prompt and a small test, so other prompts will vary less or more. [The noise test](lab/noise-test/README.md) has the details and its limits.
+A model answers differently each time, so a score can fall when nothing got worse. We tested one unchanged prompt 10 times on 10 cases, and [its score moved between 10% and 60%](lab/noise-test/README.md). If a check fails on drops like that, it cries wolf, and people stop looking.
 
 ## What you get
 
@@ -72,7 +65,7 @@ Write a one-line git commit message for this change:
     length: { max: 72 }
 ```
 
-Two cases are enough to try it, but not for a useful verdict. Fewer than six can never show a real change, and [at least 50 is a good start](#how-many-cases-do-you-need).
+Two cases are enough to try it, but not for a useful verdict. Fewer than six can never show a real change, and [at least 50 is a good start](#how-many-cases-and-what-does-it-cost).
 
 **4. Add the config.**
 
@@ -119,51 +112,30 @@ jobs:
 
 **6. Merge all of this first.** Then change the prompt in a new pull request, and CryWolf comments on it. It needs an old version to compare with, so the pull request that adds the prompt gets no verdict.
 
-[Setting up CryWolf](docs/configuration.md) lists every setting and check.
+The [setup guide](docs/configuration.md) lists every setting and check.
 
 ### Questions that code can't check
 
-Code can check an answer's length, but not whether it tells the truth. For that, add a grader to the config and yes/no questions to your cases. A second model then grades each answer:
-
-```yaml
-# crywolf.yml
-grader:
-  base_url: https://openrouter.ai/api/v1
-  name: google/gemma-4-26b-a4b-it
-  max_tokens: 1500
-```
-
-```yaml
-# tests/cases.yml
-- input: |
-    -const TIMEOUT_MS = 1000;
-    +const TIMEOUT_MS = 5000;
-  facts: The payment provider often takes 3 seconds to answer.
-  questions:
-    - Does the message say what changed?
-    - Is every claim in the message supported by the change or the facts?
-```
-
-An answer passes only if every check passes and every question gets a yes. The grader isn't told which prompt wrote the answer. [More about the grader](docs/configuration.md#the-grader).
+Code can check an answer's length, but not whether it tells the truth. For that, add yes/no questions to your cases, such as "Is every claim in the message supported by the change?". A second model, the grader, then answers them for each answer. [How to add a grader](docs/configuration.md#the-grader).
 
 ## How it decides
 
-1. **It runs both prompts** on every case, several times each. The old prompt is the one your branch started from.
-2. **It compares them case by case.** Running a case more often makes its score steadier, but it still counts as one case.
-3. **It asks what luck would do.** If the prompts were equally good, each case could as easily have moved the other way. CryWolf flips the changes in up to 10,000 combinations to see what luck alone gives. If a change this large turns up 5% of the time or less, the change is real. With [`stop_early`](docs/statistics.md#stopping-early), the rule is stricter, because it looks more than once.
-4. **It compares a real drop with your limit**, `biggest_ok_drop`. At or over the limit, the check fails.
+1. **It runs both prompts** on every case, several times each.
+2. **It compares them case by case**, and works out how often luck alone would give a change this large. If that is 5% of the time or less, the change is real.
+3. **It compares a real drop with your limit**, `biggest_ok_drop`. At or over the limit, the check fails.
 
 Every result also states the smallest drop it could detect, so you know what a pass might have missed. [How CryWolf decides](docs/statistics.md) explains the method, with examples.
 
 ## How well does it work?
 
-On 25 December 2026 we tested the verdict on one prompt that writes commit messages, with real models. We compared it with identical copies of itself and with four versions that we broke on purpose, on 120 code changes with 3 runs each. The limit was 10 points.
+We tested CryWolf on one prompt that writes commit messages, with real models. We compared the prompt with three identical copies of itself and with four versions that we broke on purpose, on 120 code changes with 3 runs each. The limit was 10 points.
 
-- **No identical copy failed,** in three tries. A check that fails on any drop failed two of them.
+- **No identical copy failed.** A check that fails on any drop failed two of the three.
 - **Three of the four breaks failed.** The fourth, without the rule against guessing, scored 4.3 points lower. CryWolf said "Not enough tests" and warned.
-- **A simple "fail on a 5-point drop" rule did just as well** at this size: the same three breaks, and no identical copy.
+- **A rewording that we thought was harmless scored 8.7 points lower.** CryWolf warned that the drop was real, but let it pass, because it was under the limit.
+- **A simple "fail on a 5-point drop" rule did just as well** on the copies and the breaks.
 
-The two differ in smaller checks. We drew many checks of 50 code changes from the same answers, and counted how often each rule failed the check:
+The two rules differ in smaller checks. We drew many checks of 50 code changes from the same answers, and counted how often each rule failed the check:
 
 | New prompt                     | CryWolf | 5-point drop | Any drop |
 | ------------------------------ | ------: | -----------: | -------: |
@@ -172,51 +144,33 @@ The two differ in smaller checks. We drew many checks of 50 code changes from th
 | With a bad shortcut for tests  |   96.8% |         100% |     100% |
 | The two obvious breaks         |    100% |         100% |     100% |
 
-So a fail from CryWolf is more trustworthy, but it misses more small breaks. [The main experiment](lab/experiment/README.md) has every number, and a harmless-looking rewording that got worse.
+So a fail from CryWolf is more trustworthy, but it misses more small breaks.
 
-**Don't read these as general rates.** They cover one prompt, one writing model and one grader, and the table reuses the same few runs.
+**Don't read these as general rates.** They cover one prompt, one writing model and one grader, and the table reuses the same few runs. The grader makes mistakes too. In [a separate test](lab/grader-test/README.md), it missed our 90% bar for spotting vague messages written by developers. A person who read 20 of its answers here found four of the passes too lenient, so the pass rates may be too high. [The main experiment](lab/experiment/README.md) has every number.
 
-**The grader makes mistakes too.** Gemma 4 alone decided which messages passed. We compared it with people's ratings, and wanted at least 90% agreement in every group. It passed on spotting the invented claims that we planted, but missed on "says what changed": it caught only 21 of 27 vague messages written by developers. We used it anyway, because it caught 37 of 41 written by AI, as in the experiment. The project's owner also read one pass and one fail for each of the ten prompts. They agreed with all 10 fails, but found four of the 10 passes too lenient. So the pass rates may be too high, though 20 answers that weren't picked at random can't say by how much. No answer was regraded, and every version was graded the same way. [The grader test](lab/grader-test/README.md) has the details.
+## How many cases, and what does it cost?
 
-## How many cases do you need?
+**Start with at least 50 cases and 3 runs.** In our simulations, that usually notices drops of 16 to 20 points or more. For a 10-point drop, you need about 100 to 150 cases. Try your own numbers in the [calculator](https://asquarer02.github.io/CryWolf/calculator/), or see [the full tables](docs/statistics.md#how-many-cases-do-you-need).
 
-Start with at least 50 cases and 3 runs. More cases help more than more runs. These are the smallest drops CryWolf would notice about 80% of the time, from simulations with 3 runs:
+A check makes `cases × runs × 2` model calls, so 50 cases with 3 runs make 300. A grader adds up to as many again.
 
-| Cases | Steady prompt | Unsteady prompt |
-| ----: | ------------: | --------------: |
-|    20 |     35 points |       34 points |
-|    50 |     16 points |       20 points |
-|   100 |     10 points |       13 points |
-|   150 |      7 points |       10 points |
-
-The steady prompt is an assumption: it passes about 90% of the time. The unsteady one behaves like the prompt in our noise test, which passed 45% of the time. [The full tables](docs/statistics.md#how-many-cases-do-you-need) cover more sizes, and how often an unchanged prompt gets a clear pass.
-
-## What a check costs
-
-A check makes `cases × runs × 2` model calls, and up to as many again to grade answers to cases with questions. With 50 cases, 3 runs and no questions, that is 300.
-
-- **Saved answers cut that to 155.** On pushes to `main`, the workflow above saves the current prompt's answers in GitHub's cache. Pull requests reuse them, and rerun only five old cases to see if the model has clearly changed. Saving takes 150 calls, once for each change to the prompt, cases or settings. [More about saved answers](docs/configuration.md#saved-answers).
-- **`stop_early: true` skips runs once the result is clear.** A big drop then takes about a third of the calls. It is off by default. We suggest it for 100 cases or more, because smaller test sets get a clear answer less often with it. A drop just under your limit can also fail more often. [How stopping early works](docs/statistics.md#stopping-early).
-- **`max_calls` sets a limit.** A check that could need more fails before it makes any. Repeats of failed calls don't count, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
+- **Saved answers cut 300 to 155.** On pushes to `main`, the workflow above saves the current prompt's answers, which takes 150 calls each time the prompt, cases or settings change. Pull requests then reuse them. [More about saved answers](docs/configuration.md#saved-answers).
+- **`max_calls` sets a limit.** A check that could need more fails before it makes any. Repeats of failed calls don't count. [More about model calls](docs/configuration.md#model-calls).
 - **No prompt change, no calls.** A pull request that leaves the prompt alone costs nothing.
 
-CryWolf itself has no server or account. You pay only your model provider, and GitHub for Actions minutes if your plan charges for them.
+CryWolf itself is free, with no server or account. You pay your model provider, and GitHub for Actions minutes if your plan charges for them.
 
 ## Optional extras
 
-- **A weekly check of the model.** Providers sometimes change a model without saying so. A second workflow runs all your cases on the unchanged prompt and fails if the answers have shifted more than chance explains. [Set it up](docs/configuration.md#checking-the-model-every-week).
-- **A report on your grader.** Label some answers yourself, and it shows how often the grader agrees with you. This needs Node 24 and one model call per answer. [Set it up](docs/configuration.md#can-you-trust-the-grader).
-- **A page of scores over time.** It shows how your scores on `main` moved, when a model got a new name, and which cases keep flipping. It makes no model calls and needs no server. [Set it up](docs/history.md).
-- **Verdicts for Promptfoo.** If you already test with Promptfoo, you can keep your tests. Save its results for the old and the new prompt, and compare them without any model calls. This needs Node 24. [How to make the two files](docs/configuration.md#if-you-use-promptfoo).
-
-  ```sh
-  npx github:Asquarer02/CryWolf#v1.0 promptfoo old.json new.json
-  ```
+- **[Stopping early](docs/configuration.md#stopping-early)** skips the remaining runs once the result is clear. It suits 100 cases or more.
+- **[A weekly check of the model](docs/configuration.md#checking-the-model-every-week)** looks for changes your provider made to the model without saying so.
+- **[A report on your grader](docs/configuration.md#can-you-trust-the-grader)** shows how often it agrees with answers you labelled yourself.
+- **[A page of scores over time](docs/history.md)** shows how your scores on `main` moved and which cases keep flipping.
+- **[Verdicts for Promptfoo](docs/configuration.md#if-you-use-promptfoo)** compare two of its results files, so you can keep your tests.
 
 ## Security
 
-- **Permissions:** it needs to read your files and write pull request comments, nothing else. The optional [page of scores](docs/history.md) has a workflow of its own, which can write to your repo and saves to a branch.
-- **Forks:** pull requests from forks are skipped, because GitHub doesn't share secrets with them.
+- **Permissions:** it needs to read your files and write pull request comments, nothing else. The optional page of scores has a workflow of its own, which can write to your repo.
 - **Keys:** they come from repository secrets, and CryWolf hides them in its logs and comments.
 - **Model output:** it is shown as plain text, so an answer can't add links or images to the comment, or notify anyone with an `@`.
 - **What is sent:** your prompt and cases go to the model provider you choose. The grader gets the inputs, facts, questions and answers, but not the prompt.
@@ -224,16 +178,13 @@ CryWolf itself has no server or account. You pay only your model provider, and G
 
 ## What it can't do yet
 
-- **It has been tested on only one kind of prompt.** We don't know yet how often it is right for others. [What we know so far](#how-well-does-it-work).
-- **The weekly check hasn't caught a real model change yet.** It has run once with a real model, started by hand, and found no sign of a change. Alerts and the schedule have only been tested with stand-ins.
-- **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then answers from two versions of the model are compared. The weekly check uses every case.
-- **It can't check pull requests from forks.** They are skipped, as explained above.
-
-A config from v0.1 or v0.2 works with v1.0 as it is. `@v1.0` won't change. Later versions may change the config or the comment, so read the release notes before you move to one.
+- **It has been tested on only one kind of prompt.** We don't know yet how often it is right for others.
+- **It can't check pull requests from forks.** They are skipped, because GitHub doesn't share secrets with them.
+- **The weekly check hasn't caught a real model change yet.** Its alerts and schedule have only been tested with stand-ins.
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the tests, the build and the experiments. CryWolf is written in TypeScript.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the tests, the build and the experiments.
 
 ## Licence
 
