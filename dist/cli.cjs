@@ -37906,6 +37906,13 @@ function runResults(cases) {
   }
   return results;
 }
+function changedCases(old, now) {
+  const passShare = (results) => mean((results ?? []).map(Number));
+  return (now ?? []).map((results, index) => ({
+    index,
+    change: passShare(results) - passShare(old?.[index])
+  })).filter(({ change }) => Math.abs(change) > 1e-9).sort((a, b) => a.change - b.change);
+}
 function yesShare(runs) {
   const grades = runs.flatMap(
     ({ grade }) => grade && grade !== "failed" ? [Number(grade.passed)] : []
@@ -37957,6 +37964,8 @@ var testCaseSchema = object({
   assert: array(looseObject({ type: string2().optional() })).nullish(),
   threshold: unknown().optional(),
   assertScoringFunction: unknown().optional(),
+  /** Promptfoo asks this model instead of the config's, if there is one. */
+  provider: unknown().optional(),
   options: looseObject({ storeOutputAs: string2().nullish() }).nullish()
 });
 var rowSchema = object({
@@ -37974,7 +37983,7 @@ var fileSchema = object({
   metadata: object({ promptfooVersion: string2().optional() }).nullish(),
   config: object({ providers: unknown().optional() }).nullish()
 });
-var VERSION2 = 3;
+var FORMAT = 3;
 var rowsSchema = object({
   results: object({ results: array(rowSchema) })
 });
@@ -37992,11 +38001,11 @@ function parsePromptfoo(source, file) {
       `${file}: is not a Promptfoo results file. ${HOW_TO_SAVE}`
     );
   }
-  const { version: version2 } = about.results;
-  if (version2 !== VERSION2) {
-    const advice = version2 < VERSION2 ? " Run the tests again with a newer Promptfoo." : "";
+  const format = about.results.version;
+  if (format !== FORMAT) {
+    const advice = format < FORMAT ? " Run the tests again with a newer Promptfoo." : "";
     throw new ConfigError(
-      `${file}: has version ${version2} of Promptfoo's results format, and CryWolf reads version ${VERSION2}.${advice}`
+      `${file}: has version ${format} of Promptfoo's results format, and CryWolf reads version ${FORMAT}.${advice}`
     );
   }
   const parsed = rowsSchema.safeParse(content);
@@ -38007,6 +38016,7 @@ function parsePromptfoo(source, file) {
     );
   }
   const rows = parsed.data.results.results;
+  const version2 = about.metadata?.promptfooVersion;
   const [first] = rows;
   if (!first) throw new ConfigError(`${file}: has no results`);
   const combinations = new Set(rows.map((row) => row.promptIdx)).size;
@@ -38016,17 +38026,19 @@ function parsePromptfoo(source, file) {
     );
   }
   return {
-    tests: groupRepeats(rows),
+    tests: groupRepeats(rows, isAtLeast(version2, KEEPS_ANSWERS_OUT)),
     provider: first.provider.id,
     providerSettings: sortedJson(about.config?.providers ?? null),
-    marksJudgeErrors: marksJudgeErrors(about.metadata?.promptfooVersion)
+    marksGraderErrors: isAtLeast(version2, MARKS_GRADER_ERRORS)
   };
 }
-function groupRepeats(rows) {
-  const memory = /* @__PURE__ */ new Set([
-    "_conversation",
-    ...rows.map((row) => row.testCase.options?.storeOutputAs)
-  ]);
+function groupRepeats(rows, keepsAnswersOut) {
+  const memory = new Set(
+    keepsAnswersOut ? [] : [
+      "_conversation",
+      ...rows.map((row) => row.testCase.options?.storeOutputAs)
+    ]
+  );
   const tests = /* @__PURE__ */ new Map();
   for (const { testCase, ...row } of rows) {
     const vars = Object.fromEntries(
@@ -38041,9 +38053,12 @@ function groupRepeats(rows) {
   return tests;
 }
 function identify(testCase) {
-  const { vars, assert: assert2, threshold, assertScoringFunction, options } = testCase;
-  const parts = [vars, assert2, threshold, assertScoringFunction, options];
-  return sortedJson(parts.map(emptyToNull));
+  const { vars, assert: assert2, threshold, assertScoringFunction, options, provider } = testCase;
+  return sortedJson(
+    [vars, assert2, threshold, assertScoringFunction, options, provider].map(
+      emptyToNull
+    )
+  );
 }
 function sortedJson(content) {
   return JSON.stringify(
@@ -38061,29 +38076,30 @@ function nameOf({ description, vars }) {
   const input = JSON.stringify(vars ?? {});
   return description ? `${description} ${input}` : input;
 }
-var MARKS_JUDGE_ERRORS = "0.121.10";
-function marksJudgeErrors(version2) {
-  return version2 !== void 0 && version2.localeCompare(MARKS_JUDGE_ERRORS, "en", { numeric: true }) >= 0;
+var MARKS_GRADER_ERRORS = "0.124.0";
+var KEEPS_ANSWERS_OUT = "0.120.27";
+function isAtLeast(version2, wanted) {
+  return version2 !== void 0 && version2.localeCompare(wanted, "en", { numeric: true }) >= 0;
 }
-function failedJudges(rows) {
+function failedGraders(rows) {
   return new Set(
     rows.flatMap(
-      (row) => assertionsOf(row).filter(hasJudgeError).flatMap((part) => part.assertion?.type ?? [])
+      (row) => assertionsOf(row).filter(hasGraderError).flatMap((part) => part.assertion?.type ?? [])
     )
   );
 }
-function judgeRow(row, judges) {
+function judgeRow(row, graders) {
   const { success, failureReason: failureReason2 } = row;
   if (!success && failureReason2 !== FAILED_AN_ASSERTION) return void 0;
   const parts = assertionsOf(row);
-  const isJudged = (part) => hasJudgeError(part) || judges.has(part.assertion?.type ?? "");
+  const isGraded = (part) => hasGraderError(part) || graders.has(part.assertion?.type ?? "");
   const byCode = { problems: success ? [] : ["failed an assertion"] };
   if (parts.some((part) => part.assertion?.type === "human")) return byCode;
-  if (!success && failedByCode(row, isJudged)) return byCode;
-  if (parts.some(hasJudgeError)) return { problems: [], grade: "failed" };
-  return parts.some(isJudged) ? { problems: [], grade: { passed: success } } : byCode;
+  if (!success && failedByCode(row, isGraded)) return byCode;
+  if (parts.some(hasGraderError)) return { problems: [], grade: "failed" };
+  return parts.some(isGraded) ? { problems: [], grade: { passed: success } } : byCode;
 }
-function failedByCode({ gradingResult, testCase }, isJudged) {
+function failedByCode({ gradingResult, testCase }, isGraded) {
   const { threshold, assertScoringFunction, assert: assert2 } = testCase;
   if (isSet(threshold) || isSet(assertScoringFunction)) return false;
   const setsHaveThreshold = (assert2 ?? []).some(
@@ -38092,23 +38108,30 @@ function failedByCode({ gradingResult, testCase }, isJudged) {
   return topLevel(gradingResult).some((part) => {
     if (part.pass) return false;
     const inside = part.componentResults;
-    if (!inside) return !isJudged(part);
+    if (!inside) return !isGraded(part);
     const parts = inside.filter((p) => p !== null);
-    return setsHaveThreshold ? !parts.some(isJudged) : parts.some((p) => !p.pass && !isJudged(p));
+    return setsHaveThreshold ? !parts.some(isGraded) : parts.some((p) => !p.pass && !isGraded(p));
   });
 }
 function isSet(value) {
   return value !== void 0 && value !== null;
 }
 function whyLost(row) {
-  const reason = assertionsOf(row).find(hasJudgeError)?.reason || row.error;
+  const reason = assertionsOf(row).find(hasGraderError)?.reason || row.error;
   return reason?.trim().split("\n")[0] || "no reason given";
 }
-function hasJudgeError(part) {
-  return !part.pass && (part.metadata?.graderError === true || hasEmbeddingError(part));
+function hasGraderError(part) {
+  return !part.pass && (part.metadata?.graderError === true || hasUnmarkedError(part));
 }
-function hasEmbeddingError({ assertion, reason }) {
-  return /^(not-)?similar(:|$)/.test(assertion?.type ?? "") && !/^(Similarity|Distance|None of) /.test(reason ?? "");
+var REAL_NO = {
+  similar: /^(Similarity|Distance|None of) /,
+  "context-faithfulness": /^Faithfulness /,
+  webhook: /^(?!Webhook error: )/
+};
+function hasUnmarkedError({ assertion, reason }) {
+  const type = assertion?.type?.replace(/^not-|:.*$/g, "") ?? "";
+  const realNo = REAL_NO[type];
+  return realNo !== void 0 && !realNo.test(reason ?? "");
 }
 function assertionsOf({ gradingResult }) {
   return partsOf(gradingResult).filter((part) => !part.componentResults);
@@ -38216,7 +38239,7 @@ async function judgePromptfoo(args2, log) {
   });
   if (shared.length === 0) {
     throw new ConfigError(
-      `${oldFile} and ${newFile} have no test in common. A test is the same if its vars, assertions, threshold and options are.`
+      `${oldFile} and ${newFile} have no test in common. A test is the same if its vars, assertions, threshold, options and own provider are.`
     );
   }
   const { verdict, before, after, repeats, planned } = compare2(shared, limit2);
@@ -38243,8 +38266,8 @@ Tests in both files: ${shared.length}, run up to ${counted(repeats, "time")} eac
       "\nWARNING: the providers in the two Promptfoo configs differ, so the prompt may not be the only thing that changed."
     );
   }
-  if (!old.marksJudgeErrors) warnAboutJudgeErrors(oldFile, log);
-  if (!now.marksJudgeErrors) warnAboutJudgeErrors(newFile, log);
+  if (!old.marksGraderErrors) warnAboutGraderErrors(oldFile, log);
+  if (!now.marksGraderErrors) warnAboutGraderErrors(newFile, log);
   return verdict.check;
 }
 function parseLimit(text2) {
@@ -38255,13 +38278,13 @@ function parseLimit(text2) {
 function compare2(tests, limit2) {
   const old = tests.map((test) => test.old.rows);
   const now = tests.map((test) => test.new.rows);
-  const judges = failedJudges([...old, ...now].flat());
+  const graders = failedGraders([...old, ...now].flat());
   const repeats = tests.map(
     (_, n) => Math.max(old[n]?.length ?? 0, now[n]?.length ?? 0)
   );
   const planned = repeats.reduce((sum, count) => sum + count, 0);
-  const before = judgeSide(old, judges, planned);
-  const after = judgeSide(now, judges, planned);
+  const before = judgeSide(old, graders, planned);
+  const after = judgeSide(now, graders, planned);
   const verdict = decideVerdict(
     tests.map((_, n) => ({
       old: before.results?.[n] ?? [],
@@ -38276,11 +38299,11 @@ function compare2(tests, limit2) {
   );
   return { verdict, before, after, planned, repeats: Math.max(...repeats) };
 }
-function judgeSide(tests, judges, planned) {
+function judgeSide(tests, graders, planned) {
   const lost = [];
   const runs = tests.map(
     (rows) => rows.flatMap((row) => {
-      const run2 = judgeRow(row, judges);
+      const run2 = judgeRow(row, graders);
       if (!run2 || run2.grade === "failed") {
         lost.push(whyLost(row));
       }
@@ -38288,15 +38311,17 @@ function judgeSide(tests, judges, planned) {
     })
   );
   const absent = planned - tests.flat().length;
-  lost.push(...Array(absent).fill("not in the file"));
+  lost.push(
+    ...Array(absent).fill(
+      "not in the file. Use the same --repeat for both files"
+    )
+  );
   return { runs, results: runResults(runs), lost };
 }
 function describeChanges(tests, before, after, log) {
-  const passShare = ({ results }, n) => mean((results?.[n] ?? []).map(Number));
-  const changed = tests.map(({ name }, n) => ({
-    line: `  ${clean(name)}: passed ${countPassed(before.runs[n] ?? [])} before, ${countPassed(after.runs[n] ?? [])} now`,
-    change: passShare(after, n) - passShare(before, n)
-  })).filter(({ change }) => Math.abs(change) > 1e-9).sort((a, b) => a.change - b.change);
+  const changed = changedCases(before.results, after.results).map(
+    ({ index: n }) => `  ${clean(tests[n]?.name ?? "")}: passed ${countPassed(before.runs[n] ?? [])} before, ${countPassed(after.runs[n] ?? [])} now`
+  );
   if (changed.length === 0) {
     log("\nNo test changed.");
     return;
@@ -38304,7 +38329,7 @@ function describeChanges(tests, before, after, log) {
   log(
     `
 ${changed.length} of ${counted(tests.length, "test")} changed:
-${changed.map(({ line }) => line).join("\n")}`
+${changed.join("\n")}`
   );
 }
 function describeUnshared(file, { tests }, other, log) {
@@ -38317,10 +38342,10 @@ ${counted(unshared.length, "test")} ${verbs[0]} only in ${file} and ${verbs[1]} 
   );
   for (const [, { name }] of unshared) log(`  ${clean(name)}`);
 }
-function warnAboutJudgeErrors(file, log) {
+function warnAboutGraderErrors(file, log) {
   log(
     `
-WARNING: ${file} was made by a Promptfoo older than ${MARKS_JUDGE_ERRORS}, which doesn't mark the errors of a model that grades, such as in llm-rubric. If any of its calls failed, those answers count as failed here.`
+WARNING: ${file} was made by a Promptfoo older than ${MARKS_GRADER_ERRORS}, which doesn't mark every failed call to a model that grades answers. If any of those calls failed, their answers may count as failed here.`
   );
 }
 function describeLosses(file, lost, planned, log) {
