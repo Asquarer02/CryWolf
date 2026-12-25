@@ -106291,10 +106291,10 @@ function add(a, b) {
 
 // src/core/run-all.ts
 var CALLS_AT_ONCE = 4;
-async function runAll(tasks) {
+async function runAll(tasks, atOnce = CALLS_AT_ONCE) {
   const queue = tasks.values();
   await Promise.all(
-    Array.from({ length: CALLS_AT_ONCE }, async () => {
+    Array.from({ length: atOnce }, async () => {
       for (const task of queue) await task();
     })
   );

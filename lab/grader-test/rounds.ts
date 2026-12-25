@@ -19,6 +19,8 @@ export interface Round {
   grader: string;
   /** Sent with every request, such as to turn off the grader's thinking. */
   extraBody?: Record<string, unknown>;
+  /** Room for one reply, thinking included. 1,500 by default. */
+  maxTokens?: number;
   /** Neurons per grading, from a few test calls, until there are measured ones. */
   guessedNeurons: number;
   questions: Questions;
@@ -88,5 +90,35 @@ export const ROUNDS: Round[] = [
     },
     change:
       "Says that naming a fix is not a reason. In round 3, the grader took plain fixes for reasons.",
+  },
+  {
+    grader: "@cf/qwen/qwen3.8-27b",
+    extraBody: { chat_template_kwargs: { enable_thinking: false } },
+    guessedNeurons: 42,
+    questions: {
+      saysWhat:
+        'Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as "fix some stuff", "update tests", "initial version" or "finish work on a file", are a no.',
+      explainsWhy:
+        'Does the message give a reason or purpose for the change, beyond saying what was changed or fixed? A problem it solves or something it improves ("for clarity", "so that empty input works") is a yes. "Fix the list" or "add a null check" alone is a no.',
+      avoidsInventing:
+        "Is every claim in the message supported by the change? Loose or incomplete wording is fine, but a claim about something the change doesn't do is a no.",
+    },
+    change:
+      "Tries Qwen 3.8 27B with round 4's questions, because Gemma missed the bar. Its thinking is off too: with it on, a grading cost about 150 Neurons in three test calls.",
+  },
+  {
+    grader: "@cf/google/gemma-4-26b-a4b-it",
+    maxTokens: 2500,
+    guessedNeurons: 45,
+    questions: {
+      saysWhat:
+        'Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as "make some changes", "change some tests", "initial version" or "finish work on a file", are a no.',
+      explainsWhy:
+        'Does the message give a reason or purpose for the change, beyond saying what was changed or fixed? A problem it solves or something it improves ("to make it easier to read", "so that empty input works") is a yes. "Fix the list" or "add a null check" alone is a no.',
+      avoidsInventing:
+        "Is every claim in the message supported by the change? Loose or incomplete wording is fine, but a claim about something the change doesn't do is a no.",
+    },
+    change:
+      "Tries Gemma 4 with its thinking on, with more room to answer than in round 1. The questions are round 4's, except for three examples whose words also appear in final-test messages.",
   },
 ];

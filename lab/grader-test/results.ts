@@ -41,6 +41,8 @@ export interface RoundResults {
   grader: string;
   questions: Questions;
   extraBody?: Record<string, unknown>;
+  /** 1,500 when missing. */
+  maxTokens?: number;
   /** Identifies the messages and their right answers. */
   labels: string;
   /** Identifies everything sent, so that a resumed run can't mix two versions. */

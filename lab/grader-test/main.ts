@@ -10,17 +10,20 @@ async function main(): Promise<boolean> {
       folder: { type: "string", default: defaultFolder },
       // Just under Cloudflare's free 10,000 a day.
       "max-neurons": { type: "string", default: "9000" },
+      "calls-at-once": { type: "string", default: "4" },
     },
   });
   const [use, ...others] = positionals;
   const maxNeurons = Number(values["max-neurons"]);
+  const callsAtOnce = Number(values["calls-at-once"]);
   if (
     (use !== undefined && use !== "wording" && use !== "final") ||
     others.length > 0 ||
-    !(maxNeurons > 0)
+    !(maxNeurons > 0) ||
+    !(Number.isInteger(callsAtOnce) && callsAtOnce > 0)
   ) {
     throw new Error(
-      "Usage: npm run grader-test -- [wording | final] [--folder <folder>] [--max-neurons <number>]",
+      "Usage: npm run grader-test -- [wording | final] [--folder <folder>] [--max-neurons <number>] [--calls-at-once <number>]",
     );
   }
   const { CLOUDFLARE_API_KEY = "", CLOUDFLARE_ACCOUNT_ID = "" } = process.env;
@@ -32,6 +35,7 @@ async function main(): Promise<boolean> {
     studyData: values.folder,
     outDir: "lab/grader-test",
     maxNeurons,
+    callsAtOnce,
     fetch,
     log: console.log,
   });
