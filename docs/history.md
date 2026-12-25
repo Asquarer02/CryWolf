@@ -27,6 +27,7 @@ jobs:
   history:
     if: github.event.workflow_run.event != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: Asquarer02/CryWolf/history@v1.0
 ```

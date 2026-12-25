@@ -24,6 +24,7 @@ concurrency:
 jobs:
   crywolf:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: Asquarer02/CryWolf@v1.0
         with:
@@ -226,6 +227,18 @@ The limit also covers the calls to replace saved answers that no longer hold. If
 
 `max_calls` doesn't count repeats, so it is not a cap on requests. [Repeats](#when-calls-fail) can add up to four more requests to each call, whatever goes wrong. So a check never sends more than five times the calls it counted. That is rare, but leave some room in your quota.
 
+## Protecting your key and your bill
+
+- **Set a spending limit at your provider**, or use a plan that can't bill you. It is the only limit that holds whatever happens in your repo. `max_calls` only limits one check, not a day or a month.
+- **Use a key made for CryWolf** that can call models and nothing else. Then you can replace it without breaking anything.
+- **Give write access only to people you trust.** Anyone who can push a branch can change the workflow, or point `base_url` at another address, and so use or read the key.
+- **Read changes to the config and the workflows before you merge them**, above all from forks. A fork gets no secrets, but its changes run with yours once they are on `main`.
+- **Never run CryWolf on `pull_request_target`.** That event gives secrets to pull requests from forks. CryWolf refuses to run on it.
+- **Use an `https` address** in `base_url`. With `http`, the key is sent unencrypted, which is only safe on your own machine or network.
+- **Set `max_tokens`** on the model. Without it, a prompt that makes the model ramble costs more on every call.
+- **Keep `timeout-minutes`** in the workflow, so that a check that hangs can't use up your GitHub Actions minutes. Raise it if your checks need longer.
+- **To rule out any change to the action itself**, put a release's full commit after the `@`, instead of its tag. [The releases page](https://github.com/Asquarer02/CryWolf/releases) links to it.
+
 ## Saved answers
 
 The old prompt is the same for every pull request, so its answers don't have to be made each time. When something is pushed to `main`, CryWolf saves the answers of the prompt there in GitHub's cache, and pull requests reuse them. If they are already saved, the push makes no calls. The comment says whether answers were reused.
@@ -267,6 +280,7 @@ concurrency:
 jobs:
   crywolf:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: Asquarer02/CryWolf@v1.0
         with:
