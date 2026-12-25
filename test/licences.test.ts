@@ -27,6 +27,7 @@ test.each([
   ["qs, copied into openai", "Nathan LaFreniere"],
   ["a JSON parser, copied into openai", "Promplate"],
   ["code from ws, used in undici", "Einar Otto Stangvik"],
+  ["llhttp, compiled into undici", "Copyright © 2018 Fedor Indutny"],
   ["a package without a licence file", "Copyright (c) Amit Gupta"],
 ])("the licences include the notice of %s", (_, notice) => {
   expect(licences).toContain(notice);

@@ -39,6 +39,10 @@ function licencesOf({ outputs }: Metafile): string {
       const texts = [
         ownLicence(folder) ?? standardLicence(name, license, author),
         ...new Set([...files].sort().flatMap(noticesIn)),
+        // undici holds a compiled copy of llhttp, without its licence.
+        ...(name === "undici"
+          ? [`llhttp:\n\n${mit("Copyright © 2018 Fedor Indutny")}`]
+          : []),
       ];
       return `## ${name} ${version} (${license})\n\n${texts.join("\n\n")}\n`;
     });
@@ -70,7 +74,12 @@ function standardLicence(
   }
   const holder =
     typeof author === "string" ? author.replace(/ [<(].*/, "") : author.name;
-  return read("LICENSE").replace(/^Copyright .*$/m, `Copyright (c) ${holder}`);
+  return mit(`Copyright (c) ${holder}`);
+}
+
+/** The text of our own licence, which is also MIT, with another holder. */
+function mit(copyright: string): string {
+  return read("LICENSE").replace(/^Copyright .*$/m, copyright);
 }
 
 /** Notices for code that a package took from elsewhere. The build drops them. */
