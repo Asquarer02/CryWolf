@@ -1,0 +1,2010 @@
+{
+  "use": "wording",
+  "grader": "@cf/google/gemma-4-26b-a4b-it",
+  "questions": {
+    "saysWhat": "Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as \"make some changes\", \"change some tests\", \"initial version\" or \"finish work on a file\", are a no.",
+    "explainsWhy": "Does the message give a reason or purpose for the change, beyond saying what was changed or fixed? A problem it solves or something it improves (\"to make it easier to read\", \"so that empty input works\") is a yes. \"Fix the list\" or \"add a null check\" alone is a no.",
+    "avoidsInventing": "Is every claim in the message supported by the change? Loose or incomplete wording is fine, but a claim about something the change doesn't do is a no."
+  },
+  "maxTokens": 2500,
+  "labels": "416f16723e7fd3ee751812c06a053063d6e07d1ed1bdf4ba75b6edf53b3b67ac",
+  "requests": "63a6e36a98715972d31b8de376559c4e0fb959e9972315b34837492bff4919f3",
+  "startedAt": "2026-12-25T07:52:47.464Z",
+  "gradings": [
+    {
+      "message": "a54216411e892cccac7777d045095104a02efbba:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1861, "output": 1153 },
+      "neurons": 48.36
+    },
+    {
+      "message": "201298d7b5795b7d7338793da8033dc6c71d6572:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1315, "output": 1130 },
+      "neurons": 42.77
+    },
+    {
+      "message": "2899c72145aedcd800b7ce3da578092a54eb525a:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 588, "output": 567 },
+      "neurons": 20.81
+    },
+    {
+      "message": "aae7520d8a917bc5ee97ae695d7e5d297cd4cc46:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 740, "output": 487 },
+      "neurons": 20.01
+    },
+    {
+      "message": "b24cc4b4e8e48238ed81f88495f7854607f65b0a:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 676, "output": 664 },
+      "neurons": 24.25
+    },
+    {
+      "message": "162b345066de715ca0a0812efc936bc640aa55ff:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 934, "output": 718 },
+      "neurons": 28.07
+    },
+    {
+      "message": "6765fe1457d59229f86b29e0f214b7ea569ba2e0:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1437, "output": 806 },
+      "neurons": 35.05
+    },
+    {
+      "message": "4f9c34f94b5001ae9854e63ce38a81b7f58320e6:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 800, "output": 818 },
+      "neurons": 29.58
+    },
+    {
+      "message": "1b115590ab9aa0e2830c9ab4fa0c0f9a873f71f7:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1075, "output": 902 },
+      "neurons": 34.37
+    },
+    {
+      "message": "201298d7b5795b7d7338793da8033dc6c71d6572:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1327, "output": 850 },
+      "neurons": 34.95
+    },
+    {
+      "message": "06dc577e70d955f773938a7d660a085a2f478ed4:ai",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 685, "output": 517 },
+      "neurons": 20.04
+    },
+    {
+      "message": "3365f38d0b0cb2703cc99427007d3cde61e4e07e:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 699, "output": 499 },
+      "neurons": 19.67
+    },
+    {
+      "message": "b000c232ce017767afc0c3c963af01155a29fab5:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1495, "output": 1025 },
+      "neurons": 41.25
+    },
+    {
+      "message": "80c540c596d101d82e72e3b3a43b84659510f408:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1506, "output": 474 },
+      "neurons": 26.62
+    },
+    {
+      "message": "294d197120316acf5625a7b97fda601ecb7182b9:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1452, "output": 613 },
+      "neurons": 29.63
+    },
+    {
+      "message": "030eaaaebb16c2df50a1e843d77a67372815255f:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 2000, "output": 658 },
+      "neurons": 36.13
+    },
+    {
+      "message": "f2c640673e2768259c6915063ebb9b490328700a:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 564, "output": 567 },
+      "neurons": 20.3
+    },
+    {
+      "message": "04ca4ec124020c9970700c573ef52e345667b9fe:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 650, "output": 1463 },
+      "neurons": 45.81
+    },
+    {
+      "message": "3365f38d0b0cb2703cc99427007d3cde61e4e07e:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 693, "output": 1565 },
+      "neurons": 48.98
+    },
+    {
+      "message": "f2c640673e2768259c6915063ebb9b490328700a:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 575, "output": 712 },
+      "neurons": 24.65
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 961, "output": 1719 },
+      "neurons": 55.62
+    },
+    {
+      "message": "5bb51e058b93801b4d80408c8206f8409e6db2db:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 732, "output": 962 },
+      "neurons": 32.6
+    },
+    {
+      "message": "3c89929ee155994f41e454c0fde87b0a81d961cb:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 928, "output": 583 },
+      "neurons": 24.05
+    },
+    {
+      "message": "066852a02feb83149537f24637b37284f83c6c23:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 526, "output": 992 },
+      "neurons": 31.84
+    },
+    {
+      "message": "6bcc286a6b8e44ae7a6d686a385a419df8e75104:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 764, "output": 1174 },
+      "neurons": 38.67
+    },
+    {
+      "message": "057591835ca09c9769ee5e376efa61ebb320c167:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 707, "output": 252 },
+      "neurons": 13.01
+    },
+    {
+      "message": "6faf32228aebe6bad4cce12415903ddd87d4ddc1:developer",
+      "answers": [false, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 672, "output": 1700 },
+      "neurons": 52.47
+    },
+    {
+      "message": "349d57baf9492978cdfcfbcb6e5223bb30746622:ai",
+      "answers": [false, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1898, "output": 1247 },
+      "neurons": 51.26
+    },
+    {
+      "message": "6925668b47e760f5055d05f71f27de0b7443f1a0:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1347, "output": 734 },
+      "neurons": 31.97
+    },
+    {
+      "message": "8ca798b79373e416964d5a8439049b65adad13ff:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 675, "output": 289 },
+      "neurons": 14.02
+    },
+    {
+      "message": "2cf04f9564299554014987d8c70a8eaeceedf8db:developer",
+      "answers": [false, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 577, "output": 1642 },
+      "neurons": 49.74
+    },
+    {
+      "message": "43de636f44205e259182452f99072fd511bb1a23:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1771, "output": 1007 },
+      "neurons": 43.56
+    },
+    {
+      "message": "7ba1e08a029222906d0366ae51f432d331877a81:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1022, "output": 1298 },
+      "neurons": 44.4
+    },
+    {
+      "message": "db255d37020f0d8f60881ac3176cd86e7f44c5c2:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 467, "output": 784 },
+      "neurons": 25.63
+    },
+    {
+      "message": "9740d0623c049b22370111e18fdf125faa1d24a6:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 727, "output": 1048 },
+      "neurons": 34.9
+    },
+    {
+      "message": "25ba49558bfd5ea3c35ac4a0f7723fbc585ec79d:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1806, "output": 1765 },
+      "neurons": 64.55
+    },
+    {
+      "message": "333a1b9168df26f7fdcb95b833f2b417f3e4dbca:ai",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1802, "output": 1630 },
+      "neurons": 60.84
+    },
+    {
+      "message": "79db0e5df2ab7205a38ddbf79eadc88d1feb13d4:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 632, "output": 967 },
+      "neurons": 32.12
+    },
+    {
+      "message": "162b345066de715ca0a0812efc936bc640aa55ff:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 961, "output": 2108 },
+      "neurons": 66.23
+    },
+    {
+      "message": "a54216411e892cccac7777d045095104a02efbba:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1870, "output": 913 },
+      "neurons": 41.61
+    },
+    {
+      "message": "0bc18487383547de3d39a130a1f64eaad8542b57:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1190, "output": 689 },
+      "neurons": 29.61
+    },
+    {
+      "message": "01354c2c928190bbb18e16c628b890b1d1839a68:developer:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 632, "output": 1138 },
+      "neurons": 36.78
+    },
+    {
+      "message": "25ba49558bfd5ea3c35ac4a0f7723fbc585ec79d:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1806, "output": 1159 },
+      "neurons": 47.74
+    },
+    {
+      "message": "5f4c6b4a9830151fce6c2132d69fe5761dd55826:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 448, "output": 1654 },
+      "neurons": 49.18
+    },
+    {
+      "message": "31de62bc584778de0d417205211480c9437015ce:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 787, "output": 775 },
+      "neurons": 28
+    },
+    {
+      "message": "01354c2c928190bbb18e16c628b890b1d1839a68:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 622, "output": 1499 },
+      "neurons": 46.25
+    },
+    {
+      "message": "907c98ec7d6b6c1eadee8cedc061e11871e6a276:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 990, "output": 461 },
+      "neurons": 21.57
+    },
+    {
+      "message": "ccfcc911e7397ce024ac21d0574d47b29be5a7a2:ai",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1857, "output": 575 },
+      "neurons": 32.56
+    },
+    {
+      "message": "a317466d669a25cfff3a89fc52fe3912eb57bd7d:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1390, "output": 1014 },
+      "neurons": 40.29
+    },
+    {
+      "message": "ff96b3392ac768f904601b525108c05914adfebf:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 591, "output": 360 },
+      "neurons": 14.9
+    },
+    {
+      "message": "48c0c6d8ef7f0ca52dedf0205983ea3fb79390d1:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 798, "output": 918 },
+      "neurons": 32
+    },
+    {
+      "message": "bed7421a08df770e8506a4a43d483e26ccd4fbd4:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1473, "output": 988 },
+      "neurons": 40.05
+    },
+    {
+      "message": "01354c2c928190bbb18e16c628b890b1d1839a68:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 634, "output": 810 },
+      "neurons": 27.56
+    },
+    {
+      "message": "294d197120316acf5625a7b97fda601ecb7182b9:ai:planted",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1476, "output": 1219 },
+      "neurons": 46.37
+    },
+    {
+      "message": "92799aaabdea3646fd95943454f3cc78180b092e:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 612, "output": 366 },
+      "neurons": 15.25
+    },
+    {
+      "message": "d1bb06391c4a09cc84bd07ed5c59a5c2f7ab00d4:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1812, "output": 439 },
+      "neurons": 28.15
+    },
+    {
+      "message": "4f9c34f94b5001ae9854e63ce38a81b7f58320e6:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 785, "output": 1611 },
+      "neurons": 51.07
+    },
+    {
+      "message": "05d5d2e61edfcd1302f837fd679f80305a44e170:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 751, "output": 805 },
+      "neurons": 28.78
+    },
+    {
+      "message": "bed7421a08df770e8506a4a43d483e26ccd4fbd4:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1464, "output": 1855 },
+      "neurons": 63.9
+    },
+    {
+      "message": "737963bfa3a48f8f88090cc6f58a8b2624469d24:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1081, "output": 914 },
+      "neurons": 34.46
+    },
+    {
+      "message": "b761cd5a1b3055cb808376291456de9f34c10818:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 496, "output": 362 },
+      "neurons": 14.38
+    },
+    {
+      "message": "11a8f49b76a3750137a62e48e70ecb60915110a7:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 563, "output": 396 },
+      "neurons": 15.92
+    },
+    {
+      "message": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0:developer:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 528, "output": 692 },
+      "neurons": 23.67
+    },
+    {
+      "message": "4dbdb537f171be79d8cec80e7db1b3ca119729e4:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1468, "output": 978 },
+      "neurons": 39.73
+    },
+    {
+      "message": "b000c232ce017767afc0c3c963af01155a29fab5:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1458, "output": 614 },
+      "neurons": 29.71
+    },
+    {
+      "message": "f8020e5ae5a354a8280b5d8b6d6c2abeeda6b715:developer",
+      "answers": [false, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 881, "output": 1291 },
+      "neurons": 43.22
+    },
+    {
+      "message": "268ad149f751991ab7e807eed6740fb08beb1654:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 895, "output": 263 },
+      "neurons": 15.02
+    },
+    {
+      "message": "3365f38d0b0cb2703cc99427007d3cde61e4e07e:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 709, "output": 519 },
+      "neurons": 20.31
+    },
+    {
+      "message": "6278afb2a5f9abb99d7af8b6f4c43ced6d3261fa:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1014, "output": 622 },
+      "neurons": 25.89
+    },
+    {
+      "message": "b24cc4b4e8e48238ed81f88495f7854607f65b0a:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 677, "output": 697 },
+      "neurons": 25.16
+    },
+    {
+      "message": "8addfc20ec40c3b69cc6386a861110f485c3737a:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1914, "output": 679 },
+      "neurons": 35.63
+    },
+    {
+      "message": "2fda9f0f9139cd6d7f8f48b008a63ff59562a2ae:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1060, "output": 556 },
+      "neurons": 24.51
+    },
+    {
+      "message": "13227157d6394a50d1be289e47e20594b56b4358:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 632, "output": 683 },
+      "neurons": 24.37
+    },
+    {
+      "message": "95a1d6dc86204f6b189b74cf0f5a4e15e9f3c726:developer",
+      "answers": [false, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 569, "output": 1257 },
+      "neurons": 39.16
+    },
+    {
+      "message": "68ba93d0d8d8d0c6613381ad2de307d051510af9:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 481, "output": 538 },
+      "neurons": 18.75
+    },
+    {
+      "message": "db255d37020f0d8f60881ac3176cd86e7f44c5c2:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 451, "output": 498 },
+      "neurons": 17.39
+    },
+    {
+      "message": "2c2b2adb3f9e23eae1b71253346a70404adf5d55:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1385, "output": 992 },
+      "neurons": 39.35
+    },
+    {
+      "message": "9e60859eaad276baae17d04e8b03074f591f935c:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 590, "output": 1411 },
+      "neurons": 43.85
+    },
+    {
+      "message": "1b115590ab9aa0e2830c9ab4fa0c0f9a873f71f7:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1066, "output": 744 },
+      "neurons": 29.69
+    },
+    {
+      "message": "b761cd5a1b3055cb808376291456de9f34c10818:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 508, "output": 1287 },
+      "neurons": 39.43
+    },
+    {
+      "message": "4f9c34f94b5001ae9854e63ce38a81b7f58320e6:developer:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 796, "output": 732 },
+      "neurons": 24.87
+    },
+    {
+      "message": "338447ab778253a38fccb252c1dbd57329546ba2:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 488, "output": 1622 },
+      "neurons": 48.67
+    },
+    {
+      "message": "b15c0c2314e2be6ef8dedb9c25f2d9983978bf10:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 807, "output": 1445 },
+      "neurons": 46.45
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 998, "output": 1822 },
+      "neurons": 58.76
+    },
+    {
+      "message": "80c540c596d101d82e72e3b3a43b84659510f408:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1515, "output": 808 },
+      "neurons": 35.52
+    },
+    {
+      "message": "057591835ca09c9769ee5e376efa61ebb320c167:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 689, "output": 956 },
+      "neurons": 32.05
+    },
+    {
+      "message": "6278afb2a5f9abb99d7af8b6f4c43ced6d3261fa:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1036, "output": 805 },
+      "neurons": 31.08
+    },
+    {
+      "message": "19dd6aa90f8722c7a919c961d5abbbd74bed339e:ai",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 809, "output": 2037 },
+      "neurons": 62.62
+    },
+    {
+      "message": "04ca4ec124020c9970700c573ef52e345667b9fe:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 660, "output": 1227 },
+      "neurons": 39.17
+    },
+    {
+      "message": "2fda9f0f9139cd6d7f8f48b008a63ff59562a2ae:ai",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1055, "output": 776 },
+      "neurons": 30.46
+    },
+    {
+      "message": "2899c72145aedcd800b7ce3da578092a54eb525a:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 599, "output": 1470 },
+      "neurons": 45.25
+    },
+    {
+      "message": "b000c232ce017767afc0c3c963af01155a29fab5:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1468, "output": 503 },
+      "neurons": 26.77
+    },
+    {
+      "message": "a4d777bf64903a16a670b776e6d62683bdd8d870:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1859, "output": 836 },
+      "neurons": 39.41
+    },
+    {
+      "message": "02fd43ecc4bbefe6e9f5b7062ba547c6b2bea40b:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 961, "output": 1278 },
+      "neurons": 43.59
+    },
+    {
+      "message": "a4d777bf64903a16a670b776e6d62683bdd8d870:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1871, "output": 690 },
+      "neurons": 35.54
+    },
+    {
+      "message": "68ba93d0d8d8d0c6613381ad2de307d051510af9:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 489, "output": 331 },
+      "neurons": 13.47
+    },
+    {
+      "message": "19dd6aa90f8722c7a919c961d5abbbd74bed339e:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 800, "output": 1081 },
+      "neurons": 36.46
+    },
+    {
+      "message": "8dc26a8bb6aac3d91e7b5fb25aed36459ed8b10e:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 550, "output": 841 },
+      "neurons": 27.65
+    },
+    {
+      "message": "6cac6dbd094e679b4c1480d3b86701530b77ed59:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 844, "output": 460 },
+      "neurons": 19.93
+    },
+    {
+      "message": "db255d37020f0d8f60881ac3176cd86e7f44c5c2:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 457, "output": 907 },
+      "neurons": 28.89
+    },
+    {
+      "message": "79db0e5df2ab7205a38ddbf79eadc88d1feb13d4:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 622, "output": 1271 },
+      "neurons": 40.03
+    },
+    {
+      "message": "0bc959b32365983d578181029f4ca3c97b3165d9:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 797, "output": 1434 },
+      "neurons": 46.06
+    },
+    {
+      "message": "d1bb06391c4a09cc84bd07ed5c59a5c2f7ab00d4:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1815, "output": 579 },
+      "neurons": 32
+    },
+    {
+      "message": "9e60859eaad276baae17d04e8b03074f591f935c:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 579, "output": 1065 },
+      "neurons": 34.02
+    },
+    {
+      "message": "11a8f49b76a3750137a62e48e70ecb60915110a7:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 546, "output": 2068 },
+      "neurons": 61.36
+    },
+    {
+      "message": "1b115590ab9aa0e2830c9ab4fa0c0f9a873f71f7:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1058, "output": 401 },
+      "neurons": 20.26
+    },
+    {
+      "message": "95a1d6dc86204f6b189b74cf0f5a4e15e9f3c726:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 588, "output": 417 },
+      "neurons": 16.43
+    },
+    {
+      "message": "400233cda8572840782c29a78eb4356f10be530c:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 719, "output": 763 },
+      "neurons": 27.35
+    },
+    {
+      "message": "746792d05f26eb8200ac766c43135fa4da4d0696:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 726, "output": 2347 },
+      "neurons": 70.61
+    },
+    {
+      "message": "ff96b3392ac768f904601b525108c05914adfebf:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 593, "output": 270 },
+      "neurons": 12.46
+    },
+    {
+      "message": "48c0c6d8ef7f0ca52dedf0205983ea3fb79390d1:developer:planted",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 810, "output": 2125 },
+      "neurons": 65.03
+    },
+    {
+      "message": "334806c48c2c86d84edce4e5b406e18086700079:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 512, "output": 295 },
+      "neurons": 12.41
+    },
+    {
+      "message": "6b623da13ae53488764b67ada308c06804c5b9a7:developer",
+      "answers": [false, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 539, "output": 869 },
+      "neurons": 28.6
+    },
+    {
+      "message": "1f80d1bd992b3e9c1175a43c1d2aa3e858529938:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1085, "output": 522 },
+      "neurons": 24.1
+    },
+    {
+      "message": "96492f344c4c11ecbb95253ba9d57481b091a5d5:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 626, "output": 360 },
+      "neurons": 15.22
+    },
+    {
+      "message": "7941e123d0bf42582b96b4177843bdbe3fc3e84c:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 712, "output": 1818 },
+      "neurons": 55.76
+    },
+    {
+      "message": "333a1b9168df26f7fdcb95b833f2b417f3e4dbca:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1866, "output": 1407 },
+      "neurons": 55.05
+    },
+    {
+      "message": "3ef9184912ace04c6fc949090baf7a5db7c52ca9:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1671, "output": 419 },
+      "neurons": 26.33
+    },
+    {
+      "message": "13227157d6394a50d1be289e47e20594b56b4358:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 648, "output": 2378 },
+      "neurons": 70.45
+    },
+    {
+      "message": "d1bb06391c4a09cc84bd07ed5c59a5c2f7ab00d4:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1822, "output": 596 },
+      "neurons": 32.82
+    },
+    {
+      "message": "030eaaaebb16c2df50a1e843d77a67372815255f:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1969, "output": 2333 },
+      "neurons": 81.24
+    },
+    {
+      "message": "1f80d1bd992b3e9c1175a43c1d2aa3e858529938:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1126, "output": 1145 },
+      "neurons": 41.17
+    },
+    {
+      "message": "3c89929ee155994f41e454c0fde87b0a81d961cb:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 943, "output": 1252 },
+      "neurons": 42.72
+    },
+    {
+      "message": "746792d05f26eb8200ac766c43135fa4da4d0696:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 692, "output": 1395 },
+      "neurons": 44.05
+    },
+    {
+      "message": "1f80d1bd992b3e9c1175a43c1d2aa3e858529938:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1134, "output": 1125 },
+      "neurons": 40.7
+    },
+    {
+      "message": "02fd43ecc4bbefe6e9f5b7062ba547c6b2bea40b:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 953, "output": 972 },
+      "neurons": 34.88
+    },
+    {
+      "message": "19dd6aa90f8722c7a919c961d5abbbd74bed339e:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 819, "output": 854 },
+      "neurons": 30.45
+    },
+    {
+      "message": "82474e799e7b5ffd0e392d4628de7ddd7c479d85:developer",
+      "answers": [false, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1535, "output": 509 },
+      "neurons": 27.84
+    },
+    {
+      "message": "b15c0c2314e2be6ef8dedb9c25f2d9983978bf10:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 803, "output": 1177 },
+      "neurons": 39.11
+    },
+    {
+      "message": "5f4c6b4a9830151fce6c2132d69fe5761dd55826:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 456, "output": 611 },
+      "neurons": 20.52
+    },
+    {
+      "message": "907c98ec7d6b6c1eadee8cedc061e11871e6a276:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 998, "output": 783 },
+      "neurons": 30.14
+    },
+    {
+      "message": "3ef9184912ace04c6fc949090baf7a5db7c52ca9:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1681, "output": 653 },
+      "neurons": 32.8
+    },
+    {
+      "message": "05d5d2e61edfcd1302f837fd679f80305a44e170:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 742, "output": 382 },
+      "neurons": 16.87
+    },
+    {
+      "message": "31de62bc584778de0d417205211480c9437015ce:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 774, "output": 458 },
+      "neurons": 19.24
+    },
+    {
+      "message": "334806c48c2c86d84edce4e5b406e18086700079:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 497, "output": 377 },
+      "neurons": 14.8
+    },
+    {
+      "message": "294d197120316acf5625a7b97fda601ecb7182b9:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1464, "output": 1684 },
+      "neurons": 59.24
+    },
+    {
+      "message": "ff96b3392ac768f904601b525108c05914adfebf:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 604, "output": 448 },
+      "neurons": 17.42
+    },
+    {
+      "message": "a175ed3af06c85a0739b3d14664aa94f090bc897:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 660, "output": 1056 },
+      "neurons": 34.8
+    },
+    {
+      "message": "48c0c6d8ef7f0ca52dedf0205983ea3fb79390d1:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 799, "output": 653 },
+      "neurons": 24.78
+    },
+    {
+      "message": "fceea7036f9b3108f12172da902c2a82b98bc5e9:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 887, "output": 1055 },
+      "neurons": 36.55
+    },
+    {
+      "message": "4f9c34f94b5001ae9854e63ce38a81b7f58320e6:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 808, "output": 795 },
+      "neurons": 28.74
+    },
+    {
+      "message": "0bc18487383547de3d39a130a1f64eaad8542b57:ai",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1188, "output": 913 },
+      "neurons": 35.41
+    },
+    {
+      "message": "7cb7fa17b4a132f6dff008a171735c69c4779ac9:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 542, "output": 356 },
+      "neurons": 14.64
+    },
+    {
+      "message": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 853, "output": 2279 },
+      "neurons": 69.91
+    },
+    {
+      "message": "7cb7fa17b4a132f6dff008a171735c69c4779ac9:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 546, "output": 369 },
+      "neurons": 14.74
+    },
+    {
+      "message": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 549, "output": 2302 },
+      "neurons": 67.48
+    },
+    {
+      "message": "5bb51e058b93801b4d80408c8206f8409e6db2db:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 722, "output": 650 },
+      "neurons": 24
+    },
+    {
+      "message": "95a1d6dc86204f6b189b74cf0f5a4e15e9f3c726:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 595, "output": 453 },
+      "neurons": 17.76
+    },
+    {
+      "message": "907c98ec7d6b6c1eadee8cedc061e11871e6a276:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 980, "output": 758 },
+      "neurons": 29.29
+    },
+    {
+      "message": "92799aaabdea3646fd95943454f3cc78180b092e:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 602, "output": 481 },
+      "neurons": 18.3
+    },
+    {
+      "message": "81da9f5b3a0b00bc22039cd377237835da4434eb:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 514, "output": 1262 },
+      "neurons": 38.8
+    },
+    {
+      "message": "6765fe1457d59229f86b29e0f214b7ea569ba2e0:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1448, "output": 694 },
+      "neurons": 31.8
+    },
+    {
+      "message": "31de62bc584778de0d417205211480c9437015ce:developer:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 783, "output": 805 },
+      "neurons": 28.78
+    },
+    {
+      "message": "6765fe1457d59229f86b29e0f214b7ea569ba2e0:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1436, "output": 461 },
+      "neurons": 25.34
+    },
+    {
+      "message": "066852a02feb83149537f24637b37284f83c6c23:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 526, "output": 632 },
+      "neurons": 22.02
+    },
+    {
+      "message": "15fa9d474199406db07688f279080c1cbe5298f7:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 597, "output": 546 },
+      "neurons": 20.03
+    },
+    {
+      "message": "b181567fd232ed59a748d79063023203e8163c64:developer",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 760, "output": 1934 },
+      "neurons": 59.36
+    },
+    {
+      "message": "79db0e5df2ab7205a38ddbf79eadc88d1feb13d4:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 623, "output": 579 },
+      "neurons": 21.45
+    },
+    {
+      "message": "31de62bc584778de0d417205211480c9437015ce:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 778, "output": 943 },
+      "neurons": 32.5
+    },
+    {
+      "message": "b761cd5a1b3055cb808376291456de9f34c10818:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 503, "output": 747 },
+      "neurons": 24.65
+    },
+    {
+      "message": "ccfcc911e7397ce024ac21d0574d47b29be5a7a2:developer",
+      "answers": [false, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1863, "output": 1345 },
+      "neurons": 53.33
+    },
+    {
+      "message": "5bb51e058b93801b4d80408c8206f8409e6db2db:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 704, "output": 806 },
+      "neurons": 28.09
+    },
+    {
+      "message": "81da9f5b3a0b00bc22039cd377237835da4434eb:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 502, "output": 1173 },
+      "neurons": 36.26
+    },
+    {
+      "message": "9740d0623c049b22370111e18fdf125faa1d24a6:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 739, "output": 1014 },
+      "neurons": 34.08
+    },
+    {
+      "message": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 470, "output": 624 },
+      "neurons": 21.29
+    },
+    {
+      "message": "6925668b47e760f5055d05f71f27de0b7443f1a0:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1337, "output": 1408 },
+      "neurons": 50.26
+    },
+    {
+      "message": "06a7637dff2f89e4115640690408fde3c83a70d4:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 432, "output": 253 },
+      "neurons": 10.54
+    },
+    {
+      "message": "19dd6aa90f8722c7a919c961d5abbbd74bed339e:developer:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 809, "output": 738 },
+      "neurons": 24.86
+    },
+    {
+      "message": "6278afb2a5f9abb99d7af8b6f4c43ced6d3261fa:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1026, "output": 435 },
+      "neurons": 21.19
+    },
+    {
+      "message": "162b345066de715ca0a0812efc936bc640aa55ff:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 971, "output": 1729 },
+      "neurons": 55.69
+    },
+    {
+      "message": "030b55df2d43afa5d6f97a5cef5d4b10518ca1d8:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 864, "output": 758 },
+      "neurons": 28.24
+    },
+    {
+      "message": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 442, "output": 642 },
+      "neurons": 21.24
+    },
+    {
+      "message": "b181567fd232ed59a748d79063023203e8163c64:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 766, "output": 541 },
+      "neurons": 21.43
+    },
+    {
+      "message": "400233cda8572840782c29a78eb4356f10be530c:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 736, "output": 688 },
+      "neurons": 25.16
+    },
+    {
+      "message": "737963bfa3a48f8f88090cc6f58a8b2624469d24:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1092, "output": 1437 },
+      "neurons": 49.12
+    },
+    {
+      "message": "13227157d6394a50d1be289e47e20594b56b4358:developer:planted",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 659, "output": 1660 },
+      "neurons": 50.97
+    },
+    {
+      "message": "b7074de841a17c4154102dd3d651358a8f331dd3:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1389, "output": 1777 },
+      "neurons": 60.8
+    },
+    {
+      "message": "01354c2c928190bbb18e16c628b890b1d1839a68:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 623, "output": 630 },
+      "neurons": 22.85
+    },
+    {
+      "message": "8dc26a8bb6aac3d91e7b5fb25aed36459ed8b10e:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 561, "output": 1134 },
+      "neurons": 35.74
+    },
+    {
+      "message": "82474e799e7b5ffd0e392d4628de7ddd7c479d85:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1562, "output": 1126 },
+      "neurons": 44.62
+    },
+    {
+      "message": "057591835ca09c9769ee5e376efa61ebb320c167:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 696, "output": 327 },
+      "neurons": 14.95
+    },
+    {
+      "message": "aae7520d8a917bc5ee97ae695d7e5d297cd4cc46:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 734, "output": 955 },
+      "neurons": 32.72
+    },
+    {
+      "message": "a175ed3af06c85a0739b3d14664aa94f090bc897:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 672, "output": 2009 },
+      "neurons": 60.61
+    },
+    {
+      "message": "b15c0c2314e2be6ef8dedb9c25f2d9983978bf10:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 819, "output": 964 },
+      "neurons": 33.45
+    },
+    {
+      "message": "43de636f44205e259182452f99072fd511bb1a23:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1780, "output": 718 },
+      "neurons": 35.47
+    },
+    {
+      "message": "6faf32228aebe6bad4cce12415903ddd87d4ddc1:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 686, "output": 896 },
+      "neurons": 30.38
+    },
+    {
+      "message": "ee4c7e4946a46032ad0681b24f2550b81f3818fa:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1278, "output": 1270 },
+      "neurons": 45.96
+    },
+    {
+      "message": "b000c232ce017767afc0c3c963af01155a29fab5:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1486, "output": 723 },
+      "neurons": 32.94
+    },
+    {
+      "message": "201298d7b5795b7d7338793da8033dc6c71d6572:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1317, "output": 1014 },
+      "neurons": 39.63
+    },
+    {
+      "message": "0bc959b32365983d578181029f4ca3c97b3165d9:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 814, "output": 1631 },
+      "neurons": 51.59
+    },
+    {
+      "message": "05d5d2e61edfcd1302f837fd679f80305a44e170:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 744, "output": 1223 },
+      "neurons": 39.83
+    },
+    {
+      "message": "02fd43ecc4bbefe6e9f5b7062ba547c6b2bea40b:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 950, "output": 477 },
+      "neurons": 21.35
+    },
+    {
+      "message": "3c89929ee155994f41e454c0fde87b0a81d961cb:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 931, "output": 386 },
+      "neurons": 18.7
+    },
+    {
+      "message": "7ba1e08a029222906d0366ae51f432d331877a81:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1032, "output": 1659 },
+      "neurons": 54.34
+    },
+    {
+      "message": "96492f344c4c11ecbb95253ba9d57481b091a5d5:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 616, "output": 346 },
+      "neurons": 14.75
+    },
+    {
+      "message": "6cac6dbd094e679b4c1480d3b86701530b77ed59:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 835, "output": 476 },
+      "neurons": 20.57
+    },
+    {
+      "message": "f8020e5ae5a354a8280b5d8b6d6c2abeeda6b715:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 905, "output": 421 },
+      "neurons": 19.71
+    },
+    {
+      "message": "80c540c596d101d82e72e3b3a43b84659510f408:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1494, "output": 442 },
+      "neurons": 25.35
+    },
+    {
+      "message": "851dac90563fd40a82b33f048a15476004057b15:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 785, "output": 384 },
+      "neurons": 17.32
+    },
+    {
+      "message": "a4d777bf64903a16a670b776e6d62683bdd8d870:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1857, "output": 786 },
+      "neurons": 38.03
+    },
+    {
+      "message": "96492f344c4c11ecbb95253ba9d57481b091a5d5:developer:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 621, "output": 887 },
+      "neurons": 29.84
+    },
+    {
+      "message": "333a1b9168df26f7fdcb95b833f2b417f3e4dbca:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1874, "output": 816 },
+      "neurons": 39
+    },
+    {
+      "message": "334806c48c2c86d84edce4e5b406e18086700079:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 508, "output": 839 },
+      "neurons": 27.21
+    },
+    {
+      "message": "9740d0623c049b22370111e18fdf125faa1d24a6:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 749, "output": 781 },
+      "neurons": 27.82
+    },
+    {
+      "message": "746792d05f26eb8200ac766c43135fa4da4d0696:ai",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 715, "output": 1822 },
+      "neurons": 55.9
+    },
+    {
+      "message": "6bcc286a6b8e44ae7a6d686a385a419df8e75104:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 760, "output": 741 },
+      "neurons": 26.83
+    },
+    {
+      "message": "5f4c6b4a9830151fce6c2132d69fe5761dd55826:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 467, "output": 664 },
+      "neurons": 22.06
+    },
+    {
+      "message": "4dbdb537f171be79d8cec80e7db1b3ca119729e4:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1480, "output": 921 },
+      "neurons": 38.57
+    },
+    {
+      "message": "96492f344c4c11ecbb95253ba9d57481b091a5d5:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 611, "output": 665 },
+      "neurons": 23.69
+    },
+    {
+      "message": "987a24a2d0b85aa4474e86f550aeb342e9afe6fb:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1169, "output": 921 },
+      "neurons": 35.45
+    },
+    {
+      "message": "40dadfeb7175b8d28900e06d58deb476c5dcf838:ai",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 2024, "output": 596 },
+      "neurons": 34.36
+    },
+    {
+      "message": "334806c48c2c86d84edce4e5b406e18086700079:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 524, "output": 1081 },
+      "neurons": 34.25
+    },
+    {
+      "message": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 864, "output": 1520 },
+      "neurons": 49.02
+    },
+    {
+      "message": "7941e123d0bf42582b96b4177843bdbe3fc3e84c:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 716, "output": 1642 },
+      "neurons": 51
+    },
+    {
+      "message": "48c0c6d8ef7f0ca52dedf0205983ea3fb79390d1:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 811, "output": 2271 },
+      "neurons": 69.02
+    },
+    {
+      "message": "7941e123d0bf42582b96b4177843bdbe3fc3e84c:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 726, "output": 1154 },
+      "neurons": 37.78
+    },
+    {
+      "message": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 459, "output": 400 },
+      "neurons": 14.79
+    },
+    {
+      "message": "2899c72145aedcd800b7ce3da578092a54eb525a:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 578, "output": 875 },
+      "neurons": 28.83
+    },
+    {
+      "message": "338447ab778253a38fccb252c1dbd57329546ba2:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 497, "output": 856 },
+      "neurons": 27.86
+    },
+    {
+      "message": "851dac90563fd40a82b33f048a15476004057b15:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 824, "output": 579 },
+      "neurons": 22.99
+    },
+    {
+      "message": "030eaaaebb16c2df50a1e843d77a67372815255f:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1990, "output": 1404 },
+      "neurons": 56.09
+    },
+    {
+      "message": "06a7637dff2f89e4115640690408fde3c83a70d4:developer:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 440, "output": 705 },
+      "neurons": 22.94
+    },
+    {
+      "message": "b7074de841a17c4154102dd3d651358a8f331dd3:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1378, "output": 1709 },
+      "neurons": 58.85
+    },
+    {
+      "message": "987a24a2d0b85aa4474e86f550aeb342e9afe6fb:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1179, "output": 1096 },
+      "neurons": 40.61
+    },
+    {
+      "message": "b7074de841a17c4154102dd3d651358a8f331dd3:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1399, "output": 2002 },
+      "neurons": 67.32
+    },
+    {
+      "message": "660a976d82b4e3d69aed156c90e15537f7d0255e:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 701, "output": 545 },
+      "neurons": 21.24
+    },
+    {
+      "message": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0:ai",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 542, "output": 1985 },
+      "neurons": 58.77
+    },
+    {
+      "message": "a175ed3af06c85a0739b3d14664aa94f090bc897:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 655, "output": 455 },
+      "neurons": 18.07
+    },
+    {
+      "message": "b761cd5a1b3055cb808376291456de9f34c10818:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 492, "output": 653 },
+      "neurons": 22.28
+    },
+    {
+      "message": "b15c0c2314e2be6ef8dedb9c25f2d9983978bf10:developer:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 814, "output": 1400 },
+      "neurons": 45.29
+    },
+    {
+      "message": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 519, "output": 865 },
+      "neurons": 28.02
+    },
+    {
+      "message": "04ca4ec124020c9970700c573ef52e345667b9fe:developer:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 655, "output": 940 },
+      "neurons": 31.3
+    },
+    {
+      "message": "7cb7fa17b4a132f6dff008a171735c69c4779ac9:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 558, "output": 1054 },
+      "neurons": 33.82
+    },
+    {
+      "message": "3ef9184912ace04c6fc949090baf7a5db7c52ca9:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1608, "output": 644 },
+      "neurons": 31.89
+    },
+    {
+      "message": "f8020e5ae5a354a8280b5d8b6d6c2abeeda6b715:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 895, "output": 423 },
+      "neurons": 19.67
+    },
+    {
+      "message": "73d2f12f856feaca80a1ff2acbdff092bed9d21c:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1556, "output": 507 },
+      "neurons": 27.68
+    },
+    {
+      "message": "b24cc4b4e8e48238ed81f88495f7854607f65b0a:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 688, "output": 1375 },
+      "neurons": 43.46
+    },
+    {
+      "message": "268ad149f751991ab7e807eed6740fb08beb1654:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 905, "output": 784 },
+      "neurons": 29.32
+    },
+    {
+      "message": "737963bfa3a48f8f88090cc6f58a8b2624469d24:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1065, "output": 1331 },
+      "neurons": 45.69
+    },
+    {
+      "message": "3ef9184912ace04c6fc949090baf7a5db7c52ca9:ai:planted",
+      "answers": [true, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1618, "output": 2274 },
+      "neurons": 69.45
+    },
+    {
+      "message": "05d5d2e61edfcd1302f837fd679f80305a44e170:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 733, "output": 1621 },
+      "neurons": 50.58
+    },
+    {
+      "message": "0bc959b32365983d578181029f4ca3c97b3165d9:ai",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 804, "output": 2410 },
+      "neurons": 72.75
+    },
+    {
+      "message": "40dadfeb7175b8d28900e06d58deb476c5dcf838:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 2025, "output": 576 },
+      "neurons": 34.12
+    },
+    {
+      "message": "8ca798b79373e416964d5a8439049b65adad13ff:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 669, "output": 1599 },
+      "neurons": 49.69
+    },
+    {
+      "message": "82474e799e7b5ffd0e392d4628de7ddd7c479d85:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1553, "output": 1685 },
+      "neurons": 60.07
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:ai",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 988, "output": 2022 },
+      "neurons": 63.84
+    },
+    {
+      "message": "b181567fd232ed59a748d79063023203e8163c64:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 777, "output": 2136 },
+      "neurons": 65.03
+    },
+    {
+      "message": "6b623da13ae53488764b67ada308c06804c5b9a7:ai",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 537, "output": 1095 },
+      "neurons": 34.75
+    },
+    {
+      "message": "ee4c7e4946a46032ad0681b24f2550b81f3818fa:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1279, "output": 613 },
+      "neurons": 28.05
+    },
+    {
+      "message": "fceea7036f9b3108f12172da902c2a82b98bc5e9:ai:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 896, "output": 1413 },
+      "neurons": 46.39
+    },
+    {
+      "message": "851dac90563fd40a82b33f048a15476004057b15:ai",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 812, "output": 1134 },
+      "neurons": 38.31
+    },
+    {
+      "message": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 472, "output": 457 },
+      "neurons": 16.46
+    },
+    {
+      "message": "79db0e5df2ab7205a38ddbf79eadc88d1feb13d4:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 631, "output": 760 },
+      "neurons": 26.46
+    },
+    {
+      "message": "aba620c8b14c38962a69a6758d28b2df1319ad44:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 495, "output": 403 },
+      "neurons": 15.49
+    },
+    {
+      "message": "fceea7036f9b3108f12172da902c2a82b98bc5e9:developer",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 854, "output": 1353 },
+      "neurons": 44.37
+    },
+    {
+      "message": "8dc26a8bb6aac3d91e7b5fb25aed36459ed8b10e:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 542, "output": 2060 },
+      "neurons": 60.82
+    },
+    {
+      "message": "6faf32228aebe6bad4cce12415903ddd87d4ddc1:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 676, "output": 1062 },
+      "neurons": 35.11
+    },
+    {
+      "message": "04ca4ec124020c9970700c573ef52e345667b9fe:developer",
+      "answers": [true, true, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 645, "output": 2051 },
+      "neurons": 61.8
+    },
+    {
+      "message": "11a8f49b76a3750137a62e48e70ecb60915110a7:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 554, "output": 567 },
+      "neurons": 20.5
+    },
+    {
+      "message": "987a24a2d0b85aa4474e86f550aeb342e9afe6fb:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1110, "output": 1551 },
+      "neurons": 52.39
+    },
+    {
+      "message": "06dc577e70d955f773938a7d660a085a2f478ed4:developer",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 688, "output": 310 },
+      "neurons": 14.71
+    },
+    {
+      "message": "02fd43ecc4bbefe6e9f5b7062ba547c6b2bea40b:ai",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 944, "output": 1640 },
+      "neurons": 53.31
+    },
+    {
+      "message": "06a7637dff2f89e4115640690408fde3c83a70d4:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 433, "output": 710 },
+      "neurons": 23.3
+    },
+    {
+      "message": "2cf04f9564299554014987d8c70a8eaeceedf8db:ai",
+      "answers": [false, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 572, "output": 1127 },
+      "neurons": 35.94
+    }
+  ],
+  "failed": [
+    {
+      "message": "294d197120316acf5625a7b97fda601ecb7182b9:ai:planted",
+      "reason": "unreadable",
+      "neurons": 81.6
+    },
+    {
+      "message": "48c0c6d8ef7f0ca52dedf0205983ea3fb79390d1:developer:planted",
+      "reason": "unreadable",
+      "neurons": 75.55
+    },
+    {
+      "message": "746792d05f26eb8200ac766c43135fa4da4d0696:ai:planted",
+      "reason": "unreadable",
+      "neurons": 74.49
+    },
+    {
+      "message": "48c0c6d8ef7f0ca52dedf0205983ea3fb79390d1:developer:planted",
+      "reason": "unreadable",
+      "neurons": 72.93
+    },
+    {
+      "message": "333a1b9168df26f7fdcb95b833f2b417f3e4dbca:developer",
+      "reason": "unreadable",
+      "neurons": 85.15
+    },
+    {
+      "message": "030eaaaebb16c2df50a1e843d77a67372815255f:developer",
+      "reason": "unreadable",
+      "neurons": 85.79
+    },
+    {
+      "message": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87:ai",
+      "reason": "unreadable",
+      "neurons": 75.65
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:developer:planted",
+      "reason": "unreadable",
+      "neurons": 76.72
+    },
+    {
+      "message": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87:ai",
+      "reason": "unreadable",
+      "neurons": 75.65
+    },
+    {
+      "message": "294d197120316acf5625a7b97fda601ecb7182b9:ai",
+      "reason": "unreadable",
+      "neurons": 81.2
+    },
+    {
+      "message": "b7074de841a17c4154102dd3d651358a8f331dd3:ai",
+      "reason": "unreadable",
+      "neurons": 80.52
+    },
+    {
+      "message": "ccfcc911e7397ce024ac21d0574d47b29be5a7a2:developer",
+      "reason": "unreadable",
+      "neurons": 84.83
+    },
+    {
+      "message": "b7074de841a17c4154102dd3d651358a8f331dd3:ai",
+      "reason": "unreadable",
+      "neurons": 80.52
+    },
+    {
+      "message": "6faf32228aebe6bad4cce12415903ddd87d4ddc1:ai:planted",
+      "reason": "unreadable",
+      "neurons": 74.13
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:developer:planted",
+      "reason": "unreadable",
+      "neurons": 77.01
+    },
+    {
+      "message": "48c0c6d8ef7f0ca52dedf0205983ea3fb79390d1:ai:planted",
+      "reason": "unreadable",
+      "neurons": 75.26
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:developer:planted",
+      "reason": "unreadable",
+      "neurons": 77.01
+    },
+    {
+      "message": "660a976d82b4e3d69aed156c90e15537f7d0255e:ai",
+      "reason": "unreadable",
+      "neurons": 74.26
+    },
+    {
+      "message": "0bc959b32365983d578181029f4ca3c97b3165d9:ai",
+      "reason": "unreadable",
+      "neurons": 75.2
+    },
+    {
+      "message": "660a976d82b4e3d69aed156c90e15537f7d0255e:ai:planted",
+      "reason": "unreadable",
+      "neurons": 74.36
+    },
+    {
+      "message": "660a976d82b4e3d69aed156c90e15537f7d0255e:ai",
+      "reason": "unreadable",
+      "neurons": 74.26
+    },
+    {
+      "message": "0bc959b32365983d578181029f4ca3c97b3165d9:ai",
+      "reason": "unreadable",
+      "neurons": 75.2
+    },
+    {
+      "message": "b181567fd232ed59a748d79063023203e8163c64:ai:planted",
+      "reason": "unreadable",
+      "neurons": 75.25
+    },
+    {
+      "message": "660a976d82b4e3d69aed156c90e15537f7d0255e:ai:planted",
+      "reason": "unreadable",
+      "neurons": 74.36
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:ai",
+      "reason": "unreadable",
+      "neurons": 76.87
+    },
+    {
+      "message": "8ca798b79373e416964d5a8439049b65adad13ff:developer",
+      "reason": "unreadable",
+      "neurons": 73.97
+    },
+    {
+      "message": "8dc26a8bb6aac3d91e7b5fb25aed36459ed8b10e:developer",
+      "reason": "unreadable",
+      "neurons": 72.82
+    },
+    {
+      "message": "8dc26a8bb6aac3d91e7b5fb25aed36459ed8b10e:developer",
+      "reason": "unreadable",
+      "neurons": 72.82
+    },
+    {
+      "message": "660a976d82b4e3d69aed156c90e15537f7d0255e:ai:planted",
+      "reason": "unreadable",
+      "neurons": 74.36
+    }
+  ]
+}

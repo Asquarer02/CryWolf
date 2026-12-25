@@ -36,7 +36,8 @@ import {
 } from "./rounds.ts";
 import { readStudyGraders, type StudyGrader } from "./study-graders.ts";
 
-const MAX_TOKENS = 1500;
+/** Room for one reply, thinking included. */
+const DEFAULT_MAX_TOKENS = 1500;
 /** Refusals of one request, such as one that is too long. Others affect them all. */
 const REFUSED = [400, 413, 422];
 /** With this many refusals in a row, the requests themselves aren't the problem. */
@@ -55,6 +56,8 @@ export interface GraderTestOptions {
   outDir: string;
   /** The most to use in one start. Calls already under way can pass it. */
   maxNeurons: number;
+  /** 4 by default. More is faster, if the provider allows it. */
+  callsAtOnce?: number | undefined;
   fetch: Outside["fetch"];
   log: (line: string) => void;
 }
@@ -79,7 +82,7 @@ export async function runGraderTest(
       current,
       rounds.length,
       tested,
-      messages[use],
+      messages,
     );
     if (!tested.includes(round)) tested.push(round);
     await collectGradings(round, costOfEach(tested, current), options);
@@ -104,6 +107,8 @@ export interface SettledGrader {
   grader: string;
   /** Sent with every request, such as to turn off its thinking. */
   extraBody?: Record<string, unknown> | undefined;
+  /** 1,500 when missing. */
+  maxTokens?: number | undefined;
   /** The name it returned, which a later run has to match. */
   model: string | null;
   /** Only those that passed, unless the owner accepted the round as it is. */
@@ -129,10 +134,13 @@ export async function readSettledGrader({
       "The grader isn't settled yet. Finish `npm run grader-test -- final` first.",
     );
   }
-  const { grader, extraBody, questions, gradings, requests, use } =
+  const { grader, extraBody, maxTokens, questions, gradings, requests, use } =
     final.results;
   // The grader's own instructions may have changed since then.
-  if (requests !== (await fingerprintRequests(final.messages, questions))) {
+  if (
+    requests !==
+    (await fingerprintRequests(final.messages, questions, maxTokens))
+  ) {
     throw otherSettings(use, final.number);
   }
   const models = new Set(gradings.map(({ model }) => model));
@@ -146,6 +154,7 @@ export async function readSettledGrader({
     grader,
     ...(accepted && { accepted }),
     ...(extraBody && { extraBody }),
+    ...(maxTokens && { maxTokens }),
     model,
     questions: Object.fromEntries(
       usable.map((question) => [question, questions[question]]),
@@ -159,31 +168,34 @@ function readTested(
   messages: Record<Use, StudyMessage[]>,
   outDir: string,
 ): TestedRound[] {
-  return rounds.flatMap(({ grader, questions, extraBody, change }, n) =>
-    (["wording", "final"] as const).flatMap((use) => {
-      const number = n + 1;
-      const results = readResults(outDir, use, number);
-      if (!results) return [];
-      const own = messages[use];
-      const isSame =
-        results.grader === grader &&
-        isDeepStrictEqual(results.questions, questions) &&
-        isDeepStrictEqual(results.extraBody, extraBody) &&
-        results.labels === fingerprintLabels(own);
-      if (!isSame) throw otherSettings(use, number);
-      return [{ number, change, results, messages: own }];
-    }),
+  return rounds.flatMap(
+    ({ grader, questions, extraBody, maxTokens, change }, n) =>
+      (["wording", "final"] as const).flatMap((use) => {
+        const number = n + 1;
+        const results = readResults(outDir, use, number);
+        if (!results) return [];
+        const own = messages[use];
+        const isSame =
+          results.grader === grader &&
+          isDeepStrictEqual(results.questions, questions) &&
+          isDeepStrictEqual(results.extraBody, extraBody) &&
+          results.maxTokens === maxTokens &&
+          results.labels === fingerprintLabels(own);
+        if (!isSame) throw otherSettings(use, number);
+        return [{ number, change, results, messages: own }];
+      }),
   );
 }
 
 /** Finds the round to continue, or starts it. */
 async function currentRound(
   use: Use,
-  { grader, questions, extraBody, change }: Round,
+  { grader, questions, extraBody, maxTokens, change }: Round,
   number: number,
   tested: TestedRound[],
-  messages: StudyMessage[],
+  byUse: Record<Use, StudyMessage[]>,
 ): Promise<TestedRound> {
+  const messages = byUse[use];
   const saved = (wanted: Use) =>
     tested.find(
       (round) => round.number === number && round.results.use === wanted,
@@ -198,14 +210,15 @@ async function currentRound(
       );
     }
     // The grader's own instructions may have changed since then.
-    const now = await fingerprintRequests(tried.messages, questions);
+    const now = await fingerprintRequests(tried.messages, questions, maxTokens);
     if (tried.results.requests !== now) throw otherSettings("wording", number);
   }
-  const requests = await fingerprintRequests(messages, questions);
+  const requests = await fingerprintRequests(messages, questions, maxTokens);
   if (earlier) {
     if (earlier.results.requests !== requests) throw otherSettings(use, number);
     return earlier;
   }
+  checkExamples(questions, byUse.final);
   return {
     number,
     change,
@@ -215,6 +228,7 @@ async function currentRound(
       grader,
       questions,
       ...(extraBody && { extraBody }),
+      ...(maxTokens && { maxTokens }),
       labels: fingerprintLabels(messages),
       requests,
       startedAt: new Date().toISOString(),
@@ -222,6 +236,24 @@ async function currentRound(
       failed: [],
     },
   };
+}
+
+/** An example taken from a final-test message would give its answer away. */
+function checkExamples(questions: Questions, final: StudyMessage[]): void {
+  const plain = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  for (const [, example = ""] of Object.values(questions)
+    .join("\n")
+    .matchAll(/"([^"]+)"/g)) {
+    if (final.some(({ message }) => plain(message).includes(plain(example)))) {
+      throw new Error(
+        `The example "${example}" is also in a final-test message. Use another one.`,
+      );
+    }
+  }
 }
 
 function otherSettings(use: Use, number: number): Error {
@@ -234,7 +266,7 @@ function otherSettings(use: Use, number: number): Error {
 async function collectGradings(
   round: TestedRound,
   cost: { each: number; source: string },
-  { baseUrl, apiKey, outDir, maxNeurons, log }: GraderTestOptions,
+  { baseUrl, apiKey, outDir, maxNeurons, callsAtOnce, log }: GraderTestOptions,
 ): Promise<void> {
   const { results, number } = round;
   const left = messagesLeft(round);
@@ -288,7 +320,7 @@ async function collectGradings(
           grader,
           requestFor(message, results.questions),
           // One try, so that the cost of every reply is saved.
-          { maxTokens: MAX_TOKENS, tries: 1 },
+          { maxTokens: results.maxTokens ?? DEFAULT_MAX_TOKENS, tries: 1 },
         );
         const spent = spend(reply);
         keepRefused();
@@ -322,7 +354,10 @@ async function collectGradings(
       }
     }
   };
-  await runAll(left.map((message) => () => grade(message)));
+  await runAll(
+    left.map((message) => () => grade(message)),
+    callsAtOnce,
+  );
   if (!stopped && refused.length > 0) {
     keepRefused();
     saveResults(outDir, number, results);
@@ -341,10 +376,18 @@ function requestFor(
 }
 
 /** The mean cost so far of this grader's gradings, or a guess before the first. */
-function costOfEach(tested: TestedRound[], { grader, guessedNeurons }: Round) {
+/** Measured on rounds with the same settings, since thinking costs far more. */
+function costOfEach(
+  tested: TestedRound[],
+  { grader, extraBody, guessedNeurons }: Round,
+) {
   const own = tested
     .map(({ results }) => results)
-    .filter((results) => results.grader === grader);
+    .filter(
+      (results) =>
+        results.grader === grader &&
+        isDeepStrictEqual(results.extraBody, extraBody),
+    );
   const each = costPerGrading(
     own.flatMap(({ gradings }) => gradings),
     own.flatMap(({ failed }) => failed),
@@ -386,8 +429,9 @@ function fingerprintLabels(messages: StudyMessage[]): string {
 async function fingerprintRequests(
   messages: StudyMessage[],
   questions: Questions,
+  maxTokens = DEFAULT_MAX_TOKENS,
 ): Promise<string> {
-  const prompts: unknown[] = [MAX_TOKENS];
+  const prompts: unknown[] = [maxTokens];
   const recorder = {
     ask: async (prompt: string) => {
       prompts.push(prompt);

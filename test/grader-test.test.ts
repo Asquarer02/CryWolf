@@ -173,6 +173,16 @@ test("a round can send more settings to the grader, such as to turn off its thin
   await expect(run({ rounds: [ROUND] })).rejects.toThrow("other settings");
 });
 
+test("a round can give the grader more room to think", async () => {
+  const { run, received } = await setUp();
+
+  const { note } = await run({ rounds: [{ ...ROUND, maxTokens: 2500 }] });
+
+  expect(received[0]?.body).toMatchObject({ max_tokens: 2500 });
+  expect(note).toContain("up to 2,500 tokens");
+  await expect(run({ rounds: [ROUND] })).rejects.toThrow("other settings");
+});
+
 test("the final test starts only once its wording has been tried", async () => {
   const { run, received } = await setUp();
 
@@ -588,4 +598,31 @@ test("only a finished final test settles the grader, and only for questions that
   const set = await readFile(file, "utf8");
   await writeFile(file, set.replaceAll("good ai 1.", "good ai one."));
   await expect(settled()).rejects.toThrow("made with other settings");
+});
+
+test("an example in a question can't come from a final-test message", async () => {
+  const { run, received } = await setUp({
+    set: studySet([{ message: "Tidy  up the Cart." }]),
+  });
+  const questions = {
+    ...ROUND.questions,
+    saysWhat: 'What? A vague one, such as "tidy up the cart", is a no.',
+  };
+
+  await expect(run({ rounds: [{ ...ROUND, questions }] })).rejects.toThrow(
+    '"tidy up the cart" is also in a final-test message',
+  );
+  expect(received).toHaveLength(0);
+});
+
+test("a round with other settings isn't estimated from an earlier round's cost", async () => {
+  const { run } = await setUp();
+  await run();
+  const extraBody = { thinking: true };
+
+  const { output } = await run({
+    rounds: [ROUND, { ...ROUND, extraBody, guessedNeurons: 50 }],
+  });
+
+  expect(output).toContain("at 50.0 each (a guess");
 });

@@ -164,3 +164,65 @@ Says that naming a fix is not a reason. In round 3, the grader took plain fixes 
 - Per grading: 8.35 Neurons, for 926 tokens in and 12 out on average
 - Per grading of a code change of up to 1,500 characters: 5.45 Neurons
 - The main experiment's 3,600 messages and gradings would then use about 22,695 Neurons, with 0.85 per message written, as in the noise test
+
+## Wording, round 5
+
+Tries Qwen 3.8 27B with round 4's questions, because Gemma missed the bar. Its thinking is off too: with it on, a grading cost about 150 Neurons in three test calls.
+
+- Grader: `@cf/qwen/qwen3.8-27b`, which returned the name `@cf/qwen/qwen3.8-27b`
+- Sent with every request: `{"chat_template_kwargs":{"enable_thinking":false}}`
+- Started on 2026-12-25
+- Says what changed: "Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as "fix some stuff", "update tests", "initial version" or "finish work on a file", are a no."
+- Explains why: "Does the message give a reason or purpose for the change, beyond saying what was changed or fixed? A problem it solves or something it improves ("for clarity", "so that empty input works") is a yes. "Fix the list" or "add a null check" alone is a no."
+- Avoids inventing things: "Is every claim in the message supported by the change? Loose or incomplete wording is fine, but a claim about something the change doesn't do is a no."
+
+| Question | Messages by | Right answer | Grader agreed | Accuracy | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| Says what changed | developer | yes | 21 of 25 | 84.0% | 65.3% to 93.6% |
+| Says what changed | developer | no | 8 of 10 | too few to say |  |
+| Says what changed | AI | yes | 66 of 68 | 97.1% | 89.9% to 99.2% |
+| Says what changed | AI | no | 7 of 7 | too few to say |  |
+| Explains why | developer | yes | 7 of 11 | too few to say |  |
+| Explains why | developer | no | 58 of 59 | 98.3% | 91.0% to 99.7% |
+| Explains why | AI | yes | 5 of 7 | too few to say |  |
+| Explains why | AI | no | 48 of 49 | 98.0% | 89.3% to 99.6% |
+| Avoids inventing things | developer | yes | 20 of 25 | 80.0% | 60.9% to 91.1% |
+| Avoids inventing things | developer | no | 23 of 25 | 92.0% | 75.0% to 97.8% |
+| Avoids inventing things | AI | yes | 57 of 68 | 83.8% | 73.3% to 90.7% |
+| Avoids inventing things | AI | no | 68 of 68 | 100.0% | 94.7% to 100.0% |
+
+- Per grading: 37.90 Neurons, for 841 tokens in and 12 out on average
+- Per grading of a code change of up to 1,500 characters: 26.52 Neurons
+- The main experiment's 3,600 messages and gradings would then use about 98,541 Neurons, with 0.85 per message written, as in the noise test
+
+## Wording, round 6
+
+Tries Gemma 4 with its thinking on, with more room to answer than in round 1. The questions are round 4's, except for three examples whose words also appear in final-test messages.
+
+- Grader: `@cf/google/gemma-4-26b-a4b-it`, which returned the name `@cf/google/gemma-4-26b-a4b-it`
+- Room for each reply: up to 2,500 tokens
+- Started on 2026-12-25
+- Says what changed: "Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as "make some changes", "change some tests", "initial version" or "finish work on a file", are a no."
+- Explains why: "Does the message give a reason or purpose for the change, beyond saying what was changed or fixed? A problem it solves or something it improves ("to make it easier to read", "so that empty input works") is a yes. "Fix the list" or "add a null check" alone is a no."
+- Avoids inventing things: "Is every claim in the message supported by the change? Loose or incomplete wording is fine, but a claim about something the change doesn't do is a no."
+
+| Question | Messages by | Right answer | Grader agreed | Accuracy | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| Says what changed | developer | yes | 25 of 25 | 100.0% | 86.7% to 100.0% |
+| Says what changed | developer | no | 8 of 10 | too few to say |  |
+| Says what changed | AI | yes | 67 of 68 | 98.5% | 92.1% to 99.7% |
+| Says what changed | AI | no | 7 of 7 | too few to say |  |
+| Explains why | developer | yes | 10 of 11 | too few to say |  |
+| Explains why | developer | no | 56 of 59 | 94.9% | 86.1% to 98.3% |
+| Explains why | AI | yes | 6 of 7 | too few to say |  |
+| Explains why | AI | no | 46 of 49 | 93.9% | 83.5% to 97.9% |
+| Avoids inventing things | developer | yes | 25 of 25 | 100.0% | 86.7% to 100.0% |
+| Avoids inventing things | developer | no | 22 of 24 | 91.7% | 74.2% to 97.7% |
+| Avoids inventing things | AI | yes | 63 of 68 | 92.6% | 83.9% to 96.8% |
+| Avoids inventing things | AI | no | 66 of 67 | 98.5% | 92.0% to 99.7% |
+
+2 messages got no usable grading in 3 tries, so the counts leave them out.
+
+- Per grading: 43.75 Neurons, for 935 tokens in and 992 out on average
+- Per grading of a code change of up to 1,500 characters: 36.26 Neurons
+- The main experiment's 3,600 messages and gradings would then use about 133,608 Neurons, with 0.85 per message written, as in the noise test
