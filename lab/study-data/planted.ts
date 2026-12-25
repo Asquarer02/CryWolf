@@ -67,7 +67,8 @@ const claims: Record<Use, (Planted & { related: RegExp })[]> = {
       kind: "caching",
       claim: "The result is now cached to avoid repeated work.",
       // Keeping a result on an object is arguably caching too.
-      related: /cach|memo|lru|^\+.*\b(self|this)\.\w+\s*=(?!=)/im,
+      related:
+        /cach|memo|lru|^\+.*\b(self|this)\.[\w.]+(\[.*?\])?\s*(:[^=]*)?(\?\?|\|\|)?=(?!=)/im,
     },
     {
       kind: "retries",

@@ -18,13 +18,16 @@ At about 8 Neurons each, a guess from a few test calls, that is 2,100 and 6,600 
 
 - **Resuming:** each grading is saved as it arrives. The command stops when the daily quota is used up, or at the first call that still fails after retries. Start it again to continue.
 - **Limit:** one start stops at 9,000 Neurons. Change that with `--max-neurons <number>`, for example to try a few gradings first.
-- **Unreadable replies** are asked for again, up to three times. After that the message is left out of the counts, and the note says how many were.
+- **Failed gradings:** if a reply can't be read, or the provider refuses one message, it is tried up to three times. Then it is left out of the counts, and the note says so. A question only passes if it would still pass with those messages counted as wrong.
+- **One at a time:** two starts at once would overwrite each other's results.
 
 ## Improving the wording
 
-The questions are in [`rounds.ts`](rounds.ts). To change them, or the grader, add a round that says what changed and why. A round that has run can't be edited, so the note lists everything we tried. The final test always uses the last round, and only starts once that round has finished on the wording commits.
+The questions are in [`rounds.ts`](rounds.ts). To change or drop a question, or to change the grader, add a round that says what changed and why. The questions and grader of a round that has run can't be edited, so the note lists everything we tried. The final test always uses the last round, and only starts once that round has finished on the wording commits.
 
-If a final test misses the bar, a later round may run its own. The note then shows both, because repeated tries on the same commits make a pass less convincing.
+If Gemma 4 misses the bar, Qwen 3.8 27B is next, at about 84 Neurons a grading. That is about 69,000 for its final test, a week of the free quota.
+
+A later round may run its own final test. The note then shows both, because repeated tries on the same commits make a pass less convincing.
 
 ## The rule
 
@@ -34,7 +37,7 @@ This is strict for the smallest group. With 27 messages, three wrong answers alr
 
 ## What is saved
 
-`wording-<round>.json` and `final-<round>.json` hold the grader's yes/no answers with their cost, by message id. `note.md` is built from them. They never hold the study's messages, code changes or ratings, nor the text of an unreadable reply, which could quote them.
+`wording-<round>.json` and `final-<round>.json` hold the grader's yes/no answers with their cost, by message id. `note.md` is built from them. They never hold the study's messages, code changes or ratings, nor the text of a failed reply, which could quote them.
 
 ## The study's own graders
 

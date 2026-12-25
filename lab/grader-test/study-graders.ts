@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "csv-parse/sync";
@@ -21,6 +22,10 @@ const PROMPTS = {
   "Few-shot+CoT": "few-shot and chain of thought",
 };
 
+/** All the files together, in the order above, as CryWolf's results use them. */
+const SHA256 =
+  "e0bce47244521bc460259c54b87db2c6182b0800680f24e1a8fb65f52115207d";
+
 /** One of the study's own AI graders, which scored developer messages only. */
 export interface StudyGrader {
   name: string;
@@ -34,26 +39,34 @@ export interface StudyGrader {
  */
 export async function readStudyGraders(
   studyData: string,
-  outside: Pick<Outside, "fetch">,
+  outside: Outside,
 ): Promise<StudyGrader[]> {
   const folder = join(studyData, "study-graders");
   refuseInsideRepository(folder);
   mkdirSync(folder, { recursive: true });
 
   const graders: StudyGrader[] = [];
+  const hash = createHash("sha256");
   for (const [model, modelName] of Object.entries(MODELS)) {
     for (const [prompt, promptName] of Object.entries(PROMPTS)) {
       const path = `RQs/RQ1/results/${model}:${prompt}+unified.csv`;
       // Windows doesn't allow a colon in a file name.
-      const file = join(folder, basename(path).replace(":", "_"));
+      const name = basename(path).replace(":", "_");
+      const file = join(folder, name);
       const isLocal = existsSync(file);
       const content = isLocal
         ? readFileSync(file)
-        : await download(path, folder, outside);
-      const scores = readScores(basename(file), content);
+        : await download(path, name, folder, outside);
+      const scores = readScores(name, content);
       if (!isLocal) save(file, content);
+      hash.update(content);
       graders.push({ name: `${modelName}, ${promptName}`, scores });
     }
+  }
+  if (hash.digest("hex") !== SHA256) {
+    outside.log(
+      "Warning: the scores of the study's graders aren't the version behind CryWolf's results, so the comparison may differ",
+    );
   }
   return graders;
 }
