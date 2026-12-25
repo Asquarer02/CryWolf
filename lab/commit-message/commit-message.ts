@@ -28,7 +28,9 @@ export async function draftMessage({
   env,
 }: DraftOptions): Promise<string> {
   if (change.trim() === "") {
-    throw new ConfigError("Nothing is staged, apart from any built files. Run git add first.");
+    throw new ConfigError(
+      "Nothing is staged, apart from any built files. Run git add first.",
+    );
   }
   const { prompt, model } = parseConfig(
     await readText(join(folder, CONFIG)),
