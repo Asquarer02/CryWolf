@@ -11,6 +11,8 @@ It ran on 25 December 2026. [`note.md`](note.md) has every number.
 - **The 5-point rule did as well with 120 commits.** It failed the same three breaks and no identical copy. With 50 commits, each has its price. The 5-point rule gives more false alarms (7% against 0.4%), but it also fails more real breaks: 38.2% against 1.2% for the prompt without the rule against guessing, and 100% against 96.8% for the shortcut for tests. CryWolf warned of a real drop in another 5.8% of the checks without the rule against guessing. So CryWolf's fails are more trustworthy, but it misses more small breaks.
 - **A rewording got worse.** "Rewording 2" was meant to be harmless, but really scored lower, by 8.7 points. CryWolf warned and let it pass, because the limit was 10 points. The 5-point rule failed it. With `stop_early`, CryWolf would have failed it after one run of three, because the drop looked bigger then. Stopping early also turned the verdict on one identical copy from "no meaningful drop" into "not enough tests", with a warning.
 
+- **A person's check.** The project's owner read 20 of the grader's answers against their code changes, one pass and one fail for each version, and disagreed with 4. The grader had passed all 4: one message claimed things its change doesn't show, and three were vague. With one pass and one fail for each version, that isn't the grader's error rate.
+
 This is one prompt, one writing model and one grader, so don't read the rates as general facts.
 
 Two things about the calls:

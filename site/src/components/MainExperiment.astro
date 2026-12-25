@@ -5,9 +5,11 @@ import {
   goodStudyGraders,
   graders,
   passBar,
+  type Score,
   studyGraders,
 } from "../results/grader-test.ts";
 import {
+  answersRead,
   breaks,
   comparisons,
   copies,
@@ -19,6 +21,7 @@ import {
 } from "../results/main-experiment.ts";
 import { repoUrl } from "../site.ts";
 
+const { read, disagreed } = answersRead;
 const caught = breaks.filter(({ check }) => check === "fails");
 const missed = breaks.filter(({ check }) => check !== "fails");
 const falseAlarms = copies.filter(({ check }) => check === "fails");
@@ -29,20 +32,23 @@ const falseByAnyDrop = copies.filter(({ anyDropFails }) => anyDropFails);
 const reworded = named(comparisons, "Rewording 2");
 const rewordedEarly = named(stoppingEarly, "Rewording 2");
 
+const copyEarly = named(stoppingEarly, "Identical copy 1");
+
 const samePrompt = named(rates, "The same prompt");
 const guessing = named(rates, "Small break 2");
 
 const missedQuestion = accuracy.filter(
   ({ question }) => question === "Says what changed",
 );
-const vague = (writer: string) =>
-  missedQuestion.find((row) => row.writer === writer)?.no.split(" (")[0];
+const vagueCaught = (writer: string) =>
+  missedQuestion.find((row) => row.writer === writer)?.no.agreed;
 
 const signed = (points: string) => points.replaceAll("-", "−");
-const size = (points: string) => points.replace("-", "");
+const withoutSign = (points: string) => points.replace("-", "");
 const alarm = (rings: boolean) => (rings ? "Fails" : "Passes");
 const effect = (check: string) =>
   check === "warns" ? "passes with a warning" : check;
+const score = ({ agreed, share }: Score) => `${agreed} (${share})`;
 const count = (n: number) => (n === 0 ? "none" : n);
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 ---
@@ -77,7 +83,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
   </li>
   <li>
     <strong>Calls used:</strong> about {comparisons[0]?.calls} for each comparison,
-    counting both prompts and the grader. The simple rules below use the same answers,
+    counting both prompts and the grader, but not failed tries. The simple rules below use the same answers,
     so they need as many.
   </li>
 </ul>
@@ -122,16 +128,20 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 </div>
 <p>
   <strong>One rewording did harm.</strong> We meant “Rewording 2” to change nothing,
-  but it really scored {size(reworded.change)} points lower. CryWolf only warned,
-  because we had set it to allow drops of up to {setup.biggestOkDrop} points. Set
-  to stop early, it would have failed that version after {rewordedEarly.calls} calls
-  instead of {reworded.calls}, because the drop looked bigger at first.
+  but it really scored {withoutSign(reworded.change)} points lower. CryWolf only warned,
+  because we had set it to allow drops of up to {setup.biggestOkDrop} points. Failing
+  on a {DROP_LIMIT}-point drop would have stopped it.
+</p>
+<p>
+  CryWolf can also stop early to save calls. That would have changed two of these
+  verdicts. It would have failed “Rewording 2” after {rewordedEarly.calls} calls
+  instead of {reworded.calls}, because the drop looked bigger at first. And it would
+  have said “{copyEarly.verdict}” about “{copyEarly.version}”.
 </p>
 
-<h3>A simple rule does as well, with enough test cases</h3>
+<h3>With {setup.cases} code changes, a simple rule did as well</h3>
 <p>
-  With {setup.cases} code changes, failing on a {DROP_LIMIT}-point drop did as
-  well as CryWolf: it caught {caughtByLimit.length} of the {breaks.length} breaks
+  There, failing on a {DROP_LIMIT}-point drop did as well as CryWolf: it caught {caughtByLimit.length} of the {breaks.length} breaks
   and blamed {count(falseByLimit.length)} of the identical copies.
 </p>
 <p>
@@ -183,21 +193,22 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 <h3>Can the grader be trusted?</h3>
 <p>
   Not completely. The grader is Gemma 4, and we compared its answers with people’s
-  ratings. Our rule was that it must be right at least {passBar}% of the time in
-  every group: clear and unclear messages, by developers and by AI.
+  ratings, and with mistakes we planted ourselves. Our rule was that it must be right at least {passBar}% of the time in
+  every group: messages where the right answer is yes and where it is no, by
+  developers and by AI.
 </p>
 <p>
   <strong>It missed that on “Says what changed”.</strong> It caught only {
-    vague("developer")
+    vagueCaught("developer")
   } vague messages by developers. We used it anyway, because the experiment only
-  grades messages by AI. There it caught {vague("AI")} vague ones. It passed on
+  grades messages by AI. There it caught {vagueCaught("AI")} vague ones. It passed on
   “Avoids inventing things”. It also missed on “Explains why”, which the
   experiment doesn’t use.
 </p>
 <div
   class="table-scroll"
   role="region"
-  aria-label="How often the grader agreed with people"
+  aria-label="How often the grader was right"
   tabindex="0"
 >
   <table>
@@ -215,8 +226,8 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
           <tr>
             <th scope="row">{question}</th>
             <td>{capital(writer)}</td>
-            <td>{yes}</td>
-            <td>{no}</td>
+            <td>{score(yes)}</td>
+            <td>{score(no)}</td>
           </tr>
         ))
       }
@@ -225,7 +236,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 </div>
 <p>
   The ratings come from <a href="#credits">a study</a> that tried AI graders of its
-  own. {goodStudyGraders.length} of the study’s {studyGraders.length} AI graders reach {
+  own. Of the {studyGraders.length} that we could compare, {goodStudyGraders.length} reach {
     passBar
   }% in all four groups they can be compared on. Ours doesn’t.
 </p>
@@ -233,7 +244,8 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
   <summary>Compare our grader with the study’s</summary>
   <p>
     These are the messages by developers, because the study’s graders scored no
-    others.
+    others. Their scores are the average of three gradings, while ours is a single
+    answer.
   </p>
   <div
     class="table-scroll"
@@ -276,8 +288,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
     points off.
   </li>
   <li>
-    We broke the prompts ourselves, and checked in a small rehearsal that the breaks
-    showed. Real ones may be harder to see.
+    We broke the prompts ourselves, after trying them in a small rehearsal. Real ones may be harder to see.
   </li>
   <li>
     We changed the scoring once, after the rehearsal had started but before we looked
@@ -295,10 +306,10 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
     less convincing. Some groups hold only a few messages, so their scores are rough.
   </li>
   <li>
-    A person read 20 of the grader’s answers in this experiment and disagreed with
-    4. The grader had passed all 4: one message claimed things the change doesn’t
-    show, and three were vague. The 20 weren’t picked at random, so this isn’t the
-    grader’s error rate.
+    A person read {read} of the grader’s answers in this experiment: one pass and
+    one fail for each version. They disagreed with {disagreed}, all of them passes.
+    One message claimed things the change doesn’t show, and the others were vague. So the
+    pass rates may be too high.
   </li>
   <li>
     Nobody rated whether the original messages invent things. We assume they don’t,

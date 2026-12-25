@@ -10,12 +10,14 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { compareVersions } from "../lab/experiment/analysis.ts";
 import {
   type ExperimentOptions,
   runExperiment,
 } from "../lab/experiment/experiment.ts";
 import { namesTheChange } from "../lab/experiment/names.ts";
 import { printPower } from "../lab/experiment/power.ts";
+import { SavedRun } from "../lab/experiment/saved.ts";
 import type { Kind, Round } from "../lab/experiment/versions.ts";
 import {
   answer,
@@ -912,4 +914,23 @@ test("the plan's power is simulated without any calls", () => {
       .map((cell) => Number.parseFloat(cell));
   expect(row("Nothing changed")?.[0]).toBeLessThan(10);
   expect(row("26% of cases break")?.[0]).toBeGreaterThan(75);
+});
+
+// The website and the READMEs take their figures from it.
+test("the published note agrees with the published raw results", async () => {
+  const folder = "lab/experiment";
+  const text = await readFile(join(folder, "note.md"), "utf8");
+  const saved = SavedRun.read(folder, "main", 1);
+  if (!saved) throw new Error("There are no raw results.");
+  const compared = await compareVersions(saved);
+
+  expect(compared).toHaveLength(9);
+  for (const { version, verdict, calls } of compared) {
+    const row = text
+      .split("\n")
+      .find((line) => line.startsWith(`| ${version.name} |`));
+    expect(row).toContain(`| ${verdict.numbers?.change.toFixed(1)} |`);
+    expect(row).toContain(`| ${verdict.verdict}, `);
+    expect(row).toContain(`| ${calls.toLocaleString("en")} |`);
+  }
 });

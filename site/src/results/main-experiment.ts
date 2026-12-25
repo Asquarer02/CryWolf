@@ -1,4 +1,5 @@
 import note from "../../../lab/experiment/note.md?raw";
+import readme from "../../../lab/experiment/README.md?raw";
 import { DROP_LIMIT } from "../../../lab/noise-test/spread.ts";
 import { longDate } from "./noise-test.ts";
 import { find, section, table } from "./notes.ts";
@@ -25,7 +26,14 @@ export const setup = {
   biggestOkDrop: Number(biggestOkDrop),
 };
 
-export interface Comparison {
+const [read = "", disagreed = ""] = find(
+  readme,
+  /read (\d+) of the grader's answers .* disagreed with (\d+)/,
+);
+/** A person's check of the grader's work in this experiment. */
+export const answersRead = { read, disagreed };
+
+interface Comparison {
   version: string;
   verdict: string;
   /** What CryWolf does to the pull request's check. */
@@ -107,7 +115,7 @@ export const stoppingEarly = table(section(run, "### Stopping early"), [
   "Calls stopping early",
 ]).map((row) => ({
   version: row.Version,
-  result: row["Stopping early"],
+  verdict: row["Stopping early"].split(", ")[0],
   calls: row["Calls stopping early"],
 }));
 

@@ -48,21 +48,20 @@ test.each([
 });
 
 test("what the main experiment found against CryWolf is said openly", () => {
-  expect(results).toContain(
-    "With 120 code changes, failing on a 5-point drop did as well as CryWolf",
-  );
+  expect(results).toContain("With 120 code changes, a simple rule did as well");
   expect(results).toContain("7.0% against 0.4%");
   expect(results).toContain("38.2% against 1.2%");
   expect(results).toContain("really scored 8.7 points lower");
   expect(results).toContain("caught only 21 of 27");
-  expect(results).toContain("disagreed with 4");
+  expect(results).not.toMatch(/[a-z]\d+(-point|%| of )/);
+  expect(results).toContain("They disagreed with 4, all of them passes");
 });
 
 test("the grader is compared with people and with the study's own graders", () => {
   expect(results).toContain(
     "Says what changed Developer 105 of 106 (99.1%) 21 of 27 (77.8%)",
   );
-  expect(results).toContain("2 of the study's 16 AI graders reach 90%");
+  expect(results).toContain("Of the 16 that we could compare, 2 reach 90%");
   expect(results).toContain("GPT-4, few-shot and chain of thought 102 of 106");
 });
 
