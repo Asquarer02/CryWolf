@@ -1,6 +1,6 @@
 ---
 import { DROP_LIMIT } from "../../../lab/noise-test/spread.ts";
-import Experiment from "../components/Experiment.astro";
+import MainExperiment from "../components/MainExperiment.astro";
 import Page from "../layouts/Page.astro";
 import {
   alarms,
@@ -11,13 +11,8 @@ import {
   noiseRuns,
   noiseTestDate,
 } from "../results/noise-test.ts";
-import { sampleExperiment } from "../results/sample.ts";
 import { repoUrl } from "../site.ts";
 import { gridSheep } from "../theme/art.ts";
-
-// The real results go here once the main experiment (#13) has run. The sample
-// only shows in `npm run dev` and `npm run build:sample`.
-const experiment = process.env.SAMPLE_RESULTS ? sampleExperiment() : null;
 
 const cases = noiseRuns[0]?.passed.length ?? 0;
 const alarm = alarms.at(-1);
@@ -26,7 +21,7 @@ const share = (value = 0) => `${(100 * value).toFixed(1)}%`;
 
 <Page
   title="Results | CryWolf"
-  description="How much a prompt’s test score moves when nothing changes, and what our experiments can’t tell you."
+  description="How much a prompt’s test score moves when nothing changes, how CryWolf did on prompts we broke on purpose, and what our experiments can’t tell you."
 >
   <div class="wrap top stack">
     <h1>One prompt, {noiseRuns.length} runs, scores from {lowestScore}% to {highestScore}%</h1>
@@ -111,7 +106,7 @@ const share = (value = 0) => `${(100 * value).toFixed(1)}%`;
       </table>
 
       <h3>What this doesn’t show</h3>
-      <ul>
+      <ul class="points">
         <li>
           It is one prompt that passed {averageScore}% of the time. Scores move
           most around 50%, so a prompt that nearly always passes would vary less.
@@ -119,8 +114,8 @@ const share = (value = 0) => `${(100 * value).toFixed(1)}%`;
         <li>{cases} cases is few. With more cases, scores move less.</li>
         <li>
           The model that writes and the model that checks both vary, and this
-          test can’t tell them apart. The checking model hasn’t been compared
-          with people yet.
+          test can’t tell them apart. We never compared this checking model with
+          people. The experiment below uses another one, which we did.
         </li>
         <li>
           The comparisons reuse the same {noiseRuns.length} runs, so {
@@ -138,38 +133,7 @@ const share = (value = 0) => `${(100 * value).toFixed(1)}%`;
 
   <section class="wrap experiment">
     <div class="stack">
-      <h2>The main experiment</h2>
-      {
-        experiment ? (
-          <Experiment experiment={experiment} />
-        ) : (
-          <p class="lead">
-            The main experiment hasn’t run yet. It will test CryWolf itself: how
-            often it raises a false alarm, and which broken prompts it catches.
-          </p>
-        )
-      }
-
-      <h3>Its limits</h3>
-      <ul>
-        <li>It covers eight versions of one prompt, for one task.</li>
-        <li>
-          The code changes are public, so the models may have seen them in
-          training.
-        </li>
-        <li>
-          Nobody rated whether the original messages invent things. We assume
-          they don’t, because people agreed that they describe the change well.
-        </li>
-        <li>
-          The invented claims we plant are whole sentences from a fixed list.
-          Subtler mistakes, such as a wrong name or number, aren’t covered.
-        </li>
-        <li>
-          People’s ratings leave only a few messages in some groups, so accuracy
-          for those is a rough figure.
-        </li>
-      </ul>
+      <MainExperiment />
     </div>
   </section>
 
@@ -206,12 +170,6 @@ const share = (value = 0) => `${(100 * value).toFixed(1)}%`;
     max-width: 18ch;
   }
 
-  ul {
-    display: grid;
-    gap: 0.6rem;
-    padding-left: 1.25rem;
-  }
-
   .paper,
   .experiment {
     padding-block: clamp(4rem, 9vw, 7rem);
@@ -221,8 +179,7 @@ const share = (value = 0) => `${(100 * value).toFixed(1)}%`;
     background: var(--fleece);
   }
 
-  .paper h3,
-  .experiment h3 {
+  .paper h3 {
     padding-top: 1.5rem;
   }
 

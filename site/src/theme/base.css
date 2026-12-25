@@ -107,6 +107,12 @@ svg {
   line-height: 1.45;
 }
 
+.points {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.25rem;
+}
+
 .button {
   display: inline-block;
   min-height: 3rem;
