@@ -109,7 +109,7 @@ export const ROUNDS: Round[] = [
     grader: "@cf/google/gemma-4-26b-a4b-it",
     maxTokens: 2500,
     accepted:
-      "Gemma 4 let 6 of 27 vague developer messages through. No other grader we tried did better, so the owner chose to use its answer together with a check in code that the message names something from the change.",
+      "Gemma 4 let 6 of 27 vague developer messages through, but it caught 37 of 41 vague AI messages and accepted all 200 clear ones, and the main experiment only grades AI messages. The owner chose to use it alone.",
     guessedNeurons: 45,
     questions: {
       saysWhat:

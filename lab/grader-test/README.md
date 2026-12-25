@@ -5,7 +5,7 @@ This is Part A of the experiment: does CryWolf's grader agree with people? The g
 **Gemma 4 with its thinking on passes one question of three.** It reliably spots invented claims like the ones we planted. It lets too many vague messages through, and it just missed the bar on "explains why". The main experiment uses it like this:
 
 - **Avoids inventing things:** Gemma's answer.
-- **Says what changed:** Gemma's answer and a check in code, and a message must pass both. The code checks that the message names something from the change. The project's owner chose this on 25 December 2026, knowing that Gemma alone missed the bar. On the 110 set-aside messages, the two together caught 16 of 17 vague ones, but also rejected 17 of 93 clear ones.
+- **Says what changed:** Gemma's answer, although it missed the bar. The project's owner chose this on 25 December 2026. The bar was missed on developer messages. The main experiment grades only AI messages, where Gemma caught 37 of 41 vague ones (90.2%) and accepted all 200 clear ones.
 - **Explains why:** not used.
 
 This is the latest final test, round 6, on 25 December 2026. Groups below 90% are in bold:
@@ -30,6 +30,15 @@ This is the latest final test, round 6, on 25 December 2026. Groups below 90% ar
 The set-aside commits ruled out Qwen and Llama, but couldn't tell Gemma's two settings apart. They hold only 17 vague messages, too few to show the weakness that the final test found.
 
 Llama was only tried on "says what changed", because the study's version of it did well there, with 95.3% and 96.3% for developer messages. Ours is a faster, compressed version, asked for a plain yes or no. With three different wordings, it rejected 5 to 13 of about 24 clear developer messages. So we didn't use the final test's commits a third time.
+
+We also tried Gemma's answer together with a check in code that the message names something from the change, such as a function or file. That caught more vague messages but rejected many clear ones, so we left it out. On the 374 final-test messages rated for "says what changed":
+
+| Judge               | Clear messages accepted | Vague messages caught | Mistakes |
+| ------------------- | ----------------------: | --------------------: | -------: |
+| Gemma               |              305 of 306 |              58 of 68 |       11 |
+| Gemma and the check |              254 of 306 |              66 of 68 |       54 |
+
+These counts come from a one-off script over round 6's saved answers. They used the final test's commits to choose between the two, so they are not an independent test of that choice.
 
 Qwen with its thinking on used about 150 Neurons a grading in three test calls, too much for this project.
 
