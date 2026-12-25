@@ -57,6 +57,8 @@ Both use the results at hand, so the number is a little higher when the prompt r
 - **Below it, chance failures do little harm.** We simulated an unchanged prompt that lost answers or gradings on one side only, with 20 and 50 cases. When 20% of the answers were lost, it was wrongly said to have dropped 1% to 2% of the time, the same as with none lost. When 30% of the gradings failed, which is about 20% of the answers, it was 3% with 3 runs and up to 5% with 1 run.
 - **Above it, failures that aren't chance could decide the verdict.** If a provider keeps failing on the same few cases, or on one prompt's long answers, what is left no longer represents the whole. The limit lets a check survive a bad minute, but not a provider that is down.
 
+**Failures that aren't chance can still mislead below 20%.** This takes a provider that fails on one prompt's good answers and not on the other's, which should be rare. When a quarter of the new prompt's good answers lost their grading, and none of the old prompt's did, an unchanged prompt was said to have dropped 4% to 9% of the time. If a check says Worse and the comment reports failed calls, run it again.
+
 **A failed grading needs care**, because an answer that failed a code check never needs one. Leaving out ungraded answers would keep every failure and lose some passes, so an unchanged prompt would look worse. In one simulation, that raised false drops to 14%. Instead, an ungraded answer counts as the share of yes among the graded answers to its case. If the case has none, it counts as the share of yes among all the prompt's graded answers.
 
 ## How many cases do you need?
