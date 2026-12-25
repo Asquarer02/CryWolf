@@ -237,7 +237,7 @@ test("this repository holds none of the study's files", () => {
     encoding: "utf8",
   }).split("\n");
   const names =
-    /(^|\/)(human_ratings|commits)\.csv$|(^|\/)labelled\.json$|(^|\/)study-graders\/|unified\.csv$/;
+    /(^|\/)(human_ratings|commits)\.csv$|(^|\/)labelled\.json$|(^|\/)study-graders\/|unified\.csv$|(^|\/)experiment-messages-[^/]*$|(^|\/)answers-to-read\.md$/;
   // Text that only appears in the files themselves, whatever they are called.
   const content =
     /human_what@V1,human_why@[V]1|human_what_on_(dev|gen),|"saysWhat": (true|false)/;

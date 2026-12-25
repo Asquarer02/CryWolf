@@ -520,8 +520,8 @@ test("the main experiment's quota is worked out from the measured cost", async (
 
   const { note } = await run({ use: "final" });
 
-  // 1,440 gradings at 10, and as many messages written at 0.85.
-  expect(note).toContain("15,624 Neurons");
+  // 3,600 gradings at 10, and as many messages written at 0.85.
+  expect(note).toContain("39,060 Neurons");
 });
 
 test("only a finished final test settles the grader, and only for questions that passed", async () => {
@@ -541,15 +541,20 @@ test("only a finished final test settles the grader, and only for questions that
   const settled = () =>
     readSettledGrader({ rounds: [ROUND], studyData, outDir });
   await run();
-  expect(settled).toThrow("isn't settled yet");
+  await expect(settled()).rejects.toThrow("isn't settled yet");
   await run({ use: "final", maxNeurons: 50 });
-  expect(settled).toThrow("isn't settled yet");
+  await expect(settled()).rejects.toThrow("isn't settled yet");
 
   await run({ use: "final" });
 
-  expect(settled()).toEqual({
+  expect(await settled()).toEqual({
     grader: "grader-a",
     model: "grader-a",
     questions: { saysWhat: "What?" },
   });
+  // Stands in for a change to the grader's own instructions.
+  const file = join(studyData, "labelled.json");
+  const set = await readFile(file, "utf8");
+  await writeFile(file, set.replaceAll("good ai 1.", "good ai one."));
+  await expect(settled()).rejects.toThrow("made with other settings");
 });

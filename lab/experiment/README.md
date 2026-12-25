@@ -25,30 +25,30 @@ It differs from the plan in three ways:
 
 `npm run experiment -- power` simulates what to expect, in about 40 seconds and without any calls:
 
-| Prompt     | Commits | Quarter of cases break: noticed | 10 points on every case: noticed | Nothing changed: real drop | Nothing changed: 5-point rule |
-| ---------- | ------: | ------------------------------: | -------------------------------: | -------------------------: | ----------------------------: |
-| Passes 90% |      60 |                             98% |                              82% |                         1% |                            5% |
-| Passes 90% |     120 |                            100% |                              99% |                         2% |                            0% |
-| Passes 73% |      60 |                             91% |                              59% |                         3% |                           15% |
-| Passes 73% |     120 |                            100% |                              87% |                         3% |                            4% |
-| Passes 45% |      60 |                             51% |                              50% |                         2% |                           16% |
-| Passes 45% |     120 |                             84% |                              81% |                         4% |                            8% |
+| Prompt     | Commits | 26% of cases break: noticed | 10 points on every case: noticed | Nothing changed: real drop | Nothing changed: 5-point rule |
+| ---------- | ------: | --------------------------: | -------------------------------: | -------------------------: | ----------------------------: |
+| Passes 90% |      60 |                         98% |                              82% |                         1% |                            5% |
+| Passes 90% |     120 |                        100% |                              99% |                         2% |                            0% |
+| Passes 73% |      60 |                         91% |                              59% |                         3% |                           15% |
+| Passes 73% |     120 |                        100% |                              87% |                         3% |                            4% |
+| Passes 45% |      60 |                         51% |                              50% |                         2% |                           16% |
+| Passes 45% |     120 |                         84% |                              81% |                         4% |                            8% |
 
 "Noticed" means that the check fails or warns of a real drop. A true drop of exactly 10 points fails the check only about half the time, because the measured drop is compared with the limit. With 200 simulations each, these figures can be a few points off.
 
-With 120 commits, the 5-point rule does well too. Its false alarms come from smaller checks, so the note also shows every result with 50 cases.
+With 120 commits, the 5-point rule does well too. Its false alarms come from smaller checks, so the note also draws smaller checks of 50 cases.
 
 ## Rehearsal
 
 The main run only starts after a rehearsal on 40 other commits, one run each. These come from the study's 100 wording commits, so the prompts can't be tuned to the main run's cases. The rule for going on, fixed before the first real call:
 
-- The original passes at least 70% of the time.
+- The original passes at least 60% of the time.
 - A rewording is at most 20 points below it.
-- A small break is 1 to 35 points below it.
+- A small break is at most 35 points below it, and at most 5 above it, because 40 commits can hide one.
 - An obvious break is at least 30 points below it.
 - No prompt is missing more than 20% of its answers.
 
-If a prompt misses this, add a round to `versions.ts` that says what changed and why. Rounds that have run can't be edited, and the note lists them all.
+In a simulation, prompts that behave as designed pass this about 90% of the time. If a prompt misses it, add a round to `versions.ts` that says what changed and why. Rounds that have run can't be edited, and the note lists them all.
 
 ## Running it
 
@@ -61,9 +61,9 @@ You need `labelled.json` from [`npm run study-data`](../study-data/README.md), t
 | Write about 20 answers for you to read  | `npm run experiment -- read`      | 0       | 0              |
 | Rebuild every number, without any calls | `npm run experiment`              | 0       | 0              |
 
-That is about four days of Cloudflare's free 10,000 Neurons a day. It assumes 0.85 per message, as in the noise test, and 8 per grading, a guess from a few test calls. Each start prints a new estimate from the measured cost.
+That is about four days of Cloudflare's free 10,000 Neurons a day. It assumes 0.85 per message, as in the noise test, and 8 per grading, a guess from a few test calls. Each start prints a new estimate from the measured cost. If the grader test ends with Qwen 3.8 27B instead of Gemma, at about 84 Neurons a grading, the total is about 330,000. That is over a month of free quota, so the design would have to shrink first.
 
-- **Resuming:** each reply is saved as it arrives. The command stops when the daily quota is used up, or at the first call that still fails after retries. It also stops when writing or grading fails 8 times in a row, or if the provider doesn't report what a call cost. Start it again to continue.
+- **Resuming:** each reply is saved as it arrives. The command stops when the daily quota is used up, or at the first call that still fails after retries. It also stops when writing or grading fails 8 times in a row on at least three different code changes, or if the provider doesn't report what a call cost. Start it again to continue.
 - **Limit:** one start stops at 9,000 Neurons. Change that with `--max-neurons <number>`. It doesn't know about earlier starts on the same day, but the free plan refuses calls over its quota, so nothing is charged.
 - **One commit:** a run records the commit it started from, and refuses to go on if the code in `src/` or `lab/` or a dependency has changed. Run it in its own copy, made with `git worktree add <folder> <commit>`, so that other work can go on. Committing the results is fine.
 - **One model:** it stops if a model returns another name than before, because the answers could no longer be compared. The names must also match the rehearsal's, and the grader test's.

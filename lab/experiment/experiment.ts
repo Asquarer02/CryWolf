@@ -7,7 +7,11 @@ import { inFixedOrder } from "../study-data/fixed-order.ts";
 import type { Commit, LabelledSet } from "../study-data/label.ts";
 import type { Use } from "../study-data/planted.ts";
 import { refuseInsideRepository } from "../study-data/prepare.ts";
-import { type CollectOptions, collectAnswers } from "./collect.ts";
+import {
+  type CollectOptions,
+  collectAnswers,
+  fingerprintAsking,
+} from "./collect.ts";
 import { changedSince, currentCommit, refuseOtherCode } from "./fixed-code.ts";
 import { writeNote } from "./note.ts";
 import { writeReading } from "./reading.ts";
@@ -37,7 +41,7 @@ export interface ExperimentOptions extends CollectOptions {
   rounds: Round[];
   sizes: Record<Stage, { cases: number; runs: number }>;
   /** Only called to start a run. */
-  readGrader: () => SettledGrader;
+  readGrader: () => Promise<SettledGrader>;
   /** The repository that holds this code. */
   repo: string;
   /** The folder that `npm run study-data` filled. */
@@ -68,7 +72,7 @@ export async function runExperiment(
   const round = rounds.at(-1);
   if (command && current && round) {
     const saved =
-      current[command] ?? startRun(command, round, current, options);
+      current[command] ?? (await startRun(command, round, current, options));
     current[command] = saved;
     if (!saved.isFinished) await continueRun(saved, current, options);
     finished = saved.isFinished;
@@ -119,14 +123,14 @@ function versionsFor(stage: Stage, { versions }: Round) {
     : versions.filter(({ kind }) => kind !== "same");
 }
 
-function startRun(
+async function startRun(
   stage: Stage,
   round: Round,
   { number, rehearsal }: TestedRound,
   { readGrader, repo, studyData, outDir, sizes, apiKey }: ExperimentOptions,
-): SavedRun {
+): Promise<SavedRun> {
   requireKey(apiKey);
-  const { grader, model, questions } = readGrader();
+  const { grader, model, questions } = await readGrader();
   const asked = ASKED.map((key) => {
     const question = questions[key];
     if (question) return question;
@@ -134,6 +138,7 @@ function startRun(
       `The grader test didn't find the question "${key}" good enough, so the experiment can't use it.`,
     );
   });
+  const asking = await fingerprintAsking(asked);
   if (stage === "main") {
     if (!rehearsal?.isFinished) {
       throw new Error(
@@ -141,12 +146,16 @@ function startRun(
       );
     }
     const isSame = isDeepStrictEqual(
-      [rehearsal.settings.grader, rehearsal.settings.questions],
-      [grader, asked],
+      [
+        rehearsal.settings.grader,
+        rehearsal.settings.questions,
+        rehearsal.settings.asking,
+      ],
+      [grader, asked, asking],
     );
     if (!isSame) {
       throw new Error(
-        `The rehearsal of round ${number} used another grader or other questions. Add a new round.`,
+        `The rehearsal of round ${number} used another grader, or other questions or instructions. Add a new round.`,
       );
     }
     const problems = findProblems(rehearsal);
@@ -184,6 +193,7 @@ function startRun(
     runs,
     cases: chosen,
     inputs: fingerprint(chosen, commits),
+    asking,
     names: {
       ...(rehearsal && stage === "main" && rehearsal.modelNames),
       grading: model,

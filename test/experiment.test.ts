@@ -156,7 +156,7 @@ async function setUp({
         rehearsal: { cases: CASES, runs: 1 },
         main: { cases: CASES, runs: 3 },
       },
-      readGrader: () => ({
+      readGrader: async () => ({
         grader: GRADER,
         model: "grader-name",
         questions: {
@@ -253,7 +253,7 @@ test("a question that people disagree with the grader on can't be used", async (
 
   await expect(
     run("rehearsal", {
-      readGrader: () => ({
+      readGrader: async () => ({
         grader: GRADER,
         model: null,
         questions: { saysWhat: "What?" },
@@ -376,6 +376,55 @@ test("a run can't resume with other prompts or other code changes", async () => 
   await expect(run("rehearsal")).rejects.toThrow("study data has changed");
 });
 
+test.each([
+  { trouble: "written", fails: { isGrading: false }, reply: REFUSED },
+  { trouble: "graded", fails: { isGrading: true }, reply: REFUSED },
+  {
+    trouble: "graded readably",
+    fails: { isGrading: true },
+    reply: costing("Sorry", 8, "grader-name"),
+  },
+])(
+  "two code changes that can never be $trouble don't block the run",
+  async ({ fails, reply }) => {
+    const { run, note } = await setUp({
+      reply: ({ isGrading, prompt, n }) =>
+        isGrading === fails.isGrading && prompt.includes("END final") && n < 2
+          ? reply
+          : undefined,
+    });
+    await run("rehearsal");
+
+    expect((await run("main")).finished).toBe(true);
+
+    // Both changes, with 5 versions and 3 runs each.
+    expect(await note()).toContain("30 answers could not be written or graded");
+    expect(await note()).toContain("original: 6, copy: 6");
+  },
+);
+
+test("the main run can't use other instructions than the rehearsal", async () => {
+  const { run, saved, outDir } = await setUp();
+  await run("rehearsal");
+  const [settings, ...rest] = await saved("rehearsal-1.jsonl");
+  await writeFile(
+    join(outDir, "rehearsal-1.jsonl"),
+    [{ ...settings, asking: "older" }, ...rest]
+      .map((line) => `${JSON.stringify(line)}\n`)
+      .join(""),
+  );
+
+  await expect(run("main")).rejects.toThrow("other questions or instructions");
+});
+
+test("a crash while a run starts doesn't spoil its file", async () => {
+  const { run, outDir } = await setUp();
+  await writeFile(join(outDir, "rehearsal-1.jsonl"), '{"stage":"reh');
+
+  expect((await run("rehearsal")).finished).toBe(true);
+  expect((await run(undefined)).finished).toBe(true);
+});
+
 test("a run stops when another model answers", async () => {
   let isNew = false;
   const { run, saved } = await setUp({
@@ -457,8 +506,9 @@ test.each([
   for (let start = 1; start <= 3; start += 1) {
     const { finished, output } = await run("rehearsal");
     expect(finished).toBe(false);
-    expect(output).toContain("too long");
     expect(output).toContain("in a row");
+    // A reply can quote the study's data.
+    expect(output).not.toContain("Sorry");
   }
   isBroken = false;
 
@@ -486,16 +536,18 @@ test.each([undefined, "lots"])(
 
 test("prompts that don't behave as planned can't start the main run", async () => {
   const { run, note } = await setUp({
-    // The small break breaks nothing.
-    reply: ({ isGrading, version }) =>
-      isGrading && version === "small"
-        ? costing(YES, 8, "grader-name")
+    // One case fails with the original, and none with the small break.
+    reply: ({ isGrading, version, n }) =>
+      isGrading && (version === "small" || version === "same")
+        ? costing(version === "same" && n === 1 ? NO : YES, 8, "grader-name")
         : undefined,
   });
   await run("rehearsal");
 
   expect(await note()).toContain("Not ready for the main run");
-  await expect(run("main")).rejects.toThrow("small dropped 0 points, under 1");
+  await expect(run("main")).rejects.toThrow(
+    "small dropped -10 points, under -5",
+  );
 
   const better = { ...ROUND, change: "A better break." };
   await expect(run("main", { rounds: [ROUND, better] })).rejects.toThrow(
