@@ -102,6 +102,11 @@ export async function standInGitHub(
         payload: { repository: { name: "shop", default_branch: "main" } },
       };
     },
+    /** The context of a run that a schedule starts, with these files on `main`. */
+    schedule(files: Files) {
+      // GitHub promises no payload for a schedule.
+      return { ...this.merge(files), eventName: "schedule", payload: {} };
+    },
     /** The context the runner gives an action after a push of these files. */
     push(files: Files, { fork = false, number = PULL_REQUEST } = {}) {
       const sha = `push${Object.keys(commits).length}`;

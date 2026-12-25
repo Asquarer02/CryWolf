@@ -51,7 +51,7 @@ export function detectableDrop({
   smallestDetectableDrop,
 }: VerdictNumbers): string {
   return smallestDetectableDrop === null
-    ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed"
+    ? "none. Even a complete collapse could be missed, because there are too few cases or hardly any of the old answers passed"
     : `${rounded(smallestDetectableDrop)} points`;
 }
 

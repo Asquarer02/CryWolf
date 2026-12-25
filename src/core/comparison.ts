@@ -143,7 +143,7 @@ export async function comparePrompts(
   // A check that stopped early has too few runs to save.
   if (oldAnswers.status !== "reused" && "store" in plan) {
     await saveIfComplete(
-      plan.store,
+      plan.store.save,
       compared.map((c) => c.old),
       config,
     );
@@ -165,32 +165,57 @@ export interface SaveResult {
 /** Runs one prompt on every case and saves the answers for later checks. */
 export async function saveAnswers(
   prompt: string,
-  { cases, config }: Pick<Comparison, "cases" | "config">,
+  setup: Pick<Comparison, "cases" | "config">,
   models: Models,
   store: AnswerStore,
 ): Promise<SaveResult> {
+  // One gap is enough to make the set useless.
+  const { runs, failedCalls } = await answerCases(prompt, setup, models, 0);
+  return {
+    saved: await saveIfComplete(store.save, runs, setup.config),
+    failedCalls,
+  };
+}
+
+export interface AnsweredCases {
+  /** The runs of each case, in order. An answer that never came leaves none. */
+  runs: Run[][];
+  /** Whether more answers are missing or ungraded than allowed. */
+  isIncomplete: boolean;
+  /** How many calls were made, not counting retries. */
+  calls: number;
+  /** Why each call without an answer failed. */
+  failedCalls: string[];
+}
+
+/** Runs one prompt on every case, and stops once too large a share is missing. */
+export async function answerCases(
+  prompt: string,
+  { cases, config }: Pick<Comparison, "cases" | "config">,
+  models: Models,
+  mostMissingShare: number,
+): Promise<AnsweredCases> {
   const answerer = createAnswerer(config, models);
   const answered = cases.map((testCase) => ({ testCase, runs: [] as Run[] }));
+  const planned = cases.length * config.runs;
   let lost = 0;
   const losses: LossCount = {
     add: () => {
       lost += 1;
     },
-    // One gap is enough to make the set useless.
-    isTooMany: () => lost > 0,
+    isTooMany: () => lost / planned > mostMissingShare,
   };
   await runAll(
     everyRun(config.runs, answered, ({ testCase, runs }) => [
       collect(answerer, prompt, testCase, runs, losses),
     ]),
   );
+  const { calls, failedCalls } = answerer;
   return {
-    saved: await saveIfComplete(
-      store,
-      answered.map(({ runs }) => runs),
-      config,
-    ),
-    failedCalls: answerer.failedCalls,
+    runs: answered.map(({ runs }) => runs),
+    isIncomplete: losses.isTooMany(),
+    calls,
+    failedCalls,
   };
 }
 
@@ -219,8 +244,8 @@ function collect(
 }
 
 /** Gaps would stay for every later check, so only a full set is saved. */
-async function saveIfComplete(
-  store: AnswerStore,
+export async function saveIfComplete(
+  save: AnswerStore["save"],
   runs: Run[][],
   config: Config,
 ): Promise<boolean> {
@@ -229,7 +254,7 @@ async function saveIfComplete(
       each.length === config.runs &&
       each.every(({ grade }) => grade !== "failed"),
   );
-  return isComplete && store.save(runs);
+  return isComplete && save(runs);
 }
 
 /** Reruns a few cases to see whether the saved answers still hold. */

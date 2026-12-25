@@ -135,6 +135,17 @@ These simulations compare always using 3 runs with stopping early, for a 10-poin
 
 `npm run early-stopping` prints both tables in about three minutes.
 
+## Has the model changed?
+
+The [weekly check](configuration.md#checking-the-model-every-week) treats the saved answers as the old side and fresh answers to the same prompt as the new side. Then it asks whether [the change is real](#is-the-change-real), up or down.
+
+- **It can raise a false alarm.** If nothing changed, it alerts at most about 5% of the time for each prompt. That is up to two or three alerts a year with one prompt, and more with several. An alert about a new model name has nothing to do with luck, but a provider that switches between several models, or sometimes leaves the name out, can cause one.
+- **Cases without a graded answer are left out.** A pull request check counts them as the [average of all cases](#how-many-answers-can-be-missing). That is less than a case that always passed, so here a few failed gradings would move many cases a little the same way and look like a real change.
+- **It can miss a change.** It uses every case and run, so it notices much more than five reruns do, but it has the same [blind spot](#what-could-it-miss) as any check. Its page states the smallest drop it could detect. With fewer than six cases it can only notice a new name.
+- **The answers that raised an alert are not kept.** They were noticed because they were extreme, so pull requests compared with them would look too good or too bad. The run makes another set instead.
+
+It can't tell whether the writing model or the grader changed, unless one of them has a new name.
+
 ## How many cases do you need?
 
 It depends on how steady the prompt is, meaning how often the same case passes in one run and fails in another. **Start with at least 50 cases and 3 runs.** To notice a 10-point drop, a steady prompt needs about 100 cases and an unsteady one about 150.
