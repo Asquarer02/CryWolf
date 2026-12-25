@@ -2,7 +2,7 @@
 
 This is Part B of the experiment: can CryWolf's verdict be trusted? We compare versions of one commit message prompt, where we know which ones are broken. Then we count false alarms and missed breaks, and do the same for two simple rules: "fail on any drop" and "fail on a 5-point drop".
 
-**It has not run on the real models yet.** It waits for [the grader test](../grader-test/README.md), which settles the grader.
+**It has not run on the real models yet.** It needs a grader that passed [the grader test](../grader-test/README.md), or that the project's owner accepted anyway. The note then says so.
 
 ## The design
 
@@ -56,12 +56,12 @@ You need `labelled.json` from [`npm run study-data`](../study-data/README.md), t
 
 | Step                                    | Command                           | Answers | Neurons, about |
 | --------------------------------------- | --------------------------------- | ------- | -------------- |
-| Rehearse                                | `npm run experiment -- rehearsal` | 280     | 1,800          |
-| Run it                                  | `npm run experiment -- main`      | 3,600   | 22,700         |
+| Rehearse                                | `npm run experiment -- rehearsal` | 280     | 1,700          |
+| Run it                                  | `npm run experiment -- main`      | 3,600   | 22,200         |
 | Write about 20 answers for you to read  | `npm run experiment -- read`      | 0       | 0              |
 | Rebuild every number, without any calls | `npm run experiment`              | 0       | 0              |
 
-The estimate uses 0.85 Neurons per message, as in the noise test, and 5.45 per grading of a short code change, as in the grader test. Cloudflare's plan includes 10,000 Neurons a day and charges $0.011 per 1,000 after that, so the whole experiment costs less than $0.30. Each start prints a new estimate from the measured cost.
+The estimate uses 0.85 Neurons per message, as in the noise test, and 5.33 per grading of a short code change, as in the grader test. Cloudflare's plan includes 10,000 Neurons a day and charges $0.011 per 1,000 after that, so the whole experiment costs less than $0.30. Each start prints a new estimate from the measured cost.
 
 The grader gets the same settings as in the grader test. Gemma's thinking is off, because a grading costs about five times as much with it on. If the grader test ends with another model, check its cost first: Qwen 3.8 27B took about 84 Neurons a grading, or 330,000 in total.
 
