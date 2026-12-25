@@ -25,7 +25,7 @@ jobs:
   crywolf:
     runs-on: ubuntu-latest
     steps:
-      - uses: Asquarer02/CryWolf@v0.2
+      - uses: Asquarer02/CryWolf@v1.0
         with:
           api_key: ${{ secrets.MODEL_API_KEY }}
 ```
@@ -176,7 +176,7 @@ Label some answers yourself, and one command shows how often the grader agrees w
 ```
 
 ```sh
-GRADER_API_KEY=... npx github:Asquarer02/CryWolf#v0.2 grader-report tests/labels.yml
+GRADER_API_KEY=... npx github:Asquarer02/CryWolf#v1.0 grader-report tests/labels.yml
 ```
 
 Run it at the top of your repo with Node 24. It reads the `grader` in `crywolf.yml`, or in another file with `--config`, and makes one [model call](#model-calls) per answer, not counting repeats. If the address uses a variable such as `${CLOUDFLARE_ACCOUNT_ID}`, set that too.
@@ -268,7 +268,7 @@ jobs:
   crywolf:
     runs-on: ubuntu-latest
     steps:
-      - uses: Asquarer02/CryWolf@v0.2
+      - uses: Asquarer02/CryWolf@v1.0
         with:
           api_key: ${{ secrets.MODEL_API_KEY }}
           only_keep_answers: ${{ github.event.schedule == '23 5 * * 4' }}
@@ -322,15 +322,13 @@ The log gives the reason for each kind of failure.
 
 ## If you use Promptfoo
 
-> This is a preview. It comes with v0.2, but isn't supported yet and may change.
-
 CryWolf can compare two results files from [Promptfoo](https://www.promptfoo.dev), so you don't have to rewrite your tests. Run your tests with the old and the new prompt, then ask for a verdict:
 
 ```sh
 promptfoo eval --repeat 3 --no-cache -o old.json
 # Change the prompt, then:
 promptfoo eval --repeat 3 --no-cache -o new.json
-npx github:Asquarer02/CryWolf#v0.2 promptfoo old.json new.json
+npx github:Asquarer02/CryWolf#v1.0 promptfoo old.json new.json
 ```
 
 This needs Node 24. It makes no model calls and needs no key or config. The limit is 10 points, or whatever you give with `--biggest-ok-drop`. The verdicts are the [same five](statistics.md#the-verdict), and the command fails on "Worse", so it can stop a CI job.
