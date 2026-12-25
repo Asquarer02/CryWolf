@@ -1,9 +1,12 @@
 import type { Run } from "./answers.ts";
 import type { Config, TestCase } from "./config.ts";
+import { planLooks } from "./early-stopping.ts";
 import type { AnswerStore } from "./saved-answers.ts";
 
 export interface PlannedCalls {
   toWrite: number;
+  /** The same as `toWrite`, unless the check can stop early. */
+  fewestToWrite: number;
   /** The most there can be. An answer that fails a code check isn't graded. */
   toGrade: number;
 }
@@ -51,7 +54,11 @@ export async function planComparison(
   store: AnswerStore,
 ): Promise<ComparisonPlan> {
   const { cases, config } = setup;
-  const oneSide = planSaving(setup);
+  const [firstLook] = planLooks(config);
+  const oneSide = {
+    ...planSaving(setup),
+    fewestToWrite: cases.length * firstLook,
+  };
   const bothSides = add(oneSide, oneSide);
   if (!config.reuse_answers) {
     return {
@@ -67,8 +74,10 @@ export async function planComparison(
     };
   }
   // The reruns are picked at random, so this assumes cases with questions.
+  const rerunCases = Math.min(RERUN_CASES, cases.length);
   const reruns = {
-    toWrite: Math.min(RERUN_CASES, cases.length),
+    toWrite: rerunCases,
+    fewestToWrite: rerunCases,
     toGrade: Math.min(RERUN_CASES, withQuestions(cases)),
   };
   if (isOverLimit(add(bothSides, reruns), config)) {
@@ -85,8 +94,10 @@ export async function planComparison(
 
 /** Plans the calls of `saveAnswers`: every case with one prompt. */
 export function planSaving({ cases, config }: Setup): PlannedCalls {
+  const toWrite = cases.length * config.runs;
   return {
-    toWrite: cases.length * config.runs,
+    toWrite,
+    fewestToWrite: toWrite,
     toGrade: withQuestions(cases) * config.runs,
   };
 }
@@ -112,5 +123,9 @@ function withQuestions(cases: TestCase[]): number {
 }
 
 function add(a: PlannedCalls, b: PlannedCalls): PlannedCalls {
-  return { toWrite: a.toWrite + b.toWrite, toGrade: a.toGrade + b.toGrade };
+  return {
+    toWrite: a.toWrite + b.toWrite,
+    fewestToWrite: a.fewestToWrite + b.fewestToWrite,
+    toGrade: a.toGrade + b.toGrade,
+  };
 }

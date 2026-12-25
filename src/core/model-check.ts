@@ -1,11 +1,11 @@
-import { type Models, type Run, runResults } from "./answers.ts";
+import { type Models, passed, type Run, runResults } from "./answers.ts";
 import {
   answerCases,
   type ComparedCase,
   type Comparison,
   MOST_MISSING_SHARE,
 } from "./comparison.ts";
-import { hasNewModel } from "./saved-answers.ts";
+import { newModels } from "./saved-answers.ts";
 import { decideVerdict, type VerdictNumbers } from "./verdict.ts";
 
 export interface ModelCheck {
@@ -18,8 +18,15 @@ export interface ModelCheck {
   isRealChange: boolean;
   /** Null when the check is incomplete. Old means saved, and new means fresh. */
   numbers: VerdictNumbers | null;
-  /** Each case with its saved answers as `old` and its fresh ones as `new`. */
+  /** The names of the models that aren't the same as before. */
+  newModels: ReturnType<typeof newModels>;
+  /**
+   * Each case with its saved answers as `old` and its fresh ones as `new`. The
+   * fresh ones are left out if nobody knows how good they are.
+   */
   cases: ComparedCase[];
+  /** Every fresh answer of each case, in order. */
+  fresh: Run[][];
   calls: number;
   failedCalls: string[];
 }
@@ -34,42 +41,58 @@ export async function checkModel(
   models: Models,
   saved: Run[][],
 ): Promise<ModelCheck> {
-  const fresh = await answerCases(prompt, setup, models, MOST_MISSING_SHARE);
+  const { runs, isIncomplete, calls, failedCalls } = await answerCases(
+    prompt,
+    setup,
+    models,
+    MOST_MISSING_SHARE,
+  );
   const cases = setup.cases.map((testCase, n) => ({
     testCase,
     old: saved[n] ?? [],
-    new: fresh.runs[n] ?? [],
+    new: onlyJudged(runs[n] ?? []),
   }));
-  const { calls, failedCalls } = fresh;
-  const old = runResults(saved);
-  const now = runResults(fresh.runs);
-  if (fresh.isIncomplete || !old || !now) {
-    return {
-      status: "incomplete",
-      isRealChange: false,
-      numbers: null,
-      cases,
-      calls,
-      failedCalls,
-    };
-  }
+  const old = runResults(cases.map((c) => c.old));
+  const now = runResults(cases.map((c) => c.new));
   // With no acceptable drop, any real change is either Worse or Better.
   const { verdict, numbers } = decideVerdict(
-    cases.map((_, n) => ({ old: old[n] ?? [], new: now[n] ?? [] })),
+    cases.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
     { biggestOkDrop: 0 },
   );
-  const isRealChange = verdict === "Worse" || verdict === "Better";
-  const isNewModel = hasNewModel(saved.flat(), fresh.runs.flat());
-  return {
-    status: isNewModel
-      ? "new model"
-      : isRealChange
-        ? "new pass rate"
-        : "unchanged",
-    isRealChange,
-    numbers,
+  const found = {
+    newModels: newModels(saved.flat(), runs.flat()),
     cases,
+    fresh: runs,
     calls,
     failedCalls,
   };
+  // Without numbers, no case is left to compare.
+  if (isIncomplete || !numbers) {
+    return {
+      ...found,
+      status: "incomplete",
+      isRealChange: false,
+      numbers: null,
+    };
+  }
+  const isRealChange = verdict === "Worse" || verdict === "Better";
+  const { writer, grader } = found.newModels;
+  const status =
+    writer || grader
+      ? "new model"
+      : isRealChange
+        ? "new pass rate"
+        : "unchanged";
+  return { ...found, status, isRealChange, numbers };
+}
+
+/**
+ * Drops the runs of a case if gradings failed and none worked. In a comparison
+ * of two prompts, such runs count as the average of all cases. Here that would
+ * move every such case a little the same way, and look like a real change.
+ */
+function onlyJudged(runs: Run[]): Run[] {
+  const isGraded = runs.some(({ grade }) => grade && grade !== "failed");
+  const isKnown = runs.every((run) => passed(run) !== undefined);
+  return isGraded || isKnown ? runs : [];
 }

@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import {
   type Agreement,
@@ -17,6 +16,7 @@ import {
 import { gradeAnswer } from "./core/grader.ts";
 import { createModelClient, ModelCallError } from "./core/model-client.ts";
 import { runAll } from "./core/run-all.ts";
+import { readText } from "./read-text.ts";
 import { oneLine, shorten, withoutControls } from "./untrusted-text.ts";
 
 export const USAGE =
@@ -137,15 +137,6 @@ function describeFailures(failures: string[], total: number, log: Log): void {
 WARNING: ${failed.length} of ${total} answers could not be graded and ${failed.length === 1 ? "is" : "are"} left out:
 ${failed.join("\n")}`,
     );
-  }
-}
-
-async function readText(file: string): Promise<string> {
-  try {
-    return await readFile(file, "utf8");
-  } catch (error) {
-    const { code } = error as NodeJS.ErrnoException;
-    throw new ConfigError(`${file}: can't be read (${code})`);
   }
 }
 

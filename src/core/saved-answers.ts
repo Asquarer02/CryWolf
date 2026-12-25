@@ -90,21 +90,44 @@ export function parseSavedAnswers(text: string): Run[][] | undefined {
   }
 }
 
-/** Whether a model with a name that isn't among the saved ones wrote or graded. */
-export function hasNewModel(saved: Run[], now: Run[]): boolean {
-  const isNew = (nameOf: (run: Run) => (string | null)[]) => {
-    const known = saved.flatMap(nameOf);
-    // Without a saved grade, there is no grader to mix up.
-    return (
-      known.length > 0 && now.flatMap(nameOf).some((n) => !known.includes(n))
-    );
-  };
-  return (
-    isNew(({ answer }) => [answer.model]) ||
-    isNew(({ grade }) =>
-      grade && grade !== "failed" ? [grade.reply.model] : [],
-    )
+/** The names that came back, each once. A provider may leave the name out. */
+export function modelNames(runs: Run[]): {
+  writers: (string | null)[];
+  graders: (string | null)[];
+} {
+  const writers = runs.map(({ answer }) => answer.model);
+  const graders = runs.flatMap(({ grade }) =>
+    grade && grade !== "failed" ? [grade.reply.model] : [],
   );
+  return { writers: [...new Set(writers)], graders: [...new Set(graders)] };
+}
+
+/** The names of a model that isn't the one it was. */
+export interface NewModel {
+  before: (string | null)[];
+  now: (string | null)[];
+}
+
+/** Which models came back with a name that isn't among the saved ones. */
+export function newModels(
+  saved: Run[],
+  now: Run[],
+): { writer: NewModel | undefined; grader: NewModel | undefined } {
+  const [old, fresh] = [modelNames(saved), modelNames(now)];
+  const compare = (before: (string | null)[], now: (string | null)[]) =>
+    // Without a saved grade, there is no grader to mix up.
+    before.length > 0 && now.some((name) => !before.includes(name))
+      ? { before, now }
+      : undefined;
+  return {
+    writer: compare(old.writers, fresh.writers),
+    grader: compare(old.graders, fresh.graders),
+  };
+}
+
+export function hasNewModel(saved: Run[], now: Run[]): boolean {
+  const { writer, grader } = newModels(saved, now);
+  return writer !== undefined || grader !== undefined;
 }
 
 /** An old case that was run once more. */

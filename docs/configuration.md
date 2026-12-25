@@ -70,6 +70,7 @@ biggest_ok_drop: 10
 | `model.max_tokens` | none     | The longest answer to ask for. Without it, your provider's own limit applies              |
 | `grader`           | none     | The model that answers your [questions](#the-grader). Same three fields as `model`        |
 | `runs`             | 3        | How often each prompt answers each case                                                   |
+| `stop_early`       | false    | Skips the runs that are left once the [result is clear](#stopping-early)                  |
 | `max_calls`        | none     | A check that could need more [model calls](#model-calls) than this stops before the first |
 | `biggest_ok_drop`  | 10       | In points. A real drop this big or bigger fails the check, and a smaller one only warns   |
 | `reuse_answers`    | true     | Whether the old prompt's answers can be [reused from an earlier run](#saved-answers)      |
@@ -201,7 +202,21 @@ Writing the answers takes `cases × runs × 2` model calls. Grading takes up to 
 prompts/commit-message.md needs up to 600 model calls: 300 to write answers and up to 300 to grade them, not counting repeats
 ```
 
-Set `max_calls` in the config to stop a mistake from using up your quota. If a check could need more, it fails before the first call and says why. With several config files, each has its own limit, and one that is over stops them all.
+### Stopping early
+
+With `stop_early: true` and 3 runs, CryWolf looks at the results after each run and stops once the check clearly passes or fails. A big drop then takes about a third of the calls. The log shows a range, and the comment says how many runs were used and why:
+
+```text
+prompts/commit-message.md needs 100 to 600 model calls: 100 to 300 to write answers and up to 300 to grade them, not counting repeats. It stops early if the result is clear
+```
+
+It is off by default, because looking more than once has a price: each look needs stronger evidence, so a small test set gets "Not enough tests" more often. It works best with 100 cases or more. A real drop a little under your limit can also fail the check more often. [How it works](statistics.md#stopping-early) has the numbers.
+
+### Setting a limit
+
+Set `max_calls` in the config to stop a mistake from using up your quota. If a check could need more, even one that may stop early, it fails before the first call and says why. With several config files, each has its own limit, and one that is over stops them all.
+
+The [weekly check](#checking-the-model-every-week) only needs room for one set of answers to start.
 
 The limit also covers the calls to replace saved answers that no longer hold. If it leaves no room for that, they aren't reused, so allow 5 calls more than a check needs without them, or 10 with a grader.
 
@@ -214,6 +229,7 @@ The old prompt is the same for every pull request, so its answers don't have to 
 - **They are reused only for the same** prompt, cases, runs, model and grader, including their addresses and `max_tokens`. A pull request that changes any of these makes its own.
 - **Nothing breaks without them.** GitHub deletes a cache that nobody used for a week. The check then makes the answers itself and keeps them for later pushes to the same pull request. GitHub doesn't let other pull requests read those.
 - **Five old cases are rerun on each check**, once each and picked at random. If they [look different](statistics.md#do-saved-answers-still-hold) from the saved ones, all the old answers are made again.
+- **A check that [stops early](#stopping-early) saves nothing**, because it has only some of the runs. It can still reuse saved answers, and then compares as many old ones as new ones. Pushes to `main` always save every run, so set that up if you use `stop_early`.
 - **Answers with gaps are not saved.** If an answer or a grading [fails](#when-calls-fail) on `main`, CryWolf stops saving that prompt's answers and warns, and the next push tries again.
 - **Only the default branch saves for others.** Pushes to other branches do nothing.
 - **To replace them by hand**, delete the entries that start with `crywolf-answers-` under Actions > Caches, then rerun the workflow on `main`. Do this when comments keep saying that the saved answers looked different. The [weekly check](#checking-the-model-every-week) does it for you once it is sure.
@@ -263,11 +279,13 @@ Give the step the same inputs and `env` as in your other workflow, or it won't f
 
 After an alert, the old saved answers are no longer used, not even where an open pull request had saved the same set for itself. A pull request that also changes the cases or settings has a set of its own under another key, which only the [five reruns](#saved-answers) check. The run makes and saves a new set, so the next one compares with the model as it is now.
 
-- **It needs saved answers.** If there are none, it makes them, and the next run can compare. With `reuse_answers: false` there is nothing to compare, so it only warns.
+- **It needs saved answers.** If there are none, it warns and makes them, and the next run can compare. Prompts with `reuse_answers: false` are left out, because nothing of theirs is saved. If that is all of them, the run warns.
 - **The saved answers stay as they are when nothing changed.** So a model that drifts a little every week is still noticed once the changes add up.
 - **It makes half the calls of a check without saved answers**, and as many again if the model changed. [`max_calls`](#model-calls) covers both. If it leaves no room for the second half, the old answers are dropped, and the next run or push to `main` makes new ones.
-- **Failed calls never raise an alert.** If more than 20% of the fresh answers are missing or ungraded, the run passes with a warning and changes nothing.
+- **Failed calls never raise an alert.** If more than 20% of the fresh answers are missing or ungraded, the run passes with a warning and changes nothing. With fewer, a case without any graded answer is left out.
 - **Trouble with GitHub's cache can hide a change.** If the saved answers can't be read, the run takes them as missing and makes new ones. If an alert can't retire them, the run's page says how to delete them by hand.
+- **It also saves its fresh answers**, in cache entries that start with `crywolf-weekly-`, unless some are missing or ungraded. Nothing is compared with them. They are there so that scores can be followed over time. Like the other [saved answers](#saved-answers), anyone who can open a pull request can read them.
+- **It always uses all your runs**, even with `stop_early: true`.
 - **It only works on the default branch.** In a public repo, GitHub turns schedules off after 60 days without activity.
 
 ## Tokens and response time
@@ -288,8 +306,40 @@ A failed call never counts as a failed answer, so a slow or busy provider rarely
 - **No call takes more than five requests**, counting every kind of repeat.
 - **An answer that still doesn't come is missing**, not failed.
 - **An answer whose grading fails** counts for as much as the graded answers to the same case. If two of three answers were graded and one got a yes, the third counts as half a pass. If none could be graded, it counts for as much as the prompt's graded answers to all cases.
-- **If more than 20% of either prompt's answers are missing or ungraded, the verdict is Incomplete.** The same goes if every grading of a prompt failed. The check passes with a warning and shows no pass rates. CryWolf starts no new calls once more than 20% have failed. [Why 20%?](statistics.md#how-many-answers-can-be-missing)
+- **If more than 20% of either prompt's answers are missing or ungraded, the verdict is Incomplete.** The same goes if every grading of a prompt failed. The check passes with a warning and shows no pass rates. CryWolf starts no new calls once more than 20% have failed. A check that can [stop early](#stopping-early) doesn't stop at a look where over 20% of the answers so far are missing. [Why 20%?](statistics.md#how-many-answers-can-be-missing)
 
 The reruns that check [saved answers](#saved-answers) don't count towards the 20%, because they aren't part of the verdict.
 
 The log gives the reason for each kind of failure.
+
+## If you use Promptfoo
+
+CryWolf can compare two results files from [Promptfoo](https://www.promptfoo.dev), so you don't have to rewrite your tests. Run your tests with the old and the new prompt, then ask for a verdict:
+
+```sh
+promptfoo eval --repeat 3 --no-cache -o old.json
+# Change the prompt, then:
+promptfoo eval --repeat 3 --no-cache -o new.json
+npx github:Asquarer02/CryWolf promptfoo old.json new.json
+```
+
+This needs Node 24. It makes no model calls and needs no key or config. The limit is 10 points, or whatever you give with `--biggest-ok-drop`. The verdicts are the [same five](statistics.md#the-verdict), and the command fails on "Worse", so it can stop a CI job.
+
+- **Use `--no-cache`.** Otherwise Promptfoo can repeat a saved answer instead of asking for a new one.
+- **In CI, set `PROMPTFOO_FAILED_TEST_EXIT_CODE=0`** for the two Promptfoo runs. Otherwise a single failed test stops the job before CryWolf can look.
+- **Use the same `--repeat` for both files.** Repeats of a test count as one case. If one file has fewer results for a test, the rest are missing answers.
+- **A test is the same in both files** if its vars, assertions, threshold, options and own `provider` are. Its description and place don't matter. Tests found in only one file are listed and left out.
+- **Each file needs one prompt and one model.** If your config has several, run one at a time with `--filter-prompts` and `--filter-providers`. Both files must name the same model. If the `providers` in your Promptfoo config changed, such as the temperature, CryWolf warns you. It can't see changes in a file that the config only points to.
+- **Errors are not failed answers.** An answer that never came, or that a grading model couldn't judge, is treated [as in the action](#when-calls-fail). Over 20% of them gives Incomplete.
+
+### Supported versions
+
+CryWolf reads version 3 of Promptfoo's JSON results. We tried it on files from Promptfoo 0.113.0, 0.120.27, 0.121.10, 0.121.11 and 0.123.1 to 0.128.0, all made with stand-ins for the models. Other formats, such as CSV, YAML and JSONL, give an error.
+
+**Use 0.124.0 or later if a model grades your answers.** Older versions write some failed grading calls like a "no", so CryWolf counts them as failed answers, and warns you that it might. Before 0.121.10 that goes for all of them, and after that still for some assertions, such as `factuality`.
+
+Three limits remain in newer versions too:
+
+- Promptfoo doesn't mark errors in `similar`, `context-faithfulness` and `webhook`. CryWolf recognises them by the reason in the file, but not when `similar` has a list of values. Then a failed call counts as a failed answer.
+- The file doesn't say when a test uses `assertScoringFunction`. So CryWolf can't notice that you changed it, and if a grading call also failed, it may count a failed assertion as a failed answer.
+- A `javascript` or `python` assertion that calls a model itself has to handle its own errors.

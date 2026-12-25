@@ -9,20 +9,25 @@ import {
 } from "./model-client.ts";
 import { mean, type RunResult } from "./verdict.ts";
 
-/** One answer. Use `passed` to tell whether it is good. */
-export interface Run {
-  answer: ModelAnswer;
+/** What is known about one answer. Use `passed` to tell whether it is good. */
+export interface Judged {
   /** What the code checks found. */
   problems: string[];
   /**
    * Missing when the case has no questions or a code check failed. "failed" is
    * a grading that didn't work, not a no.
    */
+  grade?: Pick<Grade, "passed"> | "failed";
+}
+
+/** One answer from a model that CryWolf asked. */
+export interface Run extends Judged {
+  answer: ModelAnswer;
   grade?: Grade | "failed";
 }
 
 /** Undefined when the grading failed, so nobody knows. */
-export function passed({ problems, grade }: Run): boolean | undefined {
+export function passed({ problems, grade }: Judged): boolean | undefined {
   if (problems.length > 0) return false;
   if (grade === "failed") return undefined;
   return grade?.passed ?? true;
@@ -35,7 +40,7 @@ export function passed({ problems, grade }: Run): boolean | undefined {
  * rate, because runs that failed a code check always stay in. Undefined when
  * every grading failed, so there is nothing to go by.
  */
-export function runResults(cases: Run[][]): RunResult[][] | undefined {
+export function runResults(cases: Judged[][]): RunResult[][] | undefined {
   const overall = yesShare(cases.flat());
   const results: RunResult[][] = [];
   for (const runs of cases) {
@@ -47,8 +52,27 @@ export function runResults(cases: Run[][]): RunResult[][] | undefined {
   return results;
 }
 
+/** The cases whose pass rate changed, the biggest drops first, then the gains. */
+export function changedCases(
+  old: RunResult[][] | undefined,
+  now: RunResult[][] | undefined,
+): { index: number; change: number }[] {
+  const passShare = (results: RunResult[] | undefined) =>
+    mean((results ?? []).map(Number));
+  return (
+    (now ?? [])
+      .map((results, index) => ({
+        index,
+        change: passShare(results) - passShare(old?.[index]),
+      }))
+      // A case with no answers on one side has no change to show.
+      .filter(({ change }) => Math.abs(change) > 1e-9)
+      .sort((a, b) => a.change - b.change)
+  );
+}
+
 /** Undefined when no run was graded. */
-function yesShare(runs: Run[]): number | undefined {
+function yesShare(runs: Judged[]): number | undefined {
   const grades = runs.flatMap(({ grade }) =>
     grade && grade !== "failed" ? [Number(grade.passed)] : [],
   );

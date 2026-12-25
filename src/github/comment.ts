@@ -1,20 +1,25 @@
-import { passed, type Run, runResults } from "../core/answers.ts";
-import {
-  type ComparedCase,
-  type ComparisonResult,
-  MOST_MISSING_SHARE,
-  type OldAnswers,
+import { changedCases, passed, type Run, runResults } from "../core/answers.ts";
+import type {
+  ComparedCase,
+  ComparisonResult,
+  OldAnswers,
 } from "../core/comparison.ts";
 import type { TestCase } from "../core/config.ts";
+import { planLooks } from "../core/early-stopping.ts";
 import type { Grade } from "../core/grader.ts";
+import { modelNames } from "../core/saved-answers.ts";
 import { compareUsage, type Usage } from "../core/usage.ts";
-import {
-  mean,
-  type RunResult,
-  type Verdict,
-  type VerdictNumbers,
-} from "../core/verdict.ts";
 import { shorten } from "../untrusted-text.ts";
+import {
+  counted,
+  countPassed,
+  detectableDrop,
+  difference,
+  explain,
+  percent,
+  rounded,
+  trustedNumbers,
+} from "../verdict-text.ts";
 import type { PromptSetup } from "./changed-prompts.ts";
 
 /** GitHub refuses comments over 65,536 characters. */
@@ -68,11 +73,6 @@ export function summarise(
   return `${prompt}: ${verdict.verdict}${change}`;
 }
 
-/** With too many answers missing, what is left could look like a real result. */
-function trustedNumbers({ verdict, numbers }: Verdict): VerdictNumbers | null {
-  return verdict === "Incomplete" ? null : numbers;
-}
-
 function renderNoOldPrompt({ config }: PromptSetup): string {
   return `## CryWolf: nothing to compare
 
@@ -98,8 +98,9 @@ function renderResult(
 | --- | --- | --- |
 | Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |
 ${renderUsage(cases)}`,
-      `${renderDifference(numbers, limit)}
-- **Your limit:** ${limit} points`,
+      `- **Difference:** ${difference(numbers, limit)}
+- **Smallest drop this check can detect:** ${detectableDrop(numbers)}
+- **Your limit:** ${limit} points${planLooks(config).length > 1 ? `\n${explainRuns(result, config.runs)}` : ""}`,
     );
   }
   if (failedCalls.length > 0) {
@@ -108,11 +109,11 @@ ${renderUsage(cases)}`,
   parts.push(explainOldAnswers(oldAnswers));
 
   const runs = cases.flatMap((c) => [...c.old, ...c.new]);
-  const { models, graders } = modelNames(runs);
+  const { writers, graders } = modelNames(runs);
   const about = [
     `${cases.length} cases`,
-    `${config.runs} runs each`,
-    ...credit("answers by", models),
+    `${result.runs} ${result.runs === 1 ? "run" : "runs"} each`,
+    ...credit("answers by", writers),
     ...credit("graded by", graders),
   ];
   const end = `<p><sub>${about.join(" · ")}</sub></p>`;
@@ -122,20 +123,21 @@ ${renderUsage(cases)}`,
   return [...parts, end].join("\n\n");
 }
 
-/** `limit` only decides how many decimals are shown. */
-export function renderDifference(
-  { change, interval, smallestDetectableDrop }: VerdictNumbers,
-  limit: number,
+/** How many runs a check that can stop early used, and why. */
+function explainRuns(
+  { runs, verdict }: ComparisonResult,
+  most: number,
 ): string {
-  const [difference, low, high] = [change, interval.low, interval.high].map(
-    (value) => signed(value, limit),
-  );
-  return `- **Difference:** ${difference} points (95% interval: ${low} to ${high})
-- **Smallest drop this check can detect:** ${
-    smallestDetectableDrop === null
-      ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed"
-      : `${rounded(smallestDetectableDrop)} points`
-  }`;
+  if (runs === most) {
+    return `- **Runs:** used all ${most}, because the result was not clear sooner`;
+  }
+  const why =
+    verdict.verdict === "Worse"
+      ? "the drop was already clear"
+      : verdict.verdict === "Better"
+        ? "the gain was already clear"
+        : "a drop as big as your limit was already unlikely";
+  return `- **Runs:** stopped after ${runs} of ${most}, because ${why}`;
 }
 
 export function renderFailedCalls(failed: number, calls: number): string {
@@ -167,50 +169,11 @@ function renderUsage(cases: ComparedCase[]): string {
   ].join("\n");
 }
 
-/** The model names that came back with the answers and the gradings. */
-export function modelNames(runs: Run[]): {
-  models: Set<string | null>;
-  graders: Set<string | null>;
-} {
-  return {
-    models: new Set(runs.map((run) => run.answer.model)),
-    graders: new Set(
-      runs.flatMap((run) => {
-        const grade = gradeOf(run);
-        return grade ? [grade.reply.model] : [];
-      }),
-    ),
-  };
-}
-
 /** Names the models as the provider returned them. It may return no name. */
-function credit(what: string, models: Set<string | null>): string[] {
-  return [...models].flatMap((model) =>
+function credit(what: string, models: (string | null)[]): string[] {
+  return models.flatMap((model) =>
     model === null ? [] : [`${what} ${code(model)}`],
   );
-}
-
-function explain({ verdict, check, numbers }: Verdict, limit: number): string {
-  const yourLimit = `your limit of ${limit} points`;
-  switch (verdict) {
-    case "Worse":
-      return `the drop is unlikely to be chance, and it is at or over ${yourLimit}.`;
-    case "Better":
-      return "the gain is unlikely to be chance.";
-    case "No meaningful drop": {
-      if (check === "pass")
-        return `any drop is likely smaller than ${yourLimit}.`;
-      const real = `the drop is real, but within ${yourLimit}.`;
-      const low = numbers?.interval.low ?? 0;
-      return low < -limit
-        ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low, limit)} points.`
-        : real;
-    }
-    case "Not enough tests":
-      return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
-    case "Incomplete":
-      return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
-  }
 }
 
 function explainOldAnswers(answers: OldAnswers): string {
@@ -234,10 +197,6 @@ function explainOldAnswers(answers: OldAnswers): string {
   }
 }
 
-function counted(count: number, what: string): string {
-  return `${count} ${what}${count === 1 ? "" : "s"}`;
-}
-
 /** What the two sets of answers are called. */
 interface Labels {
   old: string;
@@ -250,19 +209,21 @@ export function renderChangedCases(
   space: number,
   labels: Labels = { old: "Old prompt", new: "New prompt" },
 ): string {
-  const old = runResults(cases.map((c) => c.old));
-  const now = runResults(cases.map((c) => c.new));
-  const passShare = (results: RunResult[] | undefined) =>
-    mean((results ?? []).map(Number));
-  const changed = cases
-    .map((compared, index) => ({
-      ...compared,
-      name: `Case ${index + 1}${compared.testCase.name ? `: ${compared.testCase.name}` : ""}`,
-      change: passShare(now?.[index]) - passShare(old?.[index]),
-    }))
-    // A case with no answers on one side has no change to show.
-    .filter(({ change }) => Math.abs(change) > 1e-9)
-    .sort((a, b) => a.change - b.change);
+  const changed = changedCases(
+    runResults(cases.map((c) => c.old)),
+    runResults(cases.map((c) => c.new)),
+  ).flatMap(({ index, change }) => {
+    const compared = cases[index];
+    if (!compared) return [];
+    const { name } = compared.testCase;
+    return [
+      {
+        ...compared,
+        name: `Case ${index + 1}${name ? `: ${name}` : ""}`,
+        change,
+      },
+    ];
+  });
   if (changed.length === 0) return "No case changed.";
 
   const title = `### ${changed.length} of ${cases.length} cases changed`;
@@ -290,7 +251,7 @@ function renderCase(
   labels: Labels,
 ): string {
   const dropped = compared.change < 0;
-  return `<details><summary>${code(compared.name)} passed ${count(compared.old)} before, ${count(compared.new)} now</summary>
+  return `<details><summary>${code(compared.name)} passed ${countPassed(compared.old)} before, ${countPassed(compared.new)} now</summary>
 
 ${renderFailedQuestions(compared)}
 
@@ -361,12 +322,6 @@ function renderAnswer(
 <pre>${escapeText(shorten(run.answer.text, LONGEST_ANSWER))}</pre>`;
 }
 
-function count(runs: Run[]): string {
-  const ungraded = runs.filter((run) => run.grade === "failed").length;
-  const note = ungraded > 0 ? ` (${ungraded} could not be graded)` : "";
-  return `${runs.filter(passed).length} of ${runs.length}${note}`;
-}
-
 /** A short piece of untrusted text on one line. GitHub makes no links inside `<code>`. */
 export function code(text: string): string {
   const line = text.replaceAll(/\s+/g, " ");
@@ -383,28 +338,4 @@ function escapeText(text: string): string {
       // An invisible space after the @ keeps it from notifying anyone.
       .replaceAll("@", "@\u200b")
   );
-}
-
-export function percent(value: number): string {
-  return `${rounded(value)}%`;
-}
-
-/** Adds decimals to a change that would otherwise look equal to the limit. */
-function signed(value: number, limit: number): string {
-  const size = Math.abs(value);
-  let digits = 1;
-  while (
-    digits < 6 &&
-    size !== limit &&
-    rounded(size, digits) === rounded(limit, digits)
-  ) {
-    digits += 1;
-  }
-  const text = rounded(size, digits);
-  if (text === "0") return text;
-  return `${value < 0 ? "−" : "+"}${text}`;
-}
-
-function rounded(value: number, digits = 1): string {
-  return String(Number(value.toFixed(digits)));
 }

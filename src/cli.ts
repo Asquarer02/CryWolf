@@ -1,13 +1,25 @@
 #!/usr/bin/env node
-import { reportOnGrader, USAGE } from "./grader-report.ts";
+import { USAGE as GRADER_USAGE, reportOnGrader } from "./grader-report.ts";
+import {
+  judgePromptfoo,
+  USAGE as PROMPTFOO_USAGE,
+} from "./promptfoo-verdict.ts";
 
 const [command, ...args] = process.argv.slice(2);
 
 async function run(): Promise<void> {
-  if (command !== "grader-report") {
-    throw new Error(`Usage: ${USAGE}`);
+  switch (command) {
+    case "grader-report":
+      return reportOnGrader(args, process.env, console.log);
+    case "promptfoo":
+      // Fails a CI step in the same cases as the action.
+      if ((await judgePromptfoo(args, console.log)) === "fail") {
+        process.exitCode = 1;
+      }
+      return;
+    default:
+      throw new Error(`Usage: ${GRADER_USAGE}\n       ${PROMPTFOO_USAGE}`);
   }
-  await reportOnGrader(args, process.env, console.log);
 }
 
 run().catch((error) => {

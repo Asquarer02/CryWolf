@@ -213,6 +213,11 @@ async function checkModels(action: Action): Promise<void> {
 
   const outcomes: ModelOutcome[] = [];
   for (const { each, saved } of loaded) {
+    if (!saved) {
+      runner.warning(
+        `${each.setup.config.prompt}: no saved answers were found, so this run can't tell whether the model has changed. That is normal the first time and after a change to the prompt, cases or settings.`,
+      );
+    }
     outcomes.push(
       saved
         ? await checkOneModel(each, saved, runner)
@@ -248,11 +253,7 @@ async function checkOneModel(
   );
   const check = await checkModel(setup.prompt, setup, models, saved);
   logFailedCalls(runner, check.failedCalls);
-  await saveIfComplete(
-    store.saveWeekly,
-    check.cases.map((c) => c.new),
-    config,
-  );
+  await saveIfComplete(store.saveWeekly, check.fresh, config);
 
   const summary = oneLine(summariseModelCheck(config.prompt, check));
   if (check.status === "incomplete") runner.warning(summary);
@@ -368,7 +369,13 @@ async function prepareComparison(
   const more = oldAnswers.reuse
     ? `. If the saved answers no longer hold, add ${describeCalls(oldAnswers.toReplace)}`
     : "";
-  action.runner.info(`${config.prompt} needs ${describeCalls(calls)}${more}`);
+  const early =
+    calls.fewestToWrite < calls.toWrite
+      ? ". It stops early if the result is clear"
+      : "";
+  action.runner.info(
+    `${config.prompt} needs ${describeCalls(calls)}${more}${early}`,
+  );
   return () =>
     comparePrompts({ config, cases, oldPrompt, newPrompt }, models, oldAnswers);
 }
@@ -428,10 +435,19 @@ function prepare(
   };
 }
 
-function describeCalls({ toWrite, toGrade }: PlannedCalls): string {
-  return toGrade === 0
-    ? `${toWrite} model calls to write answers, not counting repeats`
-    : `up to ${toWrite + toGrade} model calls: ${toWrite} to write answers and up to ${toGrade} to grade them, not counting repeats`;
+function describeCalls({
+  toWrite,
+  fewestToWrite,
+  toGrade,
+}: PlannedCalls): string {
+  const canStop = fewestToWrite < toWrite;
+  const writing = canStop ? `${fewestToWrite} to ${toWrite}` : `${toWrite}`;
+  const most = toWrite + toGrade;
+  const calls =
+    toGrade === 0
+      ? `${writing} model calls to write answers`
+      : `${canStop ? `${fewestToWrite} to` : "up to"} ${most} model calls: ${writing} to write answers and up to ${toGrade} to grade them`;
+  return `${calls}, not counting repeats`;
 }
 
 /** Undefined when no case has a question. Then its key isn't needed either. */

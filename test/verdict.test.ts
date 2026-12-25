@@ -200,3 +200,39 @@ test("a case with no results on one side is left out of the comparison", () => {
     numbers: null,
   });
 });
+
+test("with three looks, a change is only real at a third of 5%", () => {
+  // Six cases going the same way has a chance of 2 in 2^6, or 3.1%. Seven have
+  // 2 in 2^7, or 1.6%, which is just under 1.67%.
+  const six = decideVerdict(cases(6, broke), { biggestOkDrop: 10, looks: 3 });
+  const seven = decideVerdict(cases(7, broke), { biggestOkDrop: 10, looks: 3 });
+
+  expect(six.verdict).toBe("Not enough tests");
+  expect(seven.verdict).toBe("Worse");
+});
+
+test("with three looks, the interval is wide enough to hold for all of them", () => {
+  // One look puts the ends at -50 and 50, as worked out above. A third of 2.5%
+  // of the 2^7 subsets is 1, the empty one, so the lowest average is the bound.
+  const result = decideVerdict(cases(6, unchanged), {
+    biggestOkDrop: 10,
+    looks: 3,
+  });
+
+  expect(result.numbers?.interval).toEqual({ low: -100, high: 100 });
+});
+
+test("with three looks, a drop takes seven cases to detect", () => {
+  // With exactly seven, all must break: q^7 = 0.8 gives q = 96.86%.
+  const six = decideVerdict(cases(6, unchanged), {
+    biggestOkDrop: 10,
+    looks: 3,
+  });
+  const seven = decideVerdict(cases(7, unchanged), {
+    biggestOkDrop: 10,
+    looks: 3,
+  });
+
+  expect(six.numbers?.smallestDetectableDrop).toBeNull();
+  expect(seven.numbers?.smallestDetectableDrop).toBeCloseTo(96.86, 2);
+});

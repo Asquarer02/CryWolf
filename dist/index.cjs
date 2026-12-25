@@ -11260,11 +11260,11 @@ var require_pluralizer = __commonJS({
         this.singular = singular;
         this.plural = plural;
       }
-      pluralize(count2) {
-        const one = count2 === 1;
+      pluralize(count) {
+        const one = count === 1;
         const keys = one ? singulars : plurals;
         const noun = one ? this.singular : this.plural;
-        return { ...keys, count: count2, noun };
+        return { ...keys, count, noun };
       }
     };
   }
@@ -18704,15 +18704,15 @@ ${value}`;
           pos = 0;
         }
       }
-      discardLeadingBytes(count2) {
-        while (count2 > 0 && this.lineChunkIndex < this.chunks.length) {
+      discardLeadingBytes(count) {
+        while (count > 0 && this.lineChunkIndex < this.chunks.length) {
           const chunk = this.chunks[this.lineChunkIndex];
           const remaining = chunk.length - this.linePos;
-          if (count2 < remaining) {
-            this.linePos += count2;
-            count2 = 0;
+          if (count < remaining) {
+            this.linePos += count;
+            count = 0;
           } else {
-            count2 -= remaining;
+            count -= remaining;
             this.lineChunkIndex++;
             this.linePos = 0;
           }
@@ -28356,8 +28356,8 @@ var require_Node = __commonJS({
         };
         const res = toJS.toJS(this, "", ctx);
         if (typeof onAnchor === "function")
-          for (const { count: count2, res: res2 } of ctx.anchors.values())
-            onAnchor(res2, count2);
+          for (const { count, res: res2 } of ctx.anchors.values())
+            onAnchor(res2, count);
         return typeof reviver === "function" ? applyReviver.applyReviver(reviver, { "": res }, "", res) : res;
       }
     };
@@ -28465,13 +28465,13 @@ var require_Alias = __commonJS({
         const anchor2 = anchors2 && source && anchors2.get(source);
         return anchor2 ? anchor2.count * anchor2.aliasCount : 0;
       } else if (identity.isCollection(node2)) {
-        let count2 = 0;
+        let count = 0;
         for (const item of node2.items) {
           const c = getAliasCount(doc, item, anchors2);
-          if (c > count2)
-            count2 = c;
+          if (c > count)
+            count = c;
         }
-        return count2;
+        return count;
       } else if (identity.isPair(node2)) {
         const kc = getAliasCount(doc, node2.key, anchors2);
         const vc = getAliasCount(doc, node2.value, anchors2);
@@ -31424,8 +31424,8 @@ var require_Document = __commonJS({
         };
         const res = toJS.toJS(this.contents, jsonArg ?? "", ctx);
         if (typeof onAnchor === "function")
-          for (const { count: count2, res: res2 } of ctx.anchors.values())
-            onAnchor(res2, count2);
+          for (const { count, res: res2 } of ctx.anchors.values())
+            onAnchor(res2, count);
         return typeof reviver === "function" ? applyReviver.applyReviver(reviver, { "": res }, "", res) : res;
       }
       /**
@@ -31502,12 +31502,12 @@ var require_errors2 = __commonJS({
         lineStr = prev + lineStr;
       }
       if (/[^ ]/.test(lineStr)) {
-        let count2 = 1;
+        let count = 1;
         const end = error3.linePos[1];
         if (end?.line === line && end.col > col) {
-          count2 = Math.max(1, Math.min(end.col - col, 80 - ci));
+          count = Math.max(1, Math.min(end.col - col, 80 - ci));
         }
-        const pointer = " ".repeat(ci) + "^".repeat(count2);
+        const pointer = " ".repeat(ci) + "^".repeat(count);
         error3.message += `:
 
 ${lineStr}
@@ -46247,9 +46247,9 @@ function validateAmpersand(xmlData, i) {
     i++;
     return validateNumberAmpersand(xmlData, i);
   }
-  let count2 = 0;
-  for (; i < xmlData.length; i++, count2++) {
-    if (xmlData[i].match(/\w/) && count2 < 20)
+  let count = 0;
+  for (; i < xmlData.length; i++, count++) {
+    if (xmlData[i].match(/\w/) && count < 20)
       continue;
     if (xmlData[i] === ";")
       break;
@@ -70659,13 +70659,13 @@ var RetriableReadableStream = class extends import_node_stream3.Readable {
    * @param count - How much data in original data source to read
    * @param options -
    */
-  constructor(source, getter, offset, count2, options = {}) {
+  constructor(source, getter, offset, count, options = {}) {
     super({ highWaterMark: options.highWaterMark });
     this.getter = getter;
     this.source = source;
     this.start = offset;
     this.offset = offset;
-    this.end = offset + count2 - 1;
+    this.end = offset + count - 1;
     this.maxRetryRequests = options.maxRetryRequests && options.maxRetryRequests >= 0 ? options.maxRetryRequests : 0;
     this.onProgress = options.onProgress;
     this.options = options;
@@ -71184,9 +71184,9 @@ var BlobDownloadResponse = class {
    * @param count -
    * @param options -
    */
-  constructor(originalResponse2, getter, offset, count2, options = {}) {
+  constructor(originalResponse2, getter, offset, count, options = {}) {
     this.originalResponse = originalResponse2;
-    this.blobDownloadStream = new RetriableReadableStream(this.originalResponse.readableStreamBody, getter, offset, count2, options);
+    this.blobDownloadStream = new RetriableReadableStream(this.originalResponse.readableStreamBody, getter, offset, count, options);
   }
 };
 
@@ -71313,12 +71313,12 @@ var AvroParser = class _AvroParser {
   }
   static async readArray(stream2, readItemMethod, options = {}) {
     const items = [];
-    for (let count2 = await _AvroParser.readLong(stream2, options); count2 !== 0; count2 = await _AvroParser.readLong(stream2, options)) {
-      if (count2 < 0) {
+    for (let count = await _AvroParser.readLong(stream2, options); count !== 0; count = await _AvroParser.readLong(stream2, options)) {
+      if (count < 0) {
         await _AvroParser.readLong(stream2, options);
-        count2 = -count2;
+        count = -count;
       }
-      while (count2--) {
+      while (count--) {
         const item = await readItemMethod(stream2, options);
         items.push(item);
       }
@@ -72782,11 +72782,11 @@ var import_node_fs = __toESM(require("node:fs"), 1);
 var import_node_util4 = __toESM(require("node:util"), 1);
 async function streamToBuffer(stream2, buffer3, offset, end, encoding) {
   let pos = 0;
-  const count2 = end - offset;
+  const count = end - offset;
   return new Promise((resolve3, reject) => {
     const timeout = setTimeout(() => reject(new Error(`The operation cannot be completed in timeout.`)), REQUEST_TIMEOUT);
     stream2.on("readable", () => {
-      if (pos >= count2) {
+      if (pos >= count) {
         clearTimeout(timeout);
         resolve3();
         return;
@@ -72798,14 +72798,14 @@ async function streamToBuffer(stream2, buffer3, offset, end, encoding) {
       if (typeof chunk === "string") {
         chunk = Buffer.from(chunk, encoding);
       }
-      const chunkLength = pos + chunk.length > count2 ? count2 - pos : chunk.length;
+      const chunkLength = pos + chunk.length > count ? count - pos : chunk.length;
       buffer3.fill(chunk.slice(0, chunkLength), offset + pos, offset + pos + chunkLength);
       pos += chunkLength;
     });
     stream2.on("end", () => {
       clearTimeout(timeout);
-      if (pos < count2) {
-        reject(new Error(`Stream drains before getting enough data needed. Data read: ${pos}, data need: ${count2}`));
+      if (pos < count) {
+        reject(new Error(`Stream drains before getting enough data needed. Data read: ${pos}, data need: ${count}`));
       }
       resolve3();
     });
@@ -73022,7 +73022,7 @@ var BlobClient = class _BlobClient extends StorageClient2 {
    * }
    * ```
    */
-  async download(offset = 0, count2, options = {}) {
+  async download(offset = 0, count, options = {}) {
     options.conditions = options.conditions || {};
     options.conditions = options.conditions || {};
     ensureCpkIfSpecified(options.customerProvidedKey, this.isHttps);
@@ -73038,7 +73038,7 @@ var BlobClient = class _BlobClient extends StorageClient2 {
           onDownloadProgress: isNodeLike2 ? void 0 : options.onProgress
           // for Node.js, progress is reported by RetriableReadableStream
         },
-        range: offset === 0 && !count2 ? void 0 : rangeToString({ offset, count: count2 }),
+        range: offset === 0 && !count ? void 0 : rangeToString({ offset, count }),
         rangeGetContentMD5: options.rangeGetContentMD5,
         rangeGetContentCRC64: options.rangeGetContentCrc64,
         snapshot: options.snapshot,
@@ -73548,15 +73548,15 @@ var BlobClient = class _BlobClient extends StorageClient2 {
   async downloadToBuffer(param1, param2, param3, param4 = {}) {
     let buffer3;
     let offset = 0;
-    let count2 = 0;
+    let count = 0;
     let options = param4;
     if (param1 instanceof Buffer) {
       buffer3 = param1;
       offset = param2 || 0;
-      count2 = typeof param3 === "number" ? param3 : 0;
+      count = typeof param3 === "number" ? param3 : 0;
     } else {
       offset = typeof param1 === "number" ? param1 : 0;
-      count2 = typeof param2 === "number" ? param2 : 0;
+      count = typeof param2 === "number" ? param2 : 0;
       options = param3 || {};
     }
     let blockSize = options.blockSize ?? 0;
@@ -73569,38 +73569,38 @@ var BlobClient = class _BlobClient extends StorageClient2 {
     if (offset < 0) {
       throw new RangeError("offset option must be >= 0");
     }
-    if (count2 && count2 <= 0) {
+    if (count && count <= 0) {
       throw new RangeError("count option must be greater than 0");
     }
     if (!options.conditions) {
       options.conditions = {};
     }
     return tracingClient.withSpan("BlobClient-downloadToBuffer", options, async (updatedOptions) => {
-      if (!count2) {
+      if (!count) {
         const response = await this.getProperties({
           ...options,
           tracingOptions: updatedOptions.tracingOptions
         });
-        count2 = response.contentLength - offset;
-        if (count2 < 0) {
+        count = response.contentLength - offset;
+        if (count < 0) {
           throw new RangeError(`offset ${offset} shouldn't be larger than blob size ${response.contentLength}`);
         }
       }
       if (!buffer3) {
         try {
-          buffer3 = Buffer.alloc(count2);
+          buffer3 = Buffer.alloc(count);
         } catch (error3) {
-          throw new Error(`Unable to allocate the buffer of size: ${count2}(in bytes). Please try passing your own buffer to the "downloadToBuffer" method or try using other methods like "download" or "downloadToFile".	 ${error3.message}`);
+          throw new Error(`Unable to allocate the buffer of size: ${count}(in bytes). Please try passing your own buffer to the "downloadToBuffer" method or try using other methods like "download" or "downloadToFile".	 ${error3.message}`);
         }
       }
-      if (buffer3.length < count2) {
-        throw new RangeError(`The buffer's size should be equal to or larger than the request count of bytes: ${count2}`);
+      if (buffer3.length < count) {
+        throw new RangeError(`The buffer's size should be equal to or larger than the request count of bytes: ${count}`);
       }
       let transferProgress = 0;
       const batch = new Batch(options.concurrency);
-      for (let off = offset; off < offset + count2; off = off + blockSize) {
+      for (let off = offset; off < offset + count; off = off + blockSize) {
         batch.addOperation(async () => {
-          let chunkEnd = offset + count2;
+          let chunkEnd = offset + count;
           if (off + blockSize < chunkEnd) {
             chunkEnd = off + blockSize;
           }
@@ -73639,9 +73639,9 @@ var BlobClient = class _BlobClient extends StorageClient2 {
    *                                                 content is already read and written into a local file
    *                                                 at the specified path.
    */
-  async downloadToFile(filePath, offset = 0, count2, options = {}) {
+  async downloadToFile(filePath, offset = 0, count, options = {}) {
     return tracingClient.withSpan("BlobClient-downloadToFile", options, async (updatedOptions) => {
-      const response = await this.download(offset, count2, {
+      const response = await this.download(offset, count, {
         ...options,
         tracingOptions: updatedOptions.tracingOptions
       });
@@ -74109,14 +74109,14 @@ var AppendBlobClient = class _AppendBlobClient extends BlobClient {
    * @param count - Number of bytes to be appended as a block
    * @param options -
    */
-  async appendBlockFromURL(sourceURL, sourceOffset, count2, options = {}) {
+  async appendBlockFromURL(sourceURL, sourceOffset, count, options = {}) {
     options.conditions = options.conditions || {};
     options.sourceConditions = options.sourceConditions || {};
     ensureCpkIfSpecified(options.customerProvidedKey, this.isHttps);
     return tracingClient.withSpan("AppendBlobClient-appendBlockFromURL", options, async (updatedOptions) => {
       return assertResponse(await this.appendBlobContext.appendBlockFromUrl(sourceURL, 0, {
         abortSignal: options.abortSignal,
-        sourceRange: rangeToString({ offset: sourceOffset, count: count2 }),
+        sourceRange: rangeToString({ offset: sourceOffset, count }),
         sourceContentMD5: options.sourceContentMD5,
         sourceContentCrc64: options.sourceContentCrc64,
         leaseAccessConditions: options.conditions,
@@ -74448,7 +74448,7 @@ var BlockBlobClient = class _BlockBlobClient extends BlobClient {
    * @param options - Options to the Block Blob Stage Block From URL operation.
    * @returns Response data for the Block Blob Stage Block From URL operation.
    */
-  async stageBlockFromURL(blockId2, sourceURL, offset = 0, count2, options = {}) {
+  async stageBlockFromURL(blockId2, sourceURL, offset = 0, count, options = {}) {
     ensureCpkIfSpecified(options.customerProvidedKey, this.isHttps);
     return tracingClient.withSpan("BlockBlobClient-stageBlockFromURL", options, async (updatedOptions) => {
       return assertResponse(await this.blockBlobContext.stageBlockFromURL(blockId2, 0, sourceURL, {
@@ -74456,7 +74456,7 @@ var BlockBlobClient = class _BlockBlobClient extends BlobClient {
         leaseAccessConditions: options.conditions,
         sourceContentMD5: options.sourceContentMD5,
         sourceContentCrc64: options.sourceContentCrc64,
-        sourceRange: offset === 0 && !count2 ? void 0 : rangeToString({ offset, count: count2 }),
+        sourceRange: offset === 0 && !count ? void 0 : rangeToString({ offset, count }),
         cpkInfo: options.customerProvidedKey,
         encryptionScope: options.encryptionScope,
         copySourceAuthorization: httpAuthorizationToString(options.sourceAuthorization),
@@ -74685,10 +74685,10 @@ var BlockBlobClient = class _BlockBlobClient extends BlobClient {
   async uploadFile(filePath, options = {}) {
     return tracingClient.withSpan("BlockBlobClient-uploadFile", options, async (updatedOptions) => {
       const size = (await fsStat(filePath)).size;
-      return this.uploadSeekableInternal((offset, count2) => {
+      return this.uploadSeekableInternal((offset, count) => {
         return () => fsCreateReadStream(filePath, {
           autoClose: true,
-          end: count2 ? offset + count2 - 1 : Infinity,
+          end: count ? offset + count - 1 : Infinity,
           start: offset
         });
       }, size, {
@@ -74895,11 +74895,11 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param options - Options to the Page Blob Upload Pages operation.
    * @returns Response data for the Page Blob Upload Pages operation.
    */
-  async uploadPages(body2, offset, count2, options = {}) {
+  async uploadPages(body2, offset, count, options = {}) {
     options.conditions = options.conditions || {};
     ensureCpkIfSpecified(options.customerProvidedKey, this.isHttps);
     return tracingClient.withSpan("PageBlobClient-uploadPages", options, async (updatedOptions) => {
-      return assertResponse(await this.pageBlobContext.uploadPages(count2, body2, {
+      return assertResponse(await this.pageBlobContext.uploadPages(count, body2, {
         abortSignal: options.abortSignal,
         leaseAccessConditions: options.conditions,
         modifiedAccessConditions: {
@@ -74909,7 +74909,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
         requestOptions: {
           onUploadProgress: options.onProgress
         },
-        range: rangeToString({ offset, count: count2 }),
+        range: rangeToString({ offset, count }),
         sequenceNumberAccessConditions: options.conditions,
         transactionalContentMD5: options.transactionalContentMD5,
         transactionalContentCrc64: options.transactionalContentCrc64,
@@ -74930,12 +74930,12 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param count - Number of bytes to be uploaded from source page blob
    * @param options -
    */
-  async uploadPagesFromURL(sourceURL, sourceOffset, destOffset, count2, options = {}) {
+  async uploadPagesFromURL(sourceURL, sourceOffset, destOffset, count, options = {}) {
     options.conditions = options.conditions || {};
     options.sourceConditions = options.sourceConditions || {};
     ensureCpkIfSpecified(options.customerProvidedKey, this.isHttps);
     return tracingClient.withSpan("PageBlobClient-uploadPagesFromURL", options, async (updatedOptions) => {
-      return assertResponse(await this.pageBlobContext.uploadPagesFromURL(sourceURL, rangeToString({ offset: sourceOffset, count: count2 }), 0, rangeToString({ offset: destOffset, count: count2 }), {
+      return assertResponse(await this.pageBlobContext.uploadPagesFromURL(sourceURL, rangeToString({ offset: sourceOffset, count }), 0, rangeToString({ offset: destOffset, count }), {
         abortSignal: options.abortSignal,
         sourceContentMD5: options.sourceContentMD5,
         sourceContentCrc64: options.sourceContentCrc64,
@@ -74968,7 +74968,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param options - Options to the Page Blob Clear Pages operation.
    * @returns Response data for the Page Blob Clear Pages operation.
    */
-  async clearPages(offset = 0, count2, options = {}) {
+  async clearPages(offset = 0, count, options = {}) {
     options.conditions = options.conditions || {};
     return tracingClient.withSpan("PageBlobClient-clearPages", options, async (updatedOptions) => {
       return assertResponse(await this.pageBlobContext.clearPages(0, {
@@ -74978,7 +74978,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
           ...options.conditions,
           ifTags: options.conditions?.tagConditions
         },
-        range: rangeToString({ offset, count: count2 }),
+        range: rangeToString({ offset, count }),
         sequenceNumberAccessConditions: options.conditions,
         cpkInfo: options.customerProvidedKey,
         encryptionScope: options.encryptionScope,
@@ -74995,7 +74995,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param options - Options to the Page Blob Get Ranges operation.
    * @returns Response data for the Page Blob Get Ranges operation.
    */
-  async getPageRanges(offset = 0, count2, options = {}) {
+  async getPageRanges(offset = 0, count, options = {}) {
     options.conditions = options.conditions || {};
     return tracingClient.withSpan("PageBlobClient-getPageRanges", options, async (updatedOptions) => {
       const response = assertResponse(await this.pageBlobContext.getPageRanges({
@@ -75005,7 +75005,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
           ...options.conditions,
           ifTags: options.conditions?.tagConditions
         },
-        range: rangeToString({ offset, count: count2 }),
+        range: rangeToString({ offset, count }),
         tracingOptions: updatedOptions.tracingOptions
       }));
       return rangeResponseFromModel(response);
@@ -75023,7 +75023,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param marker - A string value that identifies the portion of the list to be returned with the next list operation.
    * @param options - Options to PageBlob Get Page Ranges Segment operation.
    */
-  async listPageRangesSegment(offset = 0, count2, marker2, options = {}) {
+  async listPageRangesSegment(offset = 0, count, marker2, options = {}) {
     return tracingClient.withSpan("PageBlobClient-getPageRangesSegment", options, async (updatedOptions) => {
       return assertResponse(await this.pageBlobContext.getPageRanges({
         abortSignal: options.abortSignal,
@@ -75032,7 +75032,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
           ...options.conditions,
           ifTags: options.conditions?.tagConditions
         },
-        range: rangeToString({ offset, count: count2 }),
+        range: rangeToString({ offset, count }),
         marker: marker2,
         maxPageSize: options.maxPageSize,
         tracingOptions: updatedOptions.tracingOptions
@@ -75053,11 +75053,11 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    *                          items. The marker value is opaque to the client.
    * @param options - Options to List Page Ranges operation.
    */
-  async *listPageRangeItemSegments(offset = 0, count2, marker2, options = {}) {
+  async *listPageRangeItemSegments(offset = 0, count, marker2, options = {}) {
     let getPageRangeItemSegmentsResponse;
     if (!!marker2 || marker2 === void 0) {
       do {
-        getPageRangeItemSegmentsResponse = await this.listPageRangesSegment(offset, count2, marker2, options);
+        getPageRangeItemSegmentsResponse = await this.listPageRangesSegment(offset, count, marker2, options);
         marker2 = getPageRangeItemSegmentsResponse.continuationToken;
         yield await getPageRangeItemSegmentsResponse;
       } while (marker2);
@@ -75070,9 +75070,9 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param count - Number of bytes to get.
    * @param options - Options to List Page Ranges operation.
    */
-  async *listPageRangeItems(offset = 0, count2, options = {}) {
+  async *listPageRangeItems(offset = 0, count, options = {}) {
     let marker2;
-    for await (const getPageRangesSegment of this.listPageRangeItemSegments(offset, count2, marker2, options)) {
+    for await (const getPageRangesSegment of this.listPageRangeItemSegments(offset, count, marker2, options)) {
       yield* ExtractPageRangeInfoItems(getPageRangesSegment);
     }
   }
@@ -75148,9 +75148,9 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param options - Options to the Page Blob Get Ranges operation.
    * @returns An asyncIterableIterator that supports paging.
    */
-  listPageRanges(offset = 0, count2, options = {}) {
+  listPageRanges(offset = 0, count, options = {}) {
     options.conditions = options.conditions || {};
-    const iter = this.listPageRangeItems(offset, count2, options);
+    const iter = this.listPageRangeItems(offset, count, options);
     return {
       /**
        * The next method, part of the iteration protocol
@@ -75168,7 +75168,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
        * Return an AsyncIterableIterator that works a page at a time
        */
       byPage: (settings = {}) => {
-        return this.listPageRangeItemSegments(offset, count2, settings.continuationToken, {
+        return this.listPageRangeItemSegments(offset, count, settings.continuationToken, {
           maxPageSize: settings.maxPageSize,
           ...options
         });
@@ -75185,7 +75185,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param options - Options to the Page Blob Get Page Ranges Diff operation.
    * @returns Response data for the Page Blob Get Page Range Diff operation.
    */
-  async getPageRangesDiff(offset, count2, prevSnapshot, options = {}) {
+  async getPageRangesDiff(offset, count, prevSnapshot, options = {}) {
     options.conditions = options.conditions || {};
     return tracingClient.withSpan("PageBlobClient-getPageRangesDiff", options, async (updatedOptions) => {
       const result = assertResponse(await this.pageBlobContext.getPageRangesDiff({
@@ -75196,7 +75196,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
           ifTags: options.conditions?.tagConditions
         },
         prevsnapshot: prevSnapshot,
-        range: rangeToString({ offset, count: count2 }),
+        range: rangeToString({ offset, count }),
         tracingOptions: updatedOptions.tracingOptions
       }));
       return rangeResponseFromModel(result);
@@ -75216,7 +75216,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param marker - A string value that identifies the portion of the get to be returned with the next get operation.
    * @param options - Options to the Page Blob Get Page Ranges Diff operation.
    */
-  async listPageRangesDiffSegment(offset, count2, prevSnapshotOrUrl, marker2, options = {}) {
+  async listPageRangesDiffSegment(offset, count, prevSnapshotOrUrl, marker2, options = {}) {
     return tracingClient.withSpan("PageBlobClient-getPageRangesDiffSegment", options, async (updatedOptions) => {
       return assertResponse(await this.pageBlobContext.getPageRangesDiff({
         abortSignal: options?.abortSignal,
@@ -75228,7 +75228,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
         prevsnapshot: prevSnapshotOrUrl,
         range: rangeToString({
           offset,
-          count: count2
+          count
         }),
         marker: marker2,
         maxPageSize: options?.maxPageSize,
@@ -75252,11 +75252,11 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    *                          items. The marker value is opaque to the client.
    * @param options - Options to the Page Blob Get Page Ranges Diff operation.
    */
-  async *listPageRangeDiffItemSegments(offset, count2, prevSnapshotOrUrl, marker2, options) {
+  async *listPageRangeDiffItemSegments(offset, count, prevSnapshotOrUrl, marker2, options) {
     let getPageRangeItemSegmentsResponse;
     if (!!marker2 || marker2 === void 0) {
       do {
-        getPageRangeItemSegmentsResponse = await this.listPageRangesDiffSegment(offset, count2, prevSnapshotOrUrl, marker2, options);
+        getPageRangeItemSegmentsResponse = await this.listPageRangesDiffSegment(offset, count, prevSnapshotOrUrl, marker2, options);
         marker2 = getPageRangeItemSegmentsResponse.continuationToken;
         yield await getPageRangeItemSegmentsResponse;
       } while (marker2);
@@ -75270,9 +75270,9 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param prevSnapshotOrUrl - Timestamp of snapshot to retrieve the difference or URL of snapshot to retrieve the difference.
    * @param options - Options to the Page Blob Get Page Ranges Diff operation.
    */
-  async *listPageRangeDiffItems(offset, count2, prevSnapshotOrUrl, options) {
+  async *listPageRangeDiffItems(offset, count, prevSnapshotOrUrl, options) {
     let marker2;
-    for await (const getPageRangesSegment of this.listPageRangeDiffItemSegments(offset, count2, prevSnapshotOrUrl, marker2, options)) {
+    for await (const getPageRangesSegment of this.listPageRangeDiffItemSegments(offset, count, prevSnapshotOrUrl, marker2, options)) {
       yield* ExtractPageRangeInfoItems(getPageRangesSegment);
     }
   }
@@ -75358,9 +75358,9 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param options - Options to the Page Blob Get Ranges operation.
    * @returns An asyncIterableIterator that supports paging.
    */
-  listPageRangesDiff(offset, count2, prevSnapshot, options = {}) {
+  listPageRangesDiff(offset, count, prevSnapshot, options = {}) {
     options.conditions = options.conditions || {};
-    const iter = this.listPageRangeDiffItems(offset, count2, prevSnapshot, {
+    const iter = this.listPageRangeDiffItems(offset, count, prevSnapshot, {
       ...options
     });
     return {
@@ -75380,7 +75380,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
        * Return an AsyncIterableIterator that works a page at a time
        */
       byPage: (settings = {}) => {
-        return this.listPageRangeDiffItemSegments(offset, count2, prevSnapshot, settings.continuationToken, {
+        return this.listPageRangeDiffItemSegments(offset, count, prevSnapshot, settings.continuationToken, {
           maxPageSize: settings.maxPageSize,
           ...options
         });
@@ -75397,7 +75397,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
    * @param options - Options to the Page Blob Get Page Ranges Diff operation.
    * @returns Response data for the Page Blob Get Page Range Diff operation.
    */
-  async getPageRangesDiffForManagedDisks(offset, count2, prevSnapshotUrl2, options = {}) {
+  async getPageRangesDiffForManagedDisks(offset, count, prevSnapshotUrl2, options = {}) {
     options.conditions = options.conditions || {};
     return tracingClient.withSpan("PageBlobClient-GetPageRangesDiffForManagedDisks", options, async (updatedOptions) => {
       const response = assertResponse(await this.pageBlobContext.getPageRangesDiff({
@@ -75408,7 +75408,7 @@ var PageBlobClient = class _PageBlobClient extends BlobClient {
           ifTags: options.conditions?.tagConditions
         },
         prevSnapshotUrl: prevSnapshotUrl2,
-        range: rangeToString({ offset, count: count2 }),
+        range: rangeToString({ offset, count }),
         tracingOptions: updatedOptions.tracingOptions
       }));
       return rangeResponseFromModel(response);
@@ -75993,11 +75993,11 @@ function downloadCacheHttpClientConcurrent(archiveLocation, archivePath, options
       const downloads = [];
       const blockSize = 4 * 1024 * 1024;
       for (let offset = 0; offset < length; offset += blockSize) {
-        const count2 = Math.min(blockSize, length - offset);
+        const count = Math.min(blockSize, length - offset);
         downloads.push({
           offset,
           promiseGetter: () => __awaiter16(this, void 0, void 0, function* () {
-            return yield downloadSegmentRetry(httpClient2, archiveLocation, offset, count2);
+            return yield downloadSegmentRetry(httpClient2, archiveLocation, offset, count);
           })
         });
       }
@@ -76033,14 +76033,14 @@ function downloadCacheHttpClientConcurrent(archiveLocation, archivePath, options
     }
   });
 }
-function downloadSegmentRetry(httpClient2, archiveLocation, offset, count2) {
+function downloadSegmentRetry(httpClient2, archiveLocation, offset, count) {
   return __awaiter16(this, void 0, void 0, function* () {
     const retries = 5;
     let failures = 0;
     while (true) {
       try {
         const timeout = 3e4;
-        const result = yield promiseWithTimeout(timeout, downloadSegment(httpClient2, archiveLocation, offset, count2));
+        const result = yield promiseWithTimeout(timeout, downloadSegment(httpClient2, archiveLocation, offset, count));
         if (typeof result === "string") {
           throw new Error("downloadSegmentRetry failed due to timeout");
         }
@@ -76054,11 +76054,11 @@ function downloadSegmentRetry(httpClient2, archiveLocation, offset, count2) {
     }
   });
 }
-function downloadSegment(httpClient2, archiveLocation, offset, count2) {
+function downloadSegment(httpClient2, archiveLocation, offset, count) {
   return __awaiter16(this, void 0, void 0, function* () {
     const partRes = yield retryHttpClientResponse("downloadCachePart", () => __awaiter16(this, void 0, void 0, function* () {
       return yield httpClient2.get(archiveLocation, {
-        Range: `bytes=${offset}-${offset + count2 - 1}`
+        Range: `bytes=${offset}-${offset + count - 1}`
       });
     }));
     if (!partRes.readBodyBuffer) {
@@ -76066,7 +76066,7 @@ function downloadSegment(httpClient2, archiveLocation, offset, count2) {
     }
     return {
       offset,
-      count: count2,
+      count,
       buffer: yield partRes.readBodyBuffer()
     };
   });
@@ -88413,10 +88413,10 @@ _a3 = AbstractChatCompletionRunner, _AbstractChatCompletionRunner_completionArri
             if (!hasOwn(details, name)) {
               continue;
             }
-            const count2 = details[name];
-            if (typeof count2 === "number") {
+            const count = details[name];
+            if (typeof count === "number") {
               Object.defineProperty(totalDetails, name, {
-                value: (hasOwn(totalDetails, name) ? totalDetails[name] ?? 0 : 0) + count2,
+                value: (hasOwn(totalDetails, name) ? totalDetails[name] ?? 0 : 0) + count,
                 enumerable: true,
                 configurable: true,
                 writable: true
@@ -97586,14 +97586,14 @@ function isPrimitiveAssistantStreamArrayDelta(accumulator, delta) {
   return delta.every(isPrimitiveAssistantStreamValue) && accumulator.every(isPrimitiveAssistantStreamValue);
 }
 function countOwnAssistantStreamArrayEntries(accumulator) {
-  let count2 = 0;
+  let count = 0;
   for (const key of Object.keys(accumulator)) {
     const index = Number(key);
     if (Number.isSafeInteger(index) && index >= 0 && index < accumulator.length && String(index) === key) {
-      count2 += 1;
+      count += 1;
     }
   }
-  return count2;
+  return count;
 }
 function getAssistantStreamArrayOwnEntryCount(accumulator, enforceSparseHoleBudget, cachedState) {
   if (!enforceSparseHoleBudget) {
@@ -100827,8 +100827,8 @@ function resolveFunctionParsers(request2, original) {
       locals.set(tool, void 0);
     }
     const intact = new Set(declarations);
-    for (const { source, count: count2, ambiguous, copies } of matchDeclarations(declarations, tools)) {
-      const reject = ambiguous || copies.length > count2 && isAutoParsableTool2(source);
+    for (const { source, count, ambiguous, copies } of matchDeclarations(declarations, tools)) {
+      const reject = ambiguous || copies.length > count && isAutoParsableTool2(source);
       for (const tool of copies) {
         if (intact.has(tool[originalTool] ?? tool) || isAutoParsableTool2(tool)) {
           continue;
@@ -101037,12 +101037,12 @@ var OutputTextIndex = class {
       throw new RangeError(`missing output at index ${index}`);
     }
     let node2 = this.capacity + index;
-    const difference = value - (this.values[node2] ?? 0);
-    if (difference === 0) {
+    const difference2 = value - (this.values[node2] ?? 0);
+    if (difference2 === 0) {
       return;
     }
     while (node2 >= 1) {
-      this.values[node2] = (this.values[node2] ?? 0) + difference;
+      this.values[node2] = (this.values[node2] ?? 0) + difference2;
       node2 = Math.floor(node2 / 2);
     }
   }
@@ -103587,11 +103587,11 @@ function selectMatchingSignature(signatureHeader, expectedSignature, firstSignat
     if (!signatureBytes) {
       continue;
     }
-    let difference = 0;
+    let difference2 = 0;
     for (const [index, byte] of signatureBytes.entries()) {
-      difference |= byte ^ (expectedSignature[index] ?? 0);
+      difference2 |= byte ^ (expectedSignature[index] ?? 0);
     }
-    if (difference === 0) {
+    if (difference2 === 0) {
       matchingSignature = signatureBytes;
     }
   }
@@ -105945,7 +105945,7 @@ ${text2}
 </${name}${suffix}>`;
 }
 var PLAIN_ANSWER = /^[^\p{L}\p{N}]*(\d+)[^\p{L}\p{N}]+(yes|no)[^\p{L}\p{N}]*$/iu;
-function readAnswers(reply, count2) {
+function readAnswers(reply, count) {
   const given = /* @__PURE__ */ new Map();
   const lines = reply.text.split("\n").filter((line) => /[\p{L}\p{N}]/u.test(line));
   for (const line of lines) {
@@ -105953,10 +105953,10 @@ function readAnswers(reply, count2) {
     if (word) given.set(Number(number3), word.toLowerCase() === "yes");
   }
   const answers = Array.from(
-    { length: count2 },
+    { length: count },
     (_, n) => given.get(n + 1)
   ).filter((answer) => answer !== void 0);
-  if (lines.length === count2 && answers.length === count2) return answers;
+  if (lines.length === count && answers.length === count) return answers;
   const start = JSON.stringify(reply.text.slice(0, 200));
   throw new UnusableReplyError(`The grader's reply was unreadable: ${start}`, {
     attempts: reply.attempts,
@@ -105965,19 +105965,29 @@ function readAnswers(reply, count2) {
 }
 
 // src/core/verdict.ts
-var MIN_CHANGED_CASES = 6;
+function barFor(looks) {
+  const threshold = 0.05 / looks;
+  return {
+    threshold,
+    minChangedCases: Math.ceil(Math.log2(2 / threshold)),
+    // 0.84 for the 80%, plus what it takes to reach the threshold.
+    detectableErrors: 0.84 + { 1: 1.96, 2: 2.24, 3: 2.39 }[looks]
+  };
+}
 var MAX_SUBSETS = 1e4;
 function decideVerdict(cases, settings) {
+  const bar = barFor(settings.looks ?? 1);
   const numbers = compare(
-    cases.filter((c) => c.old.length > 0 && c.new.length > 0)
+    cases.filter((c) => c.old.length > 0 && c.new.length > 0),
+    bar
   );
-  return { ...judge(numbers, settings), numbers };
+  return { ...judge(numbers, settings, bar), numbers };
 }
-function judge(numbers, { biggestOkDrop, incomplete }) {
+function judge(numbers, { biggestOkDrop, incomplete }, bar) {
   if (incomplete) return { verdict: "Incomplete", check: "warn" };
   if (!numbers) return { verdict: "Not enough tests", check: "warn" };
-  const { change, interval } = numbers;
-  if (isReal(numbers)) {
+  const { change, interval, pValue } = numbers;
+  if (isReal(pValue, bar)) {
     if (change > 0) return { verdict: "Better", check: "pass" };
     if (-change >= biggestOkDrop) return { verdict: "Worse", check: "fail" };
     return { verdict: "No meaningful drop", check: "warn" };
@@ -105987,17 +105997,17 @@ function judge(numbers, { biggestOkDrop, incomplete }) {
   }
   return { verdict: "Not enough tests", check: "warn" };
 }
-function isReal({ pValue }) {
-  return pValue <= 0.05;
+function isReal(pValue, { threshold }) {
+  return pValue <= threshold;
 }
-function compare(cases) {
+function compare(cases, bar) {
   if (cases.length === 0) return null;
   const changes = cases.map((c) => round(passRate(c.new) - passRate(c.old))).sort((a, b) => a - b);
   const oldPassRate = round(mean(cases.map((c) => passRate(c.old))));
   const change = round(mean(changes));
   const pValue = chanceIfEqual(changes);
-  const interval = likelyRange(changes);
-  if (isReal({ pValue })) {
+  const interval = likelyRange(changes, bar);
+  if (isReal(pValue, bar)) {
     if (change < 0) interval.high = Math.min(interval.high, 0);
     else interval.low = Math.max(interval.low, 0);
   }
@@ -106008,7 +106018,7 @@ function compare(cases) {
     change,
     interval,
     pValue,
-    smallestDetectableDrop: detectableDrop(cases)
+    smallestDetectableDrop: detectableDrop(cases, bar)
   };
 }
 function chanceIfEqual(changes) {
@@ -106017,40 +106027,40 @@ function chanceIfEqual(changes) {
   const up = means.filter((m) => m <= 0).length;
   return Math.min(1, 2 * (1 + Math.min(down, up)) / (1 + means.length));
 }
-function likelyRange(changes) {
+function likelyRange(changes, { threshold }) {
   const lows = subsetMeans([...changes, -100]);
   const highs = subsetMeans([...changes, 100]);
-  const leftOut = Math.floor(0.025 * (lows.length + 1)) - 1;
+  const leftOut = Math.floor(threshold / 2 * (lows.length + 1)) - 1;
   return {
     low: lows[leftOut] ?? -100,
     high: highs[highs.length - 1 - leftOut] ?? 100
   };
 }
-function detectableDrop(cases) {
+function detectableDrop(cases, { minChangedCases, detectableErrors }) {
   const oldRates = cases.map((c) => passRate(c.old) / 100);
   const changes = cases.map((c) => (passRate(c.new) - passRate(c.old)) / 100);
   const oldRate = mean(oldRates);
-  if (cases.length < MIN_CHANGED_CASES || oldRate === 0) return null;
+  if (cases.length < minChangedCases || oldRate === 0) return null;
   const change = mean(changes);
   const noise = mean(changes.map((c) => (c - change) ** 2));
   const oldRateSquared = mean(oldRates.map((rate) => rate ** 2));
-  const perCase = 2.8 ** 2 / (cases.length - 3);
+  const perCase = detectableErrors ** 2 / (cases.length - 3);
   const a = oldRate ** 2 * (1 + perCase);
   const b = perCase * oldRateSquared;
   const aboveNoise = (b + Math.sqrt(b * b + 4 * a * perCase * noise)) / (2 * a);
   const canBreak = mean(oldRates.map((rate) => rate > 0 ? 1 : 0));
-  const enoughCases = shareThatBreaksEnough(cases.length) / canBreak;
+  const enoughCases = shareThatBreaksEnough(cases.length, minChangedCases) / canBreak;
   const share = Math.max(aboveNoise, enoughCases);
   return share <= 1 ? round(100 * share * oldRate) : null;
 }
-function shareThatBreaksEnough(cases) {
+function shareThatBreaksEnough(cases, enough) {
   let low = 0;
   let high = 1;
   for (let step = 0; step < 40; step++) {
     const share = (low + high) / 2;
     let chance = (1 - share) ** cases;
     let tooFew = chance;
-    for (let broken = 1; broken < MIN_CHANGED_CASES; broken++) {
+    for (let broken = 1; broken < enough; broken++) {
       chance *= (cases - broken + 1) / broken * share / (1 - share);
       tooFew += chance;
     }
@@ -106115,6 +106125,13 @@ function runResults(cases) {
   }
   return results;
 }
+function changedCases(old, now) {
+  const passShare = (results) => mean((results ?? []).map(Number));
+  return (now ?? []).map((results, index) => ({
+    index,
+    change: passShare(results) - passShare(old?.[index])
+  })).filter(({ change }) => Math.abs(change) > 1e-9).sort((a, b) => a.change - b.change);
+}
 function yesShare(runs) {
   const grades = runs.flatMap(
     ({ grade }) => grade && grade !== "failed" ? [Number(grade.passed)] : []
@@ -106172,11 +106189,37 @@ function fillIn(prompt, input) {
 ${input}` : filled;
 }
 
+// src/core/early-stopping.ts
+function planLooks({ runs, stop_early }) {
+  if (!stop_early || runs === 1) return [runs];
+  if (runs === 2) return [1, 2];
+  return [Math.ceil(runs / 3), Math.ceil(2 * runs / 3), runs];
+}
+function isClear({ check }) {
+  return check !== "warn";
+}
+async function runUntilClear(settings, lookAfter) {
+  const plan = planLooks(settings);
+  const [first, ...later] = plan;
+  let runs = first;
+  let verdict = await lookAfter(runs, plan.length);
+  for (const next of later) {
+    if (isClear(verdict)) break;
+    runs = next;
+    verdict = await lookAfter(runs, plan.length);
+  }
+  return { verdict, runs };
+}
+
 // src/core/plan.ts
 var RERUN_CASES = 5;
 async function planComparison(setup, store) {
   const { cases, config: config2 } = setup;
-  const oneSide = planSaving(setup);
+  const [firstLook] = planLooks(config2);
+  const oneSide = {
+    ...planSaving(setup),
+    fewestToWrite: cases.length * firstLook
+  };
   const bothSides = add(oneSide, oneSide);
   if (!config2.reuse_answers) {
     return {
@@ -106191,8 +106234,10 @@ async function planComparison(setup, store) {
       oldAnswers: { reuse: false, because: "none saved", store }
     };
   }
+  const rerunCases = Math.min(RERUN_CASES, cases.length);
   const reruns = {
-    toWrite: Math.min(RERUN_CASES, cases.length),
+    toWrite: rerunCases,
+    fewestToWrite: rerunCases,
     toGrade: Math.min(RERUN_CASES, withQuestions(cases))
   };
   if (isOverLimit(add(bothSides, reruns), config2)) {
@@ -106207,8 +106252,10 @@ async function planComparison(setup, store) {
   };
 }
 function planSaving({ cases, config: config2 }) {
+  const toWrite = cases.length * config2.runs;
   return {
-    toWrite: cases.length * config2.runs,
+    toWrite,
+    fewestToWrite: toWrite,
     toGrade: withQuestions(cases) * config2.runs
   };
 }
@@ -106223,7 +106270,11 @@ function withQuestions(cases) {
   return cases.filter((c) => c.questions.length > 0).length;
 }
 function add(a, b) {
-  return { toWrite: a.toWrite + b.toWrite, toGrade: a.toGrade + b.toGrade };
+  return {
+    toWrite: a.toWrite + b.toWrite,
+    fewestToWrite: a.fewestToWrite + b.fewestToWrite,
+    toGrade: a.toGrade + b.toGrade
+  };
 }
 
 // src/core/run-all.ts
@@ -106887,14 +106938,14 @@ function codePointLength(str) {
   const units = str.length;
   if (!highSurrogate.test(str))
     return units;
-  let count2 = units;
+  let count = units;
   for (let i = 0; i < units - 1; i++) {
     if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
-      count2--;
+      count--;
       i++;
     }
   }
-  return count2;
+  return count;
 }
 function getLengthableOrigin(input) {
   if (Array.isArray(input))
@@ -112497,14 +112548,27 @@ function parseSavedAnswers(text2) {
     return void 0;
   }
 }
-function hasNewModel(saved, now) {
-  const isNew = (nameOf) => {
-    const known = saved.flatMap(nameOf);
-    return known.length > 0 && now.flatMap(nameOf).some((n) => !known.includes(n));
-  };
-  return isNew(({ answer }) => [answer.model]) || isNew(
+function modelNames(runs) {
+  const writers = runs.map(({ answer }) => answer.model);
+  const graders = runs.flatMap(
     ({ grade }) => grade && grade !== "failed" ? [grade.reply.model] : []
   );
+  return { writers: [...new Set(writers)], graders: [...new Set(graders)] };
+}
+function newModels(saved, now) {
+  const [old, fresh] = [modelNames(saved), modelNames(now)];
+  const compare3 = (before, now2) => (
+    // Without a saved grade, there is no grader to mix up.
+    before.length > 0 && now2.some((name) => !before.includes(name)) ? { before, now: now2 } : void 0
+  );
+  return {
+    writer: compare3(old.writers, fresh.writers),
+    grader: compare3(old.graders, fresh.graders)
+  };
+}
+function hasNewModel(saved, now) {
+  const { writer, grader } = newModels(saved, now);
+  return writer !== void 0 || grader !== void 0;
 }
 var RARE = 0.05;
 function passesDiffer(reruns) {
@@ -112534,10 +112598,9 @@ async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, 
     old: [],
     new: []
   }));
-  const planned = cases.length * config2.runs;
-  const isTooMany = (lost2) => lost2 / planned > MOST_MISSING_SHARE;
   const lost = { old: 0, new: 0 };
-  const isIncomplete = () => isTooMany(lost.old) || isTooMany(lost.new);
+  const lostTooMany = (runs2) => Math.max(lost.old, lost.new) / (cases.length * runs2) > MOST_MISSING_SHARE;
+  const isHopeless = () => lostTooMany(config2.runs);
   const run = (side, c) => collect(
     answerer,
     side === "old" ? oldPrompt : newPrompt,
@@ -112547,29 +112610,47 @@ async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, 
       add: () => {
         lost[side] += 1;
       },
-      isTooMany: isIncomplete
+      isTooMany: isHopeless
     }
   );
   let oldAnswers = plan.reuse ? await rerunSome(
     plan.runs,
     (n) => answerer.answer(oldPrompt, cases[n], UNCOUNTED)
   ) : { status: plan.because };
-  if (plan.reuse && oldAnswers.status === "reused") {
-    await runAll(everyRun(config2, compared, (c) => [run("new", c)]));
-    const answersNow = compared.flatMap((c) => c.new);
-    if (!isIncomplete() && hasNewModel(plan.runs.flat(), answersNow)) {
-      oldAnswers = { status: "new model" };
-      await runAll(everyRun(config2, compared, (c) => [run("old", c)]));
-    } else {
-      compared.forEach((c, n) => {
-        c.old = plan.runs[n] ?? [];
-      });
+  const addRuns = (times, sides) => runAll(everyRun(times, compared, (c) => sides.map((side) => run(side, c))));
+  let runsDone = 0;
+  const { verdict, runs } = await runUntilClear(
+    config2,
+    async (total, looks) => {
+      const more = total - runsDone;
+      runsDone = total;
+      if (plan.reuse && oldAnswers.status === "reused") {
+        await addRuns(more, ["new"]);
+        const answersNow = compared.flatMap((c) => c.new);
+        if (!isHopeless() && hasNewModel(plan.runs.flat(), answersNow)) {
+          oldAnswers = { status: "new model" };
+          for (const c of compared) c.old = [];
+          await addRuns(total, ["old"]);
+        } else {
+          compared.forEach((c, n) => {
+            c.old = plan.runs[n]?.slice(0, total) ?? [];
+          });
+        }
+      } else {
+        await addRuns(more, ["old", "new"]);
+      }
+      const old = runResults(compared.map((c) => c.old));
+      const now = runResults(compared.map((c) => c.new));
+      return decideVerdict(
+        compared.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
+        {
+          biggestOkDrop: config2.biggest_ok_drop,
+          incomplete: lostTooMany(total) || !old || !now,
+          looks
+        }
+      );
     }
-  } else {
-    await runAll(
-      everyRun(config2, compared, (c) => [run("old", c), run("new", c)])
-    );
-  }
+  );
   if (oldAnswers.status !== "reused" && "store" in plan) {
     await saveIfComplete(
       plan.store.save,
@@ -112577,17 +112658,8 @@ async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, 
       config2
     );
   }
-  const old = runResults(compared.map((c) => c.old));
-  const now = runResults(compared.map((c) => c.new));
-  const verdict = decideVerdict(
-    compared.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
-    {
-      biggestOkDrop: config2.biggest_ok_drop,
-      incomplete: isIncomplete() || !old || !now
-    }
-  );
   const { calls, failedCalls } = answerer;
-  return { verdict, cases: compared, oldAnswers, calls, failedCalls };
+  return { verdict, cases: compared, runs, oldAnswers, calls, failedCalls };
 }
 var UNCOUNTED = { add: () => {
 }, isTooMany: () => false };
@@ -112610,7 +112682,7 @@ async function answerCases(prompt, { cases, config: config2 }, models, mostMissi
     isTooMany: () => lost / planned > mostMissingShare
   };
   await runAll(
-    everyRun(config2, answered, ({ testCase, runs }) => [
+    everyRun(config2.runs, answered, ({ testCase, runs }) => [
       collect(answerer, prompt, testCase, runs, losses)
     ])
   );
@@ -112622,7 +112694,7 @@ async function answerCases(prompt, { cases, config: config2 }, models, mostMissi
     failedCalls
   };
 }
-function everyRun({ runs }, cases, tasks) {
+function everyRun(runs, cases, tasks) {
   return Array.from({ length: runs }, () => cases.flatMap(tasks)).flat();
 }
 function collect(answerer, prompt, testCase, runs, losses) {
@@ -112658,8 +112730,8 @@ async function rerunSome(saved, answerCase) {
     rerunCases: reruns.length
   };
 }
-function pickAtRandom(items, count2) {
-  return items.map((item) => ({ item, order: Math.random() })).sort((a, b) => a.order - b.order).slice(0, count2).map(({ item }) => item);
+function pickAtRandom(items, count) {
+  return items.map((item) => ({ item, order: Math.random() })).sort((a, b) => a.order - b.order).slice(0, count).map(({ item }) => item);
 }
 
 // src/core/config.ts
@@ -112693,6 +112765,8 @@ var configSchema = strictObject({
   /** Answers the questions about them. */
   grader: modelSchema.optional(),
   runs: int().min(1).default(3),
+  /** Skips the runs that are left once the result is clear. */
+  stop_early: boolean2().default(false),
   /** In points, from 0 to 100. */
   biggest_ok_drop: number2().min(0).max(100).default(10),
   /** A check that could need more calls than this makes none. */
@@ -112812,39 +112886,47 @@ function place(path15, entry) {
 
 // src/core/model-check.ts
 async function checkModel(prompt, setup, models, saved) {
-  const fresh = await answerCases(prompt, setup, models, MOST_MISSING_SHARE);
+  const { runs, isIncomplete, calls, failedCalls } = await answerCases(
+    prompt,
+    setup,
+    models,
+    MOST_MISSING_SHARE
+  );
   const cases = setup.cases.map((testCase, n) => ({
     testCase,
     old: saved[n] ?? [],
-    new: fresh.runs[n] ?? []
+    new: onlyJudged(runs[n] ?? [])
   }));
-  const { calls, failedCalls } = fresh;
-  const old = runResults(saved);
-  const now = runResults(fresh.runs);
-  if (fresh.isIncomplete || !old || !now) {
-    return {
-      status: "incomplete",
-      isRealChange: false,
-      numbers: null,
-      cases,
-      calls,
-      failedCalls
-    };
-  }
+  const old = runResults(cases.map((c) => c.old));
+  const now = runResults(cases.map((c) => c.new));
   const { verdict, numbers } = decideVerdict(
-    cases.map((_, n) => ({ old: old[n] ?? [], new: now[n] ?? [] })),
+    cases.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
     { biggestOkDrop: 0 }
   );
-  const isRealChange = verdict === "Worse" || verdict === "Better";
-  const isNewModel = hasNewModel(saved.flat(), fresh.runs.flat());
-  return {
-    status: isNewModel ? "new model" : isRealChange ? "new pass rate" : "unchanged",
-    isRealChange,
-    numbers,
+  const found = {
+    newModels: newModels(saved.flat(), runs.flat()),
     cases,
+    fresh: runs,
     calls,
     failedCalls
   };
+  if (isIncomplete || !numbers) {
+    return {
+      ...found,
+      status: "incomplete",
+      isRealChange: false,
+      numbers: null
+    };
+  }
+  const isRealChange = verdict === "Worse" || verdict === "Better";
+  const { writer, grader } = found.newModels;
+  const status = writer || grader ? "new model" : isRealChange ? "new pass rate" : "unchanged";
+  return { ...found, status, isRealChange, numbers };
+}
+function onlyJudged(runs) {
+  const isGraded = runs.some(({ grade }) => grade && grade !== "failed");
+  const isKnown = runs.every((run) => passed(run) !== void 0);
+  return isGraded || isKnown ? runs : [];
 }
 
 // src/github/answer-cache.ts
@@ -112991,6 +113073,69 @@ function shorten(text2, longest) {
   return characters.length > longest ? `${characters.slice(0, longest).join("")}\u2026` : text2;
 }
 
+// src/verdict-text.ts
+function trustedNumbers({
+  verdict,
+  numbers
+}) {
+  return verdict === "Incomplete" ? null : numbers;
+}
+function explain({ verdict, check, numbers }, limit2) {
+  const yourLimit = `your limit of ${limit2} points`;
+  switch (verdict) {
+    case "Worse":
+      return `the drop is unlikely to be chance, and it is at or over ${yourLimit}.`;
+    case "Better":
+      return "the gain is unlikely to be chance.";
+    case "No meaningful drop": {
+      if (check === "pass")
+        return `any drop is likely smaller than ${yourLimit}.`;
+      const real = `the drop is real, but within ${yourLimit}.`;
+      const low = numbers?.interval.low ?? 0;
+      return low < -limit2 ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low, limit2)} points.` : real;
+    }
+    case "Not enough tests":
+      return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
+    case "Incomplete":
+      return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
+  }
+}
+function difference({ change, interval }, limit2) {
+  const [size, low, high] = [change, interval.low, interval.high].map(
+    (value) => signed(value, limit2)
+  );
+  return `${size} points (95% interval: ${low} to ${high})`;
+}
+function detectableDrop2({
+  smallestDetectableDrop
+}) {
+  return smallestDetectableDrop === null ? "none. Even a complete collapse could be missed, because there are too few cases or hardly any of the old answers passed" : `${rounded(smallestDetectableDrop)} points`;
+}
+function countPassed(runs) {
+  const ungraded = runs.filter((run) => run.grade === "failed").length;
+  const note = ungraded > 0 ? ` (${ungraded} could not be graded)` : "";
+  return `${runs.filter(passed).length} of ${runs.length}${note}`;
+}
+function percent(value) {
+  return `${rounded(value)}%`;
+}
+function signed(value, limit2) {
+  const size = Math.abs(value);
+  let digits = 1;
+  while (digits < 6 && size !== limit2 && rounded(size, digits) === rounded(limit2, digits)) {
+    digits += 1;
+  }
+  const text2 = rounded(size, digits);
+  if (text2 === "0") return text2;
+  return `${value < 0 ? "\u2212" : "+"}${text2}`;
+}
+function rounded(value, digits = 1) {
+  return String(Number(value.toFixed(digits)));
+}
+function counted(count, what) {
+  return `${count} ${what}${count === 1 ? "" : "s"}`;
+}
+
 // src/github/comment.ts
 var LONGEST_COMMENT = 6e4;
 var LONGEST_ANSWER = 1e3;
@@ -113022,9 +113167,6 @@ function summarise(prompt, { verdict }) {
   const change = numbers ? ` (${percent(numbers.oldPassRate)} before, ${percent(numbers.newPassRate)} now)` : "";
   return `${prompt}: ${verdict.verdict}${change}`;
 }
-function trustedNumbers({ verdict, numbers }) {
-  return verdict === "Incomplete" ? null : numbers;
-}
 function renderNoOldPrompt({ config: config2 }) {
   return `## CryWolf: nothing to compare
 
@@ -113044,8 +113186,10 @@ function renderResult({ config: config2 }, result, space) {
 | --- | --- | --- |
 | Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |
 ${renderUsage(cases)}`,
-      `${renderDifference(numbers, limit2)}
-- **Your limit:** ${limit2} points`
+      `- **Difference:** ${difference(numbers, limit2)}
+- **Smallest drop this check can detect:** ${detectableDrop2(numbers)}
+- **Your limit:** ${limit2} points${planLooks(config2).length > 1 ? `
+${explainRuns(result, config2.runs)}` : ""}`
     );
   }
   if (failedCalls.length > 0) {
@@ -113053,11 +113197,11 @@ ${renderUsage(cases)}`,
   }
   parts.push(explainOldAnswers(oldAnswers));
   const runs = cases.flatMap((c) => [...c.old, ...c.new]);
-  const { models, graders } = modelNames(runs);
+  const { writers, graders } = modelNames(runs);
   const about = [
     `${cases.length} cases`,
-    `${config2.runs} runs each`,
-    ...credit("answers by", models),
+    `${result.runs} ${result.runs === 1 ? "run" : "runs"} each`,
+    ...credit("answers by", writers),
     ...credit("graded by", graders)
   ];
   const end = `<p><sub>${about.join(" \xB7 ")}</sub></p>`;
@@ -113065,12 +113209,12 @@ ${renderUsage(cases)}`,
   if (numbers) parts.push(renderChangedCases(cases, space - used));
   return [...parts, end].join("\n\n");
 }
-function renderDifference({ change, interval, smallestDetectableDrop }, limit2) {
-  const [difference, low, high] = [change, interval.low, interval.high].map(
-    (value) => signed(value, limit2)
-  );
-  return `- **Difference:** ${difference} points (95% interval: ${low} to ${high})
-- **Smallest drop this check can detect:** ${smallestDetectableDrop === null ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed" : `${rounded(smallestDetectableDrop)} points`}`;
+function explainRuns({ runs, verdict }, most) {
+  if (runs === most) {
+    return `- **Runs:** used all ${most}, because the result was not clear sooner`;
+  }
+  const why = verdict.verdict === "Worse" ? "the drop was already clear" : verdict.verdict === "Better" ? "the gain was already clear" : "a drop as big as your limit was already unlikely";
+  return `- **Runs:** stopped after ${runs} of ${most}, because ${why}`;
 }
 function renderFailedCalls(failed, calls) {
   return `${failed} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`;
@@ -113094,41 +113238,10 @@ function renderUsage(cases) {
     )
   ].join("\n");
 }
-function modelNames(runs) {
-  return {
-    models: new Set(runs.map((run) => run.answer.model)),
-    graders: new Set(
-      runs.flatMap((run) => {
-        const grade = gradeOf(run);
-        return grade ? [grade.reply.model] : [];
-      })
-    )
-  };
-}
 function credit(what, models) {
-  return [...models].flatMap(
+  return models.flatMap(
     (model) => model === null ? [] : [`${what} ${code(model)}`]
   );
-}
-function explain({ verdict, check, numbers }, limit2) {
-  const yourLimit = `your limit of ${limit2} points`;
-  switch (verdict) {
-    case "Worse":
-      return `the drop is unlikely to be chance, and it is at or over ${yourLimit}.`;
-    case "Better":
-      return "the gain is unlikely to be chance.";
-    case "No meaningful drop": {
-      if (check === "pass")
-        return `any drop is likely smaller than ${yourLimit}.`;
-      const real = `the drop is real, but within ${yourLimit}.`;
-      const low = numbers?.interval.low ?? 0;
-      return low < -limit2 ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low, limit2)} points.` : real;
-    }
-    case "Not enough tests":
-      return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
-    case "Incomplete":
-      return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
-  }
 }
 function explainOldAnswers(answers) {
   const made = "The old prompt's answers were made for this check";
@@ -113148,18 +113261,22 @@ function explainOldAnswers(answers) {
       return answers.rerunCases > 0 ? `${reused} CryWolf reran ${counted(answers.rerunCases, "old case")} and found no clear difference.` : `${reused} CryWolf tried to rerun a few old cases to see if they still hold, but those calls failed.`;
   }
 }
-function counted(count2, what) {
-  return `${count2} ${what}${count2 === 1 ? "" : "s"}`;
-}
 function renderChangedCases(cases, space, labels = { old: "Old prompt", new: "New prompt" }) {
-  const old = runResults(cases.map((c) => c.old));
-  const now = runResults(cases.map((c) => c.new));
-  const passShare = (results) => mean((results ?? []).map(Number));
-  const changed = cases.map((compared, index) => ({
-    ...compared,
-    name: `Case ${index + 1}${compared.testCase.name ? `: ${compared.testCase.name}` : ""}`,
-    change: passShare(now?.[index]) - passShare(old?.[index])
-  })).filter(({ change }) => Math.abs(change) > 1e-9).sort((a, b) => a.change - b.change);
+  const changed = changedCases(
+    runResults(cases.map((c) => c.old)),
+    runResults(cases.map((c) => c.new))
+  ).flatMap(({ index, change }) => {
+    const compared = cases[index];
+    if (!compared) return [];
+    const { name } = compared.testCase;
+    return [
+      {
+        ...compared,
+        name: `Case ${index + 1}${name ? `: ${name}` : ""}`,
+        change
+      }
+    ];
+  });
   if (changed.length === 0) return "No case changed.";
   const title = `### ${changed.length} of ${cases.length} cases changed`;
   let left = space - title.length - 100;
@@ -113176,7 +113293,7 @@ function renderChangedCases(cases, space, labels = { old: "Old prompt", new: "Ne
 }
 function renderCase(compared, labels) {
   const dropped = compared.change < 0;
-  return `<details><summary>${code(compared.name)} passed ${count(compared.old)} before, ${count(compared.new)} now</summary>
+  return `<details><summary>${code(compared.name)} passed ${countPassed(compared.old)} before, ${countPassed(compared.new)} now</summary>
 
 ${renderFailedQuestions(compared)}
 
@@ -113223,33 +113340,12 @@ function renderAnswer(side, testCase, runs, showPass) {
 
 <pre>${escapeText(shorten(run.answer.text, LONGEST_ANSWER))}</pre>`;
 }
-function count(runs) {
-  const ungraded = runs.filter((run) => run.grade === "failed").length;
-  const note = ungraded > 0 ? ` (${ungraded} could not be graded)` : "";
-  return `${runs.filter(passed).length} of ${runs.length}${note}`;
-}
 function code(text2) {
   const line = text2.replaceAll(/\s+/g, " ");
   return `<code>${escapeText(shorten(line, LONGEST_LABEL))}</code>`;
 }
 function escapeText(text2) {
   return text2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("@", "@\u200B");
-}
-function percent(value) {
-  return `${rounded(value)}%`;
-}
-function signed(value, limit2) {
-  const size = Math.abs(value);
-  let digits = 1;
-  while (digits < 6 && size !== limit2 && rounded(size, digits) === rounded(limit2, digits)) {
-    digits += 1;
-  }
-  const text2 = rounded(size, digits);
-  if (text2 === "0") return text2;
-  return `${value < 0 ? "\u2212" : "+"}${text2}`;
-}
-function rounded(value, digits = 1) {
-  return String(Number(value.toFixed(digits)));
 }
 
 // src/github/model-report.ts
@@ -113290,17 +113386,21 @@ function renderOutcome(outcome, space) {
   if (status === "incomplete" || !numbers) {
     return [
       "## \u26A0\uFE0F CryWolf: Incomplete",
-      `<p>${prompt}: more than ${100 * MOST_MISSING_SHARE}% of the fresh answers, or every one that needed grading, are missing or could not be graded. This says nothing about the model. The saved answers stay in use.</p>`,
+      `<p>${prompt}: more than ${100 * MOST_MISSING_SHARE}% of the fresh answers are missing or could not be graded, or no case is left to compare. This says nothing about the model. The saved answers stay in use.</p>`,
       ...failed
     ].join("\n\n");
   }
+  const leftOut = cases.length - numbers.cases;
   const parts = [
     status === "unchanged" ? "## \u2705 CryWolf: no sign of a model change" : `## \u274C CryWolf: ${headline(status)}`,
     `<p>${prompt}: ${explain2(check)}</p>`,
     renderNumbers(numbers),
     ...failed,
+    ...leftOut > 0 ? [
+      `${counted(leftOut, "case")} left out, because no fresh answer came or none could be graded.`
+    ] : [],
     ...replaced ? [explainReplaced(replaced)] : [],
-    `<p><sub>${cases.length} cases \xB7 ${config2.runs} runs each</sub></p>`
+    `<p><sub>${cases.length} cases \xB7 ${config2.runs} ${config2.runs === 1 ? "run" : "runs"} each</sub></p>`
   ];
   const used = parts.join("\n\n").length;
   parts.splice(
@@ -113321,22 +113421,20 @@ function explain2(check) {
   const what = check.status === "new model" ? `nobody changed this prompt, but a model with another name answers or grades now. ${describeNames(check, code).join(" ")}` : "nobody changed this prompt, but the model that answers or grades no longer behaves as it did.";
   return `${what} ${rate}`;
 }
-function describeNames({ cases }, show = (name) => name) {
-  const names = (side) => modelNames(cases.flatMap((c) => c[side]));
-  const [before, now] = [names("old"), names("new")];
-  const list = (set) => [...set].map((name) => name === null ? "no name" : show(name)).join(", ");
-  const describe3 = (what, old, fresh) => [...fresh].some((name) => !old.has(name)) && old.size > 0 ? [`${what} came from ${list(old)}, and now from ${list(fresh)}.`] : [];
-  return [
-    ...describe3("Answers", before.models, now.models),
-    ...describe3("Gradings", before.graders, now.graders)
-  ];
+function describeNames({ newModels: { writer, grader } }, show = (name) => name) {
+  const list = (names) => names.map((name) => name === null ? "no name" : show(name)).join(", ");
+  const describe3 = (what, model) => model ? [
+    `${what} came from ${list(model.before)}, and now from ${list(model.now)}.`
+  ] : [];
+  return [...describe3("Answers", writer), ...describe3("Gradings", grader)];
 }
 function renderNumbers(numbers) {
   return `| | Saved answers | Fresh answers |
 | --- | --- | --- |
 | Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |
 
-${renderDifference(numbers, 0)}`;
+- **Difference:** ${difference(numbers, 0)}
+- **Smallest drop this run can detect:** ${detectableDrop2(numbers)}`;
 }
 function explainReplaced(replaced) {
   const retired = "The old saved answers are no longer used.";
@@ -113548,6 +113646,11 @@ async function checkModels(action5) {
   }
   const outcomes = [];
   for (const { each, saved } of loaded) {
+    if (!saved) {
+      runner.warning(
+        `${each.setup.config.prompt}: no saved answers were found, so this run can't tell whether the model has changed. That is normal the first time and after a change to the prompt, cases or settings.`
+      );
+    }
     outcomes.push(
       saved ? await checkOneModel(each, saved, runner) : {
         setup: each.setup,
@@ -113574,11 +113677,7 @@ async function checkOneModel(each, saved, runner) {
   );
   const check = await checkModel(setup.prompt, setup, models, saved);
   logFailedCalls(runner, check.failedCalls);
-  await saveIfComplete(
-    store.saveWeekly,
-    check.cases.map((c) => c.new),
-    config2
-  );
+  await saveIfComplete(store.saveWeekly, check.fresh, config2);
   const summary2 = oneLine(summariseModelCheck(config2.prompt, check));
   if (check.status === "incomplete") runner.warning(summary2);
   if (check.status === "unchanged") runner.info(summary2);
@@ -113664,7 +113763,10 @@ async function prepareComparison(setup, action5) {
   const { calls, oldAnswers } = await planComparison(setup, store);
   holdToLimit(setup, calls);
   const more = oldAnswers.reuse ? `. If the saved answers no longer hold, add ${describeCalls(oldAnswers.toReplace)}` : "";
-  action5.runner.info(`${config2.prompt} needs ${describeCalls(calls)}${more}`);
+  const early = calls.fewestToWrite < calls.toWrite ? ". It stops early if the result is clear" : "";
+  action5.runner.info(
+    `${config2.prompt} needs ${describeCalls(calls)}${more}${early}`
+  );
   return () => comparePrompts({ config: config2, cases, oldPrompt, newPrompt }, models, oldAnswers);
 }
 function holdToLimit({ file, config: config2 }, planned) {
@@ -113711,8 +113813,16 @@ function prepare(setup, storedPrompt, { runner, env, cache }) {
     )
   };
 }
-function describeCalls({ toWrite, toGrade }) {
-  return toGrade === 0 ? `${toWrite} model calls to write answers, not counting repeats` : `up to ${toWrite + toGrade} model calls: ${toWrite} to write answers and up to ${toGrade} to grade them, not counting repeats`;
+function describeCalls({
+  toWrite,
+  fewestToWrite,
+  toGrade
+}) {
+  const canStop = fewestToWrite < toWrite;
+  const writing = canStop ? `${fewestToWrite} to ${toWrite}` : `${toWrite}`;
+  const most = toWrite + toGrade;
+  const calls = toGrade === 0 ? `${writing} model calls to write answers` : `${canStop ? `${fewestToWrite} to` : "up to"} ${most} model calls: ${writing} to write answers and up to ${toGrade} to grade them`;
+  return `${calls}, not counting repeats`;
 }
 function prepareGrader({ file, config: config2, cases }, runner, env, model) {
   if (!config2.grader || cases.every((c) => c.questions.length === 0)) {

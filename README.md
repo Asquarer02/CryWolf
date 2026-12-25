@@ -181,11 +181,21 @@ An answer passes only if every check passes and every question gets a yes. The g
 
 To see whether you can trust the grader, label some answers yourself and run `npx github:Asquarer02/CryWolf grader-report tests/labels.yml`. It shows how often the grader agrees with you, and where it doesn't. [How to label answers](docs/configuration.md#can-you-trust-the-grader).
 
+### Already using Promptfoo?
+
+Keep your tests. Save the results for the old and the new prompt as JSON, and one command gives the verdict without any model calls:
+
+```sh
+npx github:Asquarer02/CryWolf promptfoo old.json new.json
+```
+
+[How to make the two files](docs/configuration.md#if-you-use-promptfoo).
+
 ## How it decides
 
 1. **It runs both prompts** on every case, several times each. The old prompt is the one your branch started from.
 2. **It compares them case by case.** Running a case more often makes its score steadier, but it still counts as one case.
-3. **It asks what luck would do.** If the prompts were equally good, each case could as easily have moved the other way. CryWolf flips the changes in up to 10,000 combinations to see what luck alone gives. If a change this large turns up 5% of the time or less, the change is real.
+3. **It asks what luck would do.** If the prompts were equally good, each case could as easily have moved the other way. CryWolf flips the changes in up to 10,000 combinations to see what luck alone gives. If a change this large turns up 5% of the time or less, the change is real. With [`stop_early`](docs/statistics.md#stopping-early), the rule is stricter, because it looks more than once.
 4. **It compares a real drop with your limit**, `biggest_ok_drop`. At or over the limit, the check fails.
 
 Every result also states the smallest drop it could detect, so you know what a pass might have missed. [How CryWolf decides](docs/statistics.md) explains the method, with examples.
@@ -212,6 +222,8 @@ The old prompt's half can be saved. The workflow above also runs on pushes to `m
 A second, weekly workflow can tell you when the model itself has changed. It runs all your cases again on the prompt that nobody edited, compares the answers with the saved ones, and fails if the difference is unlikely to be chance. [Set up the weekly check](docs/configuration.md#checking-the-model-every-week).
 
 Cases with questions need up to as many again for grading. The log says how many to expect before the first one.
+
+With `stop_early: true`, a check stops as soon as the result is clear, so a big drop takes about a third of the calls. It works best with 100 cases or more. [How stopping early works](docs/statistics.md#stopping-early).
 
 Set `max_calls` in the config to limit them. A check that could need more fails before it makes any. Failed calls and unreadable replies are tried again, with up to five requests per call. Neither number counts those repeats, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
 

@@ -8,7 +8,7 @@ The code is in [`src/core/verdict.ts`](../src/core/verdict.ts).
 
 Suppose the two prompts were equally good. Then a case that dropped could just as easily have risen, as if a coin had decided the direction.
 
-So CryWolf flips the direction of the changes in every possible combination and counts how often the overall change comes out at least as large as the real one, up or down. If that is 5% of the time or less, chance is a poor explanation and the change is called **real**. This is a paired permutation test.
+So CryWolf flips the direction of the changes in every possible combination and counts how often the overall change comes out at least as large as the real one, up or down. If that is 5% of the time or less, chance is a poor explanation and the change is called **real**. This is a paired permutation test. A check that can [stop early](#stopping-early) needs stronger evidence than 5%.
 
 **Example.** Six cases all drop. There are 2^6 = 64 combinations, and only two are this extreme: all down and all up. That is 2 in 64, or 3%, so the drop is real. With five cases it is 2 in 32, or 6%. That is why **fewer than six cases can never show a real change**.
 
@@ -82,11 +82,65 @@ So this notices only large changes, and hardly any for an unsteady prompt, with 
 
 **Reused answers also share their luck.** If the saved ones happened to come out well, every pull request compared with them looks a little worse. Each verdict on its own is as reliable as before, but several "Worse" in a row are weaker evidence than they seem.
 
+## Stopping early
+
+With `stop_early: true` and 3 runs, CryWolf looks at the results after 1, 2 and 3 runs, and stops as soon as the check clearly passes or fails. It is off by default. With more runs it still looks only three times: after a third of the runs, after two thirds (both rounded up) and at the end. The code is in [`src/core/early-stopping.ts`](../src/core/early-stopping.ts).
+
+Looking three times gives chance three tries. To make up for that, each look needs stronger evidence:
+
+- **Real change:** a look calls a change real only if chance explains it 5% ÷ 3 = 1.67% of the time or less. Over all three looks, a false alarm is then no more likely than with one look at 5%.
+- **Interval:** each look uses a wider interval, so that all three together are right 95% of the time. A clear pass is therefore as trustworthy as with one look.
+- **Smallest detectable drop:** it grows, because the 2.8 standard errors above become 3.2, and at least seven cases must change the same way, not six.
+
+With `runs: 2` there are two looks at 2.5% each, which takes 3.1 standard errors and seven cases. With `runs: 1` the setting does nothing.
+
+**A result that would only warn never stops the check.** More runs could still settle "Not enough tests", or take a small real drop over your limit. "Incomplete" is judged on the runs made so far, so a check that loses many answers in its first run carries on.
+
+These simulations compare always using 3 runs with stopping early, for a 10-point limit. The "steady" and "unsteady" prompts are [described below](#how-many-cases-do-you-need). A true drop is made by breaking some cases completely. The percentages show how often each way gives the right verdict, and can be off by about 7 points.
+
+**A steady prompt**
+
+| Cases | True drop | Right verdict | All 3 runs | Stopping early | Calls saved |
+| ----: | --------: | ------------- | ---------: | -------------: | ----------: |
+|    50 |         0 | Clear pass    |        70% |            69% |         27% |
+|    50 |         5 | Not Worse     |        88% |            91% |          8% |
+|    50 |        10 | Worse         |        48% |            36% |         15% |
+|    50 |        20 | Worse         |        94% |            83% |         42% |
+|    50 |        40 | Worse         |       100% |           100% |         67% |
+|   100 |         0 | Clear pass    |        97% |            98% |         52% |
+|   100 |         5 | Not Worse     |        96% |            91% |         15% |
+|   100 |        10 | Worse         |        55% |            68% |         37% |
+|   100 |        20 | Worse         |       100% |           100% |         65% |
+|   100 |        40 | Worse         |       100% |           100% |         67% |
+
+**An unsteady prompt**
+
+| Cases | True drop | Right verdict | All 3 runs | Stopping early | Calls saved |
+| ----: | --------: | ------------- | ---------: | -------------: | ----------: |
+|    50 |         0 | Clear pass    |        29% |            16% |          5% |
+|    50 |         5 | Not Worse     |        90% |            95% |          3% |
+|    50 |        10 | Worse         |        30% |            19% |          7% |
+|    50 |        20 | Worse         |        89% |            82% |         34% |
+|    50 |        40 | Worse         |       100% |           100% |         67% |
+|   100 |         0 | Clear pass    |        67% |            60% |         18% |
+|   100 |         5 | Not Worse     |        90% |            87% |          8% |
+|   100 |        10 | Worse         |        50% |            50% |         17% |
+|   100 |        20 | Worse         |       100% |            99% |         56% |
+|   100 |        40 | Worse         |       100% |           100% |         67% |
+
+- **Big drops need about a third of the calls**, and are still caught.
+- **It saves little when the result is unclear**, which is common with 50 cases or an unsteady prompt.
+- **With 50 cases it gives a clear answer less often.** A 20-point drop in a steady prompt is caught 83% of the time instead of 94%, and most of the rest get "Not enough tests". With 100 cases, drops of 20 points or more are caught as often as before.
+- **A real drop near your limit can be called Worse more often.** After one run the measured drop is rough, so it can land over the limit by luck. For a steady prompt with 100 cases, a true 5-point drop fails the check 9% of the time instead of 4%. The rule for real changes only protects a prompt that didn't get worse at all.
+
+`npm run early-stopping` prints both tables in about three minutes.
+
 ## Has the model changed?
 
 The [weekly check](configuration.md#checking-the-model-every-week) treats the saved answers as the old side and fresh answers to the same prompt as the new side. Then it asks whether [the change is real](#is-the-change-real), up or down.
 
 - **It can raise a false alarm.** If nothing changed, it alerts at most about 5% of the time for each prompt. That is up to two or three alerts a year with one prompt, and more with several. An alert about a new model name has nothing to do with luck, but a provider that switches between several models, or sometimes leaves the name out, can cause one.
+- **Cases without a graded answer are left out.** A pull request check counts them as the [average of all cases](#how-many-answers-can-be-missing). That is less than a case that always passed, so here a few failed gradings would move many cases a little the same way and look like a real change.
 - **It can miss a change.** It uses every case and run, so it notices much more than five reruns do, but it has the same [blind spot](#what-could-it-miss) as any check. Its page states the smallest drop it could detect. With fewer than six cases it can only notice a new name.
 - **The answers that raised an alert are not kept.** They were noticed because they were extreme, so pull requests compared with them would look too good or too bad. The run makes another set instead.
 

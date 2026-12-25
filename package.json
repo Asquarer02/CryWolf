@@ -20,7 +20,8 @@
     "provider-test": "node lab/provider-test/main.ts",
     "noise-test": "node lab/noise-test/main.ts",
     "grader-test": "node lab/grader-test/main.ts",
-    "detectable-drop": "node lab/detectable-drop/main.ts"
+    "detectable-drop": "node lab/detectable-drop/main.ts",
+    "early-stopping": "node lab/early-stopping/main.ts"
   },
   "dependencies": {
     "@actions/cache": "6.3.0",

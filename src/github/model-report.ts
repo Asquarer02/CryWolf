@@ -1,15 +1,18 @@
-import type { Run } from "../core/answers.ts";
 import { MOST_MISSING_SHARE } from "../core/comparison.ts";
 import type { ModelCheck } from "../core/model-check.ts";
+import type { NewModel } from "../core/saved-answers.ts";
 import type { VerdictNumbers } from "../core/verdict.ts";
+import {
+  counted,
+  detectableDrop,
+  difference,
+  percent,
+} from "../verdict-text.ts";
 import type { PromptSetup } from "./changed-prompts.ts";
 import {
   code,
   LONGEST_COMMENT,
-  modelNames,
-  percent,
   renderChangedCases,
-  renderDifference,
   renderFailedCalls,
 } from "./comment.ts";
 
@@ -84,11 +87,12 @@ function renderOutcome(outcome: ModelOutcome, space: number): string {
   if (status === "incomplete" || !numbers) {
     return [
       "## ⚠️ CryWolf: Incomplete",
-      `<p>${prompt}: more than ${100 * MOST_MISSING_SHARE}% of the fresh answers, or every one that needed grading, are missing or could not be graded. This says nothing about the model. The saved answers stay in use.</p>`,
+      `<p>${prompt}: more than ${100 * MOST_MISSING_SHARE}% of the fresh answers are missing or could not be graded, or no case is left to compare. This says nothing about the model. The saved answers stay in use.</p>`,
       ...failed,
     ].join("\n\n");
   }
 
+  const leftOut = cases.length - numbers.cases;
   const parts = [
     status === "unchanged"
       ? "## ✅ CryWolf: no sign of a model change"
@@ -96,8 +100,13 @@ function renderOutcome(outcome: ModelOutcome, space: number): string {
     `<p>${prompt}: ${explain(check)}</p>`,
     renderNumbers(numbers),
     ...failed,
+    ...(leftOut > 0
+      ? [
+          `${counted(leftOut, "case")} left out, because no fresh answer came or none could be graded.`,
+        ]
+      : []),
     ...(replaced ? [explainReplaced(replaced)] : []),
-    `<p><sub>${cases.length} cases · ${config.runs} runs each</sub></p>`,
+    `<p><sub>${cases.length} cases · ${config.runs} ${config.runs === 1 ? "run" : "runs"} each</sub></p>`,
   ];
   const used = parts.join("\n\n").length;
   parts.splice(
@@ -127,26 +136,18 @@ function explain(check: ModelCheck): string {
 
 /** A sentence for the writer and one for the grader, if its name changed. */
 function describeNames(
-  { cases }: ModelCheck,
+  { newModels: { writer, grader } }: ModelCheck,
   show: (name: string) => string = (name) => name,
 ): string[] {
-  const names = (side: "old" | "new") =>
-    modelNames(cases.flatMap((c): Run[] => c[side]));
-  const [before, now] = [names("old"), names("new")];
-  const list = (set: Set<string | null>) =>
-    [...set].map((name) => (name === null ? "no name" : show(name))).join(", ");
-  const describe = (
-    what: string,
-    old: Set<string | null>,
-    fresh: Set<string | null>,
-  ) =>
-    [...fresh].some((name) => !old.has(name)) && old.size > 0
-      ? [`${what} came from ${list(old)}, and now from ${list(fresh)}.`]
+  const list = (names: (string | null)[]) =>
+    names.map((name) => (name === null ? "no name" : show(name))).join(", ");
+  const describe = (what: string, model: NewModel | undefined) =>
+    model
+      ? [
+          `${what} came from ${list(model.before)}, and now from ${list(model.now)}.`,
+        ]
       : [];
-  return [
-    ...describe("Answers", before.models, now.models),
-    ...describe("Gradings", before.graders, now.graders),
-  ];
+  return [...describe("Answers", writer), ...describe("Gradings", grader)];
 }
 
 function renderNumbers(numbers: VerdictNumbers): string {
@@ -154,7 +155,8 @@ function renderNumbers(numbers: VerdictNumbers): string {
 | --- | --- | --- |
 | Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |
 
-${renderDifference(numbers, 0)}`;
+- **Difference:** ${difference(numbers, 0)}
+- **Smallest drop this run can detect:** ${detectableDrop(numbers)}`;
 }
 
 function explainReplaced(replaced: Replaced): string {
