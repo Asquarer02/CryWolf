@@ -1,4 +1,5 @@
-name: CryWolf
+# The Marketplace refuses the name of a GitHub user, and "crywolf" is one.
+name: CryWolf Prompt Check
 description: Know when your prompt really got worse.
 inputs:
   api_key:
@@ -14,6 +15,9 @@ inputs:
   github_token:
     description: Reads the changed files and writes the comment.
     default: ${{ github.token }}
+branding:
+  icon: bell
+  color: yellow
 runs:
   using: node24
   main: dist/index.cjs

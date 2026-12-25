@@ -9,5 +9,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "lab", "test", "vitest.config.ts"]
+  "include": ["src", "lab", "test", "build.ts", "vitest.config.ts"]
 }
