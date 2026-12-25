@@ -1118,7 +1118,7 @@ test.each([
   expect(comments[0]?.body).not.toContain("calls failed");
 });
 
-test("an answer whose grading stays unreadable is left out, not failed", async () => {
+test("an answer whose grading stays unreadable doesn't count as failed", async () => {
   const { push, comments, received } = await setUp(
     withGrader((prompt) =>
       answer(prompt.includes("diff 1") ? "I can't say" : "1. Yes"),

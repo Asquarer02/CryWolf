@@ -25,7 +25,7 @@ export interface Grade {
   reply: ModelAnswer;
 }
 
-export interface GradeOptions extends AskOptions {
+export interface GradeOptions extends Omit<AskOptions, "maxAttempts"> {
   /** How often to ask, at most, when the reply can't be read. 3 by default. */
   tries?: number;
 }

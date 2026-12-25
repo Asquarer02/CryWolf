@@ -209,7 +209,7 @@ Grading isn't included, because only the check pays for it. Every case counts eq
 
 ## When calls fail
 
-A provider that is slow or busy never makes a prompt look worse:
+A failed call never counts as a failed answer, so a slow or busy provider rarely makes a prompt [look worse](statistics.md#how-many-answers-can-be-missing):
 
 - **Timeouts, rate limits, dropped connections and server errors** are retried. A call times out after 60 seconds. If the provider says how long to wait, CryWolf waits that long, but a call fails at once if the wait is over a minute.
 - **An empty answer or an unreadable grader reply** is asked for up to three times in all.
