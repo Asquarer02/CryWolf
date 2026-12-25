@@ -25,7 +25,8 @@ const limits = ({ settings }: SavedRun) => `### Limits
 - The code changes are public, so the models may have seen them in training.
 - The grader makes mistakes too. [The grader test](../grader-test/README.md) measures how many.
 - The breaks were written by us, and had to show in a small rehearsal. Real ones may be harder to see.
-- The grader missed the grader test's bar of 90% on what changed, so the code also checks that a message names something from the change. On the study's 100 wording commits, the two together reject 16 of 17 messages that people found vague, but also 17 of 93 that they found clear. Most of those name nothing, which every prompt meant to work asks for. The check can't tell whether the message says anything useful about the name.
+- The grader missed the grader test's bar of 90% on what changed. Of the messages in its final test, it accepted 305 of 306 that people found clear, and caught 58 of 68 that they found vague. Of the vague ones written by AI, as here, it caught 37 of 41.
+- The scoring was changed once, after the rehearsal had started but before its results were looked at. At first, a message also had to name something from the change, checked by code. In the grader test's final messages, that caught 66 of the 68 vague ones, but accepted only 254 of the 306 clear ones. The project's owner chose the grader alone. The check is still shown, but doesn't count.
 - A message isn't asked to explain why the change was made, because a code change seldom shows it.
 - The rates over many draws reuse the same few runs, so they can easily be some points off. They are estimates for this prompt and these cases, not general facts.`;
 
@@ -165,7 +166,7 @@ function describeRun({ settings, outcomes }: SavedRun): string {
         ]
       : []),
     `- Started on ${settings.startedAt.slice(0, 10)} from commit \`${settings.commit}\``,
-    `- Checked by code: ${settings.nameCheck}`,
+    `- Checked by code, but not counted: ${settings.nameCheck}`,
     ...settings.questions.map(
       ({ text, isCounted }) =>
         `- Asked${isCounted ? "" : ", but not counted"}: "${text}"`,
@@ -272,7 +273,7 @@ function questionTable(saved: SavedRun): string {
   const header = [
     "Version",
     "Passed",
-    "Names something",
+    "Names something (not counted)",
     ...questions.map(describeQuestion),
   ];
   return `| ${header.join(" | ")} |

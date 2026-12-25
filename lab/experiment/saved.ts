@@ -60,7 +60,7 @@ export interface Graded extends Place, Reply {
   type: "graded";
   /** One for each question, in order. True means yes. */
   answers: boolean[];
-  /** What the code found, by `namesTheChange`. */
+  /** What the code found, by `namesTheChange`. It decides nothing. */
   namesTheChange: boolean;
 }
 
@@ -153,12 +153,10 @@ export class SavedRun {
     return this.#answers.get(keyOf(place)) ?? place;
   }
 
-  isPass({ answers, namesTheChange }: Graded): boolean {
-    return (
-      namesTheChange &&
-      this.settings.questions.every(
-        ({ isCounted }, q) => !isCounted || answers[q],
-      )
+  /** Only the grader decides. What the code found is saved to be shown beside it. */
+  isPass({ answers }: Graded): boolean {
+    return this.settings.questions.every(
+      ({ isCounted }, q) => !isCounted || answers[q],
     );
   }
 
