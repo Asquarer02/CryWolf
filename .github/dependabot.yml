@@ -1,0 +1,11 @@
+# The workflows name actions by commit, so that nobody can swap the code behind a
+# tag. This proposes the newer commits.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

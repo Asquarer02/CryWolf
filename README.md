@@ -111,6 +111,7 @@ concurrency:
 jobs:
   crywolf:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: Asquarer02/CryWolf@v1.0
         with:
@@ -216,11 +217,13 @@ CryWolf itself has no server or account. You pay only your model provider, and G
 ## Security
 
 - **Permissions:** it needs to read your files and write pull request comments, nothing else. The optional [page of scores](docs/history.md) has a workflow of its own, which can write to your repo and saves to a branch.
-- **Forks:** pull requests from forks are skipped, because GitHub doesn't share secrets with them.
-- **Keys:** they come from repository secrets, and CryWolf hides them in its logs and comments.
+- **Forks:** pull requests from forks are skipped, because GitHub doesn't share secrets with them. A skipped check still shows as passed, so test a prompt from a fork yourself before you merge it.
+- **Keys:** they come from repository secrets, and CryWolf hides them in its logs and comments. Anyone who can push a branch to your repo can use those secrets, with or without CryWolf, so give write access only to people you trust. [How to protect your key and your bill](docs/configuration.md#protecting-your-key-and-your-bill).
 - **Model output:** it is shown as plain text, so an answer can't add links or images to the comment, or notify anyone with an `@`.
 - **What is sent:** your prompt and cases go to the model provider you choose. The grader gets the inputs, facts, questions and answers, but not the prompt.
 - **What is saved:** the models' answers, in GitHub's cache. Anyone who can open a pull request can read them, so keep secrets out of your cases.
+
+Found a hole? [Report it privately](SECURITY.md).
 
 ## What it can't do yet
 
