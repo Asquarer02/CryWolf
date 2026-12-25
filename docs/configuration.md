@@ -253,7 +253,7 @@ A failed call never counts as a failed answer, so a slow or busy provider rarely
 - **No call takes more than five requests**, counting every kind of repeat.
 - **An answer that still doesn't come is missing**, not failed.
 - **An answer whose grading fails** counts for as much as the graded answers to the same case. If two of three answers were graded and one got a yes, the third counts as half a pass. If none could be graded, it counts for as much as the prompt's graded answers to all cases.
-- **If more than 20% of either prompt's answers are missing or ungraded, the verdict is Incomplete.** The same goes if every grading of a prompt failed. The check passes with a warning and shows no pass rates. CryWolf starts no new calls once more than 20% have failed. [Why 20%?](statistics.md#how-many-answers-can-be-missing)
+- **If more than 20% of either prompt's answers are missing or ungraded, the verdict is Incomplete.** The same goes if every grading of a prompt failed. The check passes with a warning and shows no pass rates. CryWolf starts no new calls once more than 20% have failed. A check that can [stop early](#stopping-early) doesn't stop at a look where over 20% of the answers so far are missing. [Why 20%?](statistics.md#how-many-answers-can-be-missing)
 
 The reruns that check [saved answers](#saved-answers) don't count towards the 20%, because they aren't part of the verdict.
 

@@ -195,7 +195,7 @@ npx github:Asquarer02/CryWolf promptfoo old.json new.json
 
 1. **It runs both prompts** on every case, several times each. The old prompt is the one your branch started from.
 2. **It compares them case by case.** Running a case more often makes its score steadier, but it still counts as one case.
-3. **It asks what luck would do.** If the prompts were equally good, each case could as easily have moved the other way. CryWolf flips the changes in up to 10,000 combinations to see what luck alone gives. If a change this large turns up 5% of the time or less, the change is real.
+3. **It asks what luck would do.** If the prompts were equally good, each case could as easily have moved the other way. CryWolf flips the changes in up to 10,000 combinations to see what luck alone gives. If a change this large turns up 5% of the time or less, the change is real. With [`stop_early`](docs/statistics.md#stopping-early), the rule is stricter, because it looks more than once.
 4. **It compares a real drop with your limit**, `biggest_ok_drop`. At or over the limit, the check fails.
 
 Every result also states the smallest drop it could detect, so you know what a pass might have missed. [How CryWolf decides](docs/statistics.md) explains the method, with examples.
