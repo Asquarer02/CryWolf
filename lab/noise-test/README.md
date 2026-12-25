@@ -19,7 +19,7 @@ The rule was committed before the first real run: 10% or more on the bottom righ
 
 - **The prompt passes only 45% of the time.** Scores move most around 50%. A prompt that nearly always passes would vary less.
 - **Ten cases is few.** In a rough simulation, 60 cases with these same pass rates and 3 runs each still gave about 16% false alarms on a 5-point drop. That figure is not in `results.json`.
-- **The variation comes from the writer and the grader together.** The grader was `gpt-oss-20b`. CryWolf's own runs have since moved to Gemma 4, and the grading instructions have been reworded. The grader hasn't been checked against people yet; Part A does that. It gave opposite results to identical text in one of the two cases where a message came up twice.
+- **The variation comes from the writer and the grader together.** The grader was `gpt-oss-20b`. CryWolf's own runs have since moved to Gemma 4, and the grading instructions have been reworded. That old grader was never checked against people; [Part A](../grader-test/README.md) checks the new one. It gave opposite results to identical text in one of the two cases where a message came up twice.
 - **The comparisons share the same 10 runs**, so the rates are estimates for this prompt and these cases, not general facts.
 
 ## Cost

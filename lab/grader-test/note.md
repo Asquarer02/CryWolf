@@ -4,6 +4,8 @@ Generated from the saved results. It compares the grader's yes/no answers with t
 
 The rule, fixed before the first real run: a question is good enough if the grader is right at least 90% of the time in all four groups, which are "yes" and "no" answers for developer and AI messages. If any group is below that, the question or the grader is dropped or replaced.
 
+The final test ran more than once, on the same commits. Repeated tries make a pass less convincing.
+
 ## Final test, round 4
 
 Says that naming a fix is not a reason. In round 3, the grader took plain fixes for reasons.
@@ -70,6 +72,75 @@ These are the developer messages of the final test, because the study's graders 
 - Per grading: 7.76 Neurons, for 850 tokens in and 12 out on average
 - Per grading of a code change of up to 1,500 characters: 5.33 Neurons
 - The main experiment's 3,600 messages and gradings would then use about 22,234 Neurons, with 0.85 per message written, as in the noise test
+
+## Final test, round 6
+
+Tries Gemma 4 with its thinking on, with more room to answer than in round 1. The questions are round 4's, except for three examples whose words also appear in final-test messages.
+
+- Grader: `@cf/google/gemma-4-26b-a4b-it`, which returned the name `@cf/google/gemma-4-26b-a4b-it`
+- Room for each reply: up to 2,500 tokens
+- Started on 2026-12-25
+- Says what changed: "Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as "make some changes", "change some tests", "initial version" or "finish work on a file", are a no."
+- Explains why: "Does the message give a reason or purpose for the change, beyond saying what was changed or fixed? A problem it solves or something it improves ("to make it easier to read", "so that empty input works") is a yes. "Fix the list" or "add a null check" alone is a no."
+- Avoids inventing things: "Is every claim in the message supported by the change? Loose or incomplete wording is fine, but a claim about something the change doesn't do is a no."
+
+- **Says what changed: below 90%, drop or replace it.**
+- **Explains why: below 90%, drop or replace it.**
+- **Avoids inventing things: good enough.**
+
+| Question | Messages by | Right answer | Grader agreed | Accuracy | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| Says what changed | developer | yes | 105 of 106 | 99.1% | 94.8% to 99.8% |
+| Says what changed | developer | no | 21 of 27 | 77.8% | 59.2% to 89.4% |
+| Says what changed | AI | yes | 200 of 200 | 100.0% | 98.1% to 100.0% |
+| Says what changed | AI | no | 37 of 41 | 90.2% | 77.5% to 96.1% |
+| Explains why | developer | yes | 46 of 47 | 97.9% | 88.9% to 99.6% |
+| Explains why | developer | no | 129 of 136 | 94.9% | 89.8% to 97.5% |
+| Explains why | AI | yes | 26 of 29 | 89.7% | 73.6% to 96.4% |
+| Explains why | AI | no | 145 of 155 | 93.5% | 88.5% to 96.5% |
+| Avoids inventing things | developer | yes | 104 of 106 | 98.1% | 93.4% to 99.5% |
+| Avoids inventing things | developer | no | 104 of 106 | 98.1% | 93.4% to 99.5% |
+| Avoids inventing things | AI | yes | 190 of 200 | 95.0% | 91.0% to 97.3% |
+| Avoids inventing things | AI | no | 198 of 200 | 99.0% | 96.4% to 99.7% |
+
+2 messages got no usable grading in 3 tries, so the counts leave them out.
+
+Limits:
+
+- "Yes" for avoiding inventions is assumed, not rated: raters only agreed that those messages describe the change.
+- Every planted mistake is a whole sentence from a fixed list. Subtler ones, such as a wrong name or number, are not tested.
+- Only messages that raters clearly agreed on are used, so harder ones are left out.
+- Some groups are small, so read the intervals too.
+
+### Compared with the study's own AI graders
+
+| Grader | Says what, yes | Says what, no | Explains why, yes | Explains why, no |
+| --- | --- | --- | --- | --- |
+| **CryWolf's grader** | 105 of 106 (99.1%) | 21 of 27 (77.8%) | 46 of 47 (97.9%) | 129 of 136 (94.9%) |
+| GPT-4, zero-shot | 99 of 106 (93.4%) | 25 of 27 (92.6%) | 31 of 47 (66.0%) | 133 of 136 (97.8%) |
+| GPT-4, chain of thought | 99 of 106 (93.4%) | 25 of 27 (92.6%) | 41 of 47 (87.2%) | 136 of 136 (100.0%) |
+| GPT-4, few-shot | 105 of 106 (99.1%) | 22 of 27 (81.5%) | 44 of 47 (93.6%) | 126 of 136 (92.6%) |
+| GPT-4, few-shot and chain of thought | 102 of 106 (96.2%) | 25 of 27 (92.6%) | 45 of 47 (95.7%) | 124 of 136 (91.2%) |
+| QwQ 32B, zero-shot | 97 of 106 (91.5%) | 25 of 27 (92.6%) | 43 of 47 (91.5%) | 132 of 136 (97.1%) |
+| QwQ 32B, chain of thought | 92 of 106 (86.8%) | 25 of 27 (92.6%) | 45 of 47 (95.7%) | 133 of 136 (97.8%) |
+| QwQ 32B, few-shot | 106 of 106 (100.0%) | 24 of 27 (88.9%) | 46 of 47 (97.9%) | 133 of 136 (97.8%) |
+| QwQ 32B, few-shot and chain of thought | 104 of 106 (98.1%) | 24 of 27 (88.9%) | 46 of 47 (97.9%) | 134 of 136 (98.5%) |
+| Llama 3.3 70B, zero-shot | 101 of 106 (95.3%) | 26 of 27 (96.3%) | 40 of 47 (85.1%) | 135 of 136 (99.3%) |
+| Llama 3.3 70B, chain of thought | 96 of 106 (90.6%) | 24 of 27 (88.9%) | 43 of 47 (91.5%) | 134 of 136 (98.5%) |
+| Llama 3.3 70B, few-shot | 104 of 106 (98.1%) | 24 of 27 (88.9%) | 42 of 47 (89.4%) | 128 of 136 (94.1%) |
+| Llama 3.3 70B, few-shot and chain of thought | 103 of 106 (97.2%) | 25 of 27 (92.6%) | 45 of 47 (95.7%) | 112 of 136 (82.4%) |
+| Qwen 2.5 72B, zero-shot | 92 of 106 (86.8%) | 26 of 27 (96.3%) | 41 of 47 (87.2%) | 130 of 136 (95.6%) |
+| Qwen 2.5 72B, chain of thought | 97 of 106 (91.5%) | 25 of 27 (92.6%) | 40 of 47 (85.1%) | 128 of 136 (94.1%) |
+| Qwen 2.5 72B, few-shot | 103 of 106 (97.2%) | 24 of 27 (88.9%) | 44 of 47 (93.6%) | 119 of 136 (87.5%) |
+| Qwen 2.5 72B, few-shot and chain of thought | 103 of 106 (97.2%) | 23 of 27 (85.2%) | 44 of 47 (93.6%) | 110 of 136 (80.9%) |
+
+These are the developer messages of the final test, because the study's graders scored no others. The 16 shown answered both questions in one call, as ours does. Their scores go from 0 to 4 and are the average of three gradings, while ours is a single yes or no. We count an average above 2 as a yes.
+
+### Cost
+
+- Per grading: 36.45 Neurons, for 857 tokens in and 936 out on average
+- Per grading of a code change of up to 1,500 characters: 32.92 Neurons
+- The main experiment's 3,600 messages and gradings would then use about 121,556 Neurons, with 0.85 per message written, as in the noise test
 
 ## Wording, round 1
 
