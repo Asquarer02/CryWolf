@@ -8,7 +8,7 @@ The code is in [`src/core/verdict.ts`](../src/core/verdict.ts).
 
 Suppose the two prompts were equally good. Then a case that dropped could just as easily have risen, as if a coin had decided the direction.
 
-So CryWolf flips the direction of the changes in every possible combination and counts how often the overall change comes out at least as large as the real one, up or down. If that is 5% of the time or less, chance is a poor explanation and the change is called **real**. This is a paired permutation test.
+So CryWolf flips the direction of the changes in every possible combination and counts how often the overall change comes out at least as large as the real one, up or down. If that is 5% of the time or less, chance is a poor explanation and the change is called **real**. This is a paired permutation test. A check that can [stop early](#stopping-early) needs stronger evidence than 5%.
 
 **Example.** Six cases all drop. There are 2^6 = 64 combinations, and only two are this extreme: all down and all up. That is 2 in 64, or 3%, so the drop is real. With five cases it is 2 in 32, or 6%. That is why **fewer than six cases can never show a real change**.
 

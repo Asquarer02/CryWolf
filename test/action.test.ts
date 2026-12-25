@@ -1501,6 +1501,24 @@ test("with stop_early and many runs, there are still only three looks", async ()
   expect(log.join("\n")).toContain("needs 42 to 98 model calls");
 });
 
+test("with stop_early and two runs, each of the two looks uses 2.5%", async () => {
+  // Nine of ten cases drop and one rises, which has a chance of 22 in 2^10, or
+  // 2.1%. That is enough for one of two looks, but not for one of three.
+  const { push, received, comments } = await setUp({
+    ...stoppingEarly(
+      `${"- { input: a, checks: { contains: fix } }\n".repeat(9)}- { input: b, checks: { contains: Roses } }\n`,
+      "runs: 2",
+    ),
+    reply: goodOldBadNew,
+  });
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  expect(received).toHaveLength(20);
+  expect(comments[0]?.body).toContain("CryWolf: Worse");
+  expect(comments[0]?.body).toContain("stopped after 1 of 2");
+});
+
 test("with stop_early, the expected number of calls is a range", async () => {
   const { push, received, baseUrl } = await setUp(withGrader(noToRoses));
   const early = (more = "") => ({
@@ -2139,7 +2157,7 @@ test("reruns whose grading failed say nothing about the saved answers", async ()
   expect(comments[0]?.body).toContain("| Pass rate | 100% | 100% |");
 });
 
-test("a check that stops early saves nothing and compares nothing", async () => {
+test("a check that loses too many answers saves nothing and compares nothing", async () => {
   const { push, received, comments, cache } = await setUp({
     reply: (_, call) =>
       promptOf(call).includes(NEW_PROMPT)
@@ -2226,6 +2244,36 @@ test("a new model is noticed before the first early look", async () => {
   expect(comments[0]?.body).not.toContain("writer-1");
   // One run of three is not a full set.
   expect(cache.countOn("refs/pull/7/merge")).toBe(0);
+});
+
+test("a new model that first shows up at the second look is noticed there", async () => {
+  let newAnswers = 0;
+  const { push, merge, received, comments } = await setUp({
+    ...stoppingEarly(SEVEN_CASES),
+    reply: (_, call) => {
+      const isNew = promptOf(call).includes(NEW_PROMPT);
+      if (isNew) newAnswers += 1;
+      // The model changes, and the new prompt breaks, after its first run.
+      const isLater = newAnswers > 7;
+      return answer(
+        isNew && isLater ? "Roses" : "fix: it",
+        isLater ? "writer-2" : "writer-1",
+      );
+    },
+  });
+  await merge();
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+
+  const body = comments[0]?.body ?? "";
+  // Five reruns, two runs of the new prompt, and two of the old to match them.
+  expect(fromOld(received)).toHaveLength(5 + 14);
+  expect(received).toHaveLength(5 + 14 + 14);
+  expect(body).toContain("a model with another name answers now");
+  expect(body).toContain("stopped after 2 of 3");
+  // The saved answers are gone, not added to.
+  expect(body).toContain("passed 2 of 2 before, 1 of 2 now");
 });
 
 test("a mistake in the setup on main is explained before any model call", async () => {

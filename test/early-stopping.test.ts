@@ -33,10 +33,12 @@ test("a replay that never gets clear ends after the last run", async () => {
   expect(replay.verdict.verdict).toBe("Not enough tests");
 });
 
-test.each([8, 20])(
-  "with %i cases and equal prompts, three looks call a drop real at most 1 time in 40",
-  async (cases) => {
-    const trials = 1000;
+test.each([
+  { cases: 8, trials: 1000 },
+  { cases: 100, trials: 400 },
+])(
+  "with $cases cases and equal prompts, three looks call a change real at most 5% of the time",
+  async ({ cases, trials }) => {
     const random = seededRandom(cases);
 
     let falseAlarms = 0;
@@ -45,17 +47,16 @@ test.each([8, 20])(
         { prompt: "unsteady", cases, runs: 3 },
         random,
       );
-      // With a limit of 0, any look that calls a drop real stops as Worse.
+      // With a limit of 0, any look that calls a change real stops the check.
       const { verdict } = await replayWithEarlyStopping(results, {
         runs: 3,
         biggestOkDrop: 0,
       });
-      if (verdict.verdict === "Worse") falseAlarms++;
+      if (["Worse", "Better"].includes(verdict.verdict)) falseAlarms++;
     }
 
-    // Half of the 5%, as the rest is gains, plus three standard errors of
-    // simulation error.
-    expect(falseAlarms / trials).toBeLessThanOrEqual(0.025 + 3 * 0.005);
+    // Three looks at 5% each would reach about 8% with 100 cases.
+    expect(falseAlarms / trials).toBeLessThanOrEqual(0.05);
   },
   60_000,
 );
