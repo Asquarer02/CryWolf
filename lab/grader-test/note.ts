@@ -191,7 +191,27 @@ function agreementOn(
   return found?.[label ? "yes" : "no"] ?? { agreed: 0, labels: 0 };
 }
 
+/** The questions that passed the bar in this round's test. */
+export function goodQuestions(round: TestedRound): Question[] {
+  const groups = measureGroups(round);
+  return askedIn(round.results.questions).filter(
+    (question) => rate(question, groups) === "good",
+  );
+}
+
 function verdict(question: Question, groups: Group[]): string {
+  const result = {
+    good: "good enough",
+    below: `below ${GOOD_ENOUGH * 100}%, drop or replace it`,
+    unknown: "can't tell",
+  }[rate(question, groups)];
+  return `**${NAMES[question]}: ${result}.**`;
+}
+
+function rate(
+  question: Question,
+  groups: Group[],
+): "good" | "below" | "unknown" {
   const own = groups.filter((group) => group.question === question);
   const isBelow = own.some(
     ({ agreement: { accuracy } }) => accuracy && accuracy.share < GOOD_ENOUGH,
@@ -201,12 +221,8 @@ function verdict(question: Question, groups: Group[]): string {
     ({ agreement: { accuracy, agreed, labels }, ungraded }) =>
       accuracy && agreed / (labels + ungraded) >= GOOD_ENOUGH,
   );
-  const result = isBelow
-    ? `below ${GOOD_ENOUGH * 100}%, drop or replace it`
-    : isGood
-      ? "good enough"
-      : "can't tell";
-  return `**${NAMES[question]}: ${result}.**`;
+  if (isBelow) return "below";
+  return isGood ? "good" : "unknown";
 }
 
 function accuracyTable(groups: Group[]): string {

@@ -50,6 +50,10 @@ In a Claude cloud session, the keys are saved as network secrets, which are adde
 
 `npm run grader-test` checks how often the grader agrees with the study's human ratings. It needs the study data and the Cloudflare variables above, and continues where it stopped. See [`lab/grader-test`](lab/grader-test/README.md).
 
+## Main experiment
+
+`npm run experiment` tests CryWolf's verdict on versions of one prompt, some of them broken on purpose. It needs the study data, the Cloudflare variables above and a finished grader test, and continues where it stopped. See [`lab/experiment`](lab/experiment/README.md).
+
 ## Website
 
 The site in `site/` has its own packages, so run `npm ci` there too. Then, in `site/`:

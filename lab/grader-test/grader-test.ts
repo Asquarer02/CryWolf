@@ -14,7 +14,7 @@ import { inFixedOrder } from "../study-data/fixed-order.ts";
 import type { LabelledSet } from "../study-data/label.ts";
 import type { Use } from "../study-data/planted.ts";
 import type { Outside } from "../study-data/prepare.ts";
-import { writeNote } from "./note.ts";
+import { goodQuestions, writeNote } from "./note.ts";
 import {
   costPerGrading,
   type FailedTry,
@@ -98,6 +98,44 @@ export async function runGraderTest(
       : "Not finished. Run the same command again to continue.",
   );
   return finished;
+}
+
+export interface SettledGrader {
+  grader: string;
+  /** The name it returned, which a later run has to match. */
+  model: string | null;
+  /** Only those that passed. */
+  questions: Questions;
+}
+
+/** The grader and wording that the last round's final test found good enough. */
+export function readSettledGrader({
+  rounds,
+  studyData,
+  outDir,
+}: Pick<GraderTestOptions, "rounds" | "studyData" | "outDir">): SettledGrader {
+  const final = readTested(rounds, readMessages(studyData), outDir).find(
+    ({ number, results }) =>
+      number === rounds.length && results.use === "final",
+  );
+  if (!final || !isFinished(final)) {
+    throw new Error(
+      "The grader isn't settled yet. Finish `npm run grader-test -- final` first.",
+    );
+  }
+  const { grader, questions, gradings } = final.results;
+  const models = new Set(gradings.map(({ model }) => model));
+  const [model = null] = models;
+  if (models.size > 1) {
+    throw new Error("More than one model answered in the grader's final test.");
+  }
+  return {
+    grader,
+    model,
+    questions: Object.fromEntries(
+      goodQuestions(final).map((question) => [question, questions[question]]),
+    ),
+  };
 }
 
 /** Everything saved so far. A finished round only needs its right answers to match. */
