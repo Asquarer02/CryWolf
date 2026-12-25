@@ -266,6 +266,7 @@ var require_tunnel = __commonJS({
 // node_modules/tunnel/index.js
 var require_tunnel2 = __commonJS({
   "node_modules/tunnel/index.js"(exports2, module2) {
+    "use strict";
     module2.exports = require_tunnel();
   }
 });
@@ -273,6 +274,7 @@ var require_tunnel2 = __commonJS({
 // node_modules/undici/lib/core/symbols.js
 var require_symbols = __commonJS({
   "node_modules/undici/lib/core/symbols.js"(exports2, module2) {
+    "use strict";
     module2.exports = {
       kClose: /* @__PURE__ */ Symbol("close"),
       kDestroy: /* @__PURE__ */ Symbol("destroy"),
@@ -8192,6 +8194,7 @@ var require_fixed_queue = __commonJS({
 // node_modules/undici/lib/dispatcher/pool-stats.js
 var require_pool_stats = __commonJS({
   "node_modules/undici/lib/dispatcher/pool-stats.js"(exports2, module2) {
+    "use strict";
     var { kFree, kConnected, kPending, kQueued, kRunning, kSize } = require_symbols();
     var kPool = /* @__PURE__ */ Symbol("pool");
     var PoolStats = class {
@@ -9756,6 +9759,7 @@ var require_readable = __commonJS({
 // node_modules/undici/lib/api/util.js
 var require_util3 = __commonJS({
   "node_modules/undici/lib/api/util.js"(exports2, module2) {
+    "use strict";
     var assert5 = require("node:assert");
     var {
       ResponseStatusCodeError
@@ -10003,6 +10007,7 @@ var require_api_request = __commonJS({
 // node_modules/undici/lib/api/abort-signal.js
 var require_abort_signal = __commonJS({
   "node_modules/undici/lib/api/abort-signal.js"(exports2, module2) {
+    "use strict";
     var { addAbortListener } = require_util();
     var { RequestAbortedError } = require_errors();
     var kListener = /* @__PURE__ */ Symbol("kListener");
@@ -21410,6 +21415,7 @@ var require_semver2 = __commonJS({
 // node_modules/ms/index.js
 var require_ms = __commonJS({
   "node_modules/ms/index.js"(exports2, module2) {
+    "use strict";
     var s = 1e3;
     var m = s * 60;
     var h = m * 60;
@@ -21526,6 +21532,7 @@ var require_ms = __commonJS({
 // node_modules/debug/src/common.js
 var require_common = __commonJS({
   "node_modules/debug/src/common.js"(exports2, module2) {
+    "use strict";
     function setup(env) {
       createDebug.debug = createDebug;
       createDebug.default = createDebug;
@@ -21703,6 +21710,7 @@ var require_common = __commonJS({
 // node_modules/debug/src/browser.js
 var require_browser = __commonJS({
   "node_modules/debug/src/browser.js"(exports2, module2) {
+    "use strict";
     exports2.formatArgs = formatArgs;
     exports2.save = save;
     exports2.load = load;
@@ -21873,6 +21881,7 @@ var require_browser = __commonJS({
 // node_modules/debug/src/node.js
 var require_node = __commonJS({
   "node_modules/debug/src/node.js"(exports2, module2) {
+    "use strict";
     var tty = require("tty");
     var util5 = require("util");
     exports2.init = init;
@@ -22047,6 +22056,7 @@ var require_node = __commonJS({
 // node_modules/debug/src/index.js
 var require_src = __commonJS({
   "node_modules/debug/src/index.js"(exports2, module2) {
+    "use strict";
     if (typeof process === "undefined" || process.type === "renderer" || process.browser === true || process.__nwjs) {
       module2.exports = require_browser();
     } else {
@@ -22756,6 +22766,7 @@ var require_package = __commonJS({
 // node_modules/@actions/cache/lib/internal/shared/package-version.cjs
 var require_package_version = __commonJS({
   "node_modules/@actions/cache/lib/internal/shared/package-version.cjs"(exports2, module2) {
+    "use strict";
     var packageJson = require_package();
     module2.exports = { version: packageJson.version };
   }
@@ -112827,6 +112838,9 @@ var labelsSchema = array(
 function parseConfig(source, file) {
   return validate3(configSchema, source, file);
 }
+function graderInUse({ grader }, cases) {
+  return cases.some((c) => c.questions.length > 0) ? grader : void 0;
+}
 function modelAddress({ base_url }, field, file, env) {
   const address = base_url.replaceAll(/\$\{(\w+)\}/g, (_, name) => {
     const value = env[name];
@@ -112933,7 +112947,15 @@ function onlyJudged(runs) {
 var import_promises = require("node:fs/promises");
 var import_node_os3 = require("node:os");
 var import_node_path = require("node:path");
-function cachedAnswers(cache, key, env, log2) {
+function cachedAnswers(cache, { file, cases, config: config2 }, prompt, env, log2) {
+  const grader = graderInUse(config2, cases);
+  const key = answersKey({
+    prompt,
+    cases,
+    config: config2,
+    writerUrl: modelAddress(config2.model, "model", file, env),
+    graderUrl: grader && modelAddress(grader, "grader", file, env)
+  });
   const name = `crywolf-answers-${key}`;
   const folder = (0, import_node_path.join)(env.RUNNER_TEMP ?? (0, import_node_os3.tmpdir)(), "crywolf");
   const path15 = (0, import_node_path.join)(folder, `${name}.json`);
@@ -112956,17 +112978,27 @@ function cachedAnswers(cache, key, env, log2) {
     }
     return prefix2;
   };
-  const write = async (file, text2, entry) => {
+  const write = async (file2, text2, entry) => {
     await (0, import_promises.mkdir)(folder, { recursive: true });
-    await (0, import_promises.writeFile)(file, text2);
-    return await cache.saveCache([file], entry) !== -1;
+    await (0, import_promises.writeFile)(file2, text2);
+    return await cache.saveCache([file2], entry) !== -1;
   };
+  const find = async (start) => {
+    const found = await cache.restoreCache([path15], start, [start]);
+    if (!found) return void 0;
+    const runs = parseSavedAnswers(await (0, import_promises.readFile)(path15, "utf8"));
+    const savedAt = new Date(Number(found.split("-").at(-1)));
+    return runs && { runs, savedAt };
+  };
+  const findReusable = () => attempt(async () => find(await findPrefix()));
   return {
-    load: () => attempt(async () => {
-      const current = await findPrefix();
-      const found = await cache.restoreCache([path15], current, [current]);
-      return found ? parseSavedAnswers(await (0, import_promises.readFile)(path15, "utf8")) : void 0;
-    }),
+    load: async () => (await findReusable())?.runs,
+    newest: async () => {
+      const reusable = await findReusable();
+      const weekly = await attempt(() => find(`crywolf-weekly-${key}-`));
+      if (!reusable || !weekly) return reusable ?? weekly;
+      return weekly.savedAt > reusable.savedAt ? weekly : reusable;
+    },
     save: async (runs) => await attempt(async () => {
       const entry = `${await findPrefix()}${Date.now()}`;
       return write(path15, JSON.stringify(runs), entry);
@@ -113460,6 +113492,19 @@ function isFromFork({ payload }) {
 function openRepo({ apiUrl, repo }, token) {
   const github = getOctokit(token, { baseUrl: apiUrl });
   return {
+    async isBefore(commit, later) {
+      try {
+        const { data } = await github.rest.repos.compareCommitsWithBasehead({
+          ...repo,
+          basehead: `${later}...${commit}`,
+          per_page: 1
+        });
+        return data.status === "behind";
+      } catch (error3) {
+        if (error3.status === 404) return false;
+        throw error3;
+      }
+    },
     async readFile(path15, commit) {
       try {
         const { data } = await github.rest.repos.getContent({
@@ -113776,7 +113821,7 @@ function holdToLimit({ file, config: config2 }, planned) {
   );
 }
 function prepare(setup, storedPrompt, { runner, env, cache }) {
-  const { file, config: config2, cases } = setup;
+  const { file, config: config2 } = setup;
   const apiKey = runner.getInput("api_key");
   if (!apiKey) {
     throw new ConfigError(
@@ -113789,13 +113834,6 @@ function prepare(setup, storedPrompt, { runner, env, cache }) {
     baseUrl: writerUrl,
     apiKey
   });
-  const key = answersKey({
-    prompt: storedPrompt,
-    cases,
-    config: config2,
-    writerUrl,
-    graderUrl: grader?.baseUrl
-  });
   return {
     models: {
       writer: createModelClient({
@@ -113807,7 +113845,8 @@ function prepare(setup, storedPrompt, { runner, env, cache }) {
     },
     store: cachedAnswers(
       cache,
-      key,
+      setup,
+      storedPrompt,
       env,
       (message) => runner.info(oneLine(message))
     )
@@ -113825,10 +113864,9 @@ function describeCalls({
   return `${calls}, not counting repeats`;
 }
 function prepareGrader({ file, config: config2, cases }, runner, env, model) {
-  if (!config2.grader || cases.every((c) => c.questions.length === 0)) {
-    return void 0;
-  }
-  const baseUrl2 = modelAddress(config2.grader, "grader", file, env);
+  const grader = graderInUse(config2, cases);
+  if (!grader) return void 0;
+  const baseUrl2 = modelAddress(grader, "grader", file, env);
   const sameProvider = new URL(baseUrl2).origin === new URL(model.baseUrl).origin;
   const apiKey = runner.getInput("grader_api_key") || (sameProvider ? model.apiKey : "");
   if (!apiKey) {
@@ -113837,7 +113875,7 @@ function prepareGrader({ file, config: config2, cases }, runner, env, model) {
     );
   }
   runner.setSecret(apiKey);
-  return { baseUrl: baseUrl2, apiKey, model: config2.grader.name };
+  return { baseUrl: baseUrl2, apiKey, model: grader.name };
 }
 function report(runner, prompt, result) {
   logFailedCalls(runner, result.failedCalls);

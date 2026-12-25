@@ -6,7 +6,12 @@ import {
   saveAnswers,
   saveIfComplete,
 } from "./core/comparison.ts";
-import { ConfigError, type Environment, modelAddress } from "./core/config.ts";
+import {
+  ConfigError,
+  type Environment,
+  graderInUse,
+  modelAddress,
+} from "./core/config.ts";
 import { checkModel } from "./core/model-check.ts";
 import { createModelClient, type ModelSettings } from "./core/model-client.ts";
 import {
@@ -16,7 +21,7 @@ import {
   planComparison,
   planSaving,
 } from "./core/plan.ts";
-import { type AnswerStore, answersKey } from "./core/saved-answers.ts";
+import type { AnswerStore } from "./core/saved-answers.ts";
 import { type Cache, cachedAnswers } from "./github/answer-cache.ts";
 import {
   type PromptChange,
@@ -87,7 +92,7 @@ export async function runAction(
 }
 
 /** Everything outside CryWolf, apart from the models. */
-interface Action {
+export interface Action {
   runner: Runner;
   context: Context;
   env: Environment;
@@ -284,7 +289,9 @@ async function replaceAnswers(
   return (await makeAnswers(each, runner)) ? "replaced" : "failed";
 }
 
-function configFiles(runner: Runner): string[] {
+export function configFiles(
+  runner: Pick<Runner, "getMultilineInput">,
+): string[] {
   const files = runner.getMultilineInput("config");
   if (files.length === 0) {
     throw new ConfigError("The config input is empty. Name a config file.");
@@ -400,7 +407,7 @@ function prepare(
   storedPrompt: string,
   { runner, env, cache }: Action,
 ): { models: Models; store: AnswerStore } {
-  const { file, config, cases } = setup;
+  const { file, config } = setup;
   const apiKey = runner.getInput("api_key");
   if (!apiKey) {
     throw new ConfigError(
@@ -413,13 +420,6 @@ function prepare(
     baseUrl: writerUrl,
     apiKey,
   });
-  const key = answersKey({
-    prompt: storedPrompt,
-    cases,
-    config,
-    writerUrl,
-    graderUrl: grader?.baseUrl,
-  });
   return {
     models: {
       writer: createModelClient({
@@ -429,7 +429,7 @@ function prepare(
       }),
       grader: grader && createModelClient(grader),
     },
-    store: cachedAnswers(cache, key, env, (message) =>
+    store: cachedAnswers(cache, setup, storedPrompt, env, (message) =>
       runner.info(oneLine(message)),
     ),
   };
@@ -450,17 +450,16 @@ function describeCalls({
   return `${calls}, not counting repeats`;
 }
 
-/** Undefined when no case has a question. Then its key isn't needed either. */
+/** Undefined when no grader is used. Then its key isn't needed either. */
 function prepareGrader(
   { file, config, cases }: PromptSetup,
   runner: Runner,
   env: Environment,
   model: { baseUrl: string; apiKey: string },
 ): ModelSettings | undefined {
-  if (!config.grader || cases.every((c) => c.questions.length === 0)) {
-    return undefined;
-  }
-  const baseUrl = modelAddress(config.grader, "grader", file, env);
+  const grader = graderInUse(config, cases);
+  if (!grader) return undefined;
+  const baseUrl = modelAddress(grader, "grader", file, env);
   // Keeps the model's key from being sent to another address.
   const sameProvider =
     new URL(baseUrl).origin === new URL(model.baseUrl).origin;
@@ -472,7 +471,7 @@ function prepareGrader(
     );
   }
   runner.setSecret(apiKey);
-  return { baseUrl, apiKey, model: config.grader.name };
+  return { baseUrl, apiKey, model: grader.name };
 }
 
 /** Logs a result and sets the check. */

@@ -229,9 +229,13 @@ Set `max_calls` in the config to limit them. A check that could need more fails 
 
 A pull request that doesn't change the prompt makes no calls. CryWolf itself has no server or account. You pay only your model provider, and GitHub for Actions minutes if your plan charges for them.
 
+## Scores over time
+
+An optional second workflow draws one page of your scores on `main`: how they moved, when a model changed, and which cases keep flipping. It makes no model calls and keeps the page on a branch of your repo, so there is nothing to host. [Set up the score history](docs/history.md).
+
 ## Security
 
-- **Permissions:** it needs to read your files and write pull request comments, nothing else.
+- **Permissions:** it needs to read your files and write pull request comments, nothing else. The optional [score history](docs/history.md) has a workflow of its own, which saves to a branch.
 - **Forks:** pull requests from forks are skipped, because GitHub doesn't share secrets with them.
 - **Keys:** they come from repository secrets, and CryWolf hides them in its logs and comments.
 - **Model output:** it is shown as plain text, so an answer can't add links or images to the comment, or notify anyone with an `@`.

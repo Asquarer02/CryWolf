@@ -138,6 +138,14 @@ export function parseConfig(source: string, file: string): Config {
   return validate(configSchema, source, file);
 }
 
+/** Undefined when no case has a question, because then it is never asked. */
+export function graderInUse(
+  { grader }: Config,
+  cases: TestCase[],
+): ModelConfig | undefined {
+  return cases.some((c) => c.questions.length > 0) ? grader : undefined;
+}
+
 /**
  * The address of the model or the grader, with each `${NAME}` filled in from
  * `env`, because some providers put an account id there. Only ask for it when
