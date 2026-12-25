@@ -79,6 +79,11 @@ function group(
   }));
 }
 
+/** A reply that reports its cost, as Cloudflare's do. */
+function costing(text: string): Reply {
+  return { ...answer(text, "grader-a"), headers: { "cf-ai-neurons": "10" } };
+}
+
 const promptOf = (call: Received) => call.body.messages[0]?.content ?? "";
 
 /** What the study's own graders gave, as the study's website would serve it. */
@@ -99,10 +104,7 @@ async function setUp({
   website?: (url: string) => string | undefined;
 } = {}) {
   const provider = await standInProvider((call, received) => ({
-    ...(reply(call, received) ?? {
-      ...answer(ALL_YES, "grader-a"),
-      headers: { "cf-ai-neurons": "10" },
-    }),
+    ...(reply(call, received) ?? costing(ALL_YES)),
   }));
   const outDir = await mkdtemp(join(tmpdir(), "grader-out-"));
   const studyData = await mkdtemp(join(tmpdir(), "grader-study-"));
@@ -239,9 +241,7 @@ test("an unreadable reply is asked again, then left out and reported", async () 
   const { run, saved, received, outDir } = await setUp({
     set: studySet(group(3, "ai", { saysWhat: true })),
     reply: (_, received) =>
-      promptOf(received).includes("text ai 1.")
-        ? { ...answer(secret), headers: { "cf-ai-neurons": "10" } }
-        : undefined,
+      promptOf(received).includes("text ai 1.") ? costing(secret) : undefined,
   });
   await run();
 
@@ -289,7 +289,8 @@ test("a run can't resume with other texts, but a finished one can still be rebui
   await run();
   await run({ use: "final", maxNeurons: 50 });
 
-  for (const message of set.messages) message.message += " changed";
+  const final = set.messages.filter(({ commit }) => commit === "f");
+  for (const message of final) message.message += " changed";
   await writeFile(join(studyData, "labelled.json"), JSON.stringify(set));
 
   await expect(run({ use: "final" })).rejects.toThrow(
@@ -300,6 +301,40 @@ test("a run can't resume with other texts, but a finished one can still be rebui
   for (const message of set.messages) message.answers = { saysWhat: false };
   await writeFile(join(studyData, "labelled.json"), JSON.stringify(set));
   await expect(run({ use: undefined })).rejects.toThrow("other study data");
+});
+
+test("the final test refuses instructions that its wording was never tried with", async () => {
+  const { run, studyData, received } = await setUp();
+  await run();
+
+  // Stands in for a change to the grader's own instructions, which also changes
+  // what is sent but not the right answers.
+  const file = join(studyData, "labelled.json");
+  const set = await readFile(file, "utf8");
+  await writeFile(file, set.replaceAll("wording one", "wording 1"));
+
+  await expect(run({ use: "final" })).rejects.toThrow(
+    "wording-1.json was made with other settings",
+  );
+  expect(received).toHaveLength(2);
+});
+
+test("a start stops when the cost of its calls isn't reported", async () => {
+  const { run, saved, received } = await setUp({
+    set: studySet(group(30, "ai", { saysWhat: true })),
+    reply: (call) => (call > 2 ? answer(ALL_YES) : undefined),
+  });
+  await run();
+
+  const { finished, output } = await run({ use: "final" });
+
+  expect(finished).toBe(false);
+  expect(output).toContain("didn't report the Neurons it used");
+  expect(received.length - 2).toBeLessThanOrEqual(4);
+  // What was paid for is kept, without a made-up cost.
+  const { gradings } = await saved("final-1.json");
+  expect(gradings).toHaveLength(received.length - 2);
+  expect(gradings[0].neurons).toBeNull();
 });
 
 const TOO_LONG: Reply = {
@@ -351,9 +386,9 @@ test("messages without a grading can stop a question from passing", async () => 
     reply: (_, received) => {
       const prompt = promptOf(received);
       // Four of these 30 never get a readable reply.
-      if (/text ai [0123]\./.test(prompt)) return answer("Hmm");
+      if (/text ai [0123]\./.test(prompt)) return costing("Hmm");
       return prompt.includes("bad")
-        ? answer("1. No\n2. Yes\n3. Yes")
+        ? costing("1. No\n2. Yes\n3. Yes")
         : undefined;
     },
   });
@@ -369,7 +404,7 @@ test("messages without a grading can stop a question from passing", async () => 
 
 test("a round can drop a question", async () => {
   const { run, received } = await setUp({
-    reply: () => answer("1. Yes\n2. Yes"),
+    reply: () => costing("1. Yes\n2. Yes"),
   });
   const { explainsWhy: _, ...questions } = ROUND.questions;
 
@@ -414,7 +449,7 @@ test("yes and no, and both writers, are counted apart and all need 90%", async (
       // Three of the AI's 20 bad messages wrongly get a yes for "why".
       const fooled = /bad ai [012]\./.test(prompt);
       const word = (value: boolean) => (value ? "Yes" : "No");
-      return answer(`1. ${word(good)}\n2. ${word(good || fooled)}\n3. Yes`);
+      return costing(`1. ${word(good)}\n2. ${word(good || fooled)}\n3. Yes`);
     },
   });
   await run();

@@ -22,7 +22,8 @@ export interface Grading {
   answers: boolean[];
   model: string | null;
   tokens: ModelAnswer["tokens"];
-  neurons: number;
+  /** Null when the provider didn't report it. */
+  neurons: number | null;
 }
 
 /** A try that gave no grading. It is never counted as a wrong answer. */
@@ -30,8 +31,8 @@ export interface FailedTry {
   message: string;
   /** "refused" means the provider rejected this request, as it does if one is too long. */
   reason: "unreadable" | "refused";
-  /** An unreadable reply costs quota too. */
-  neurons: number;
+  /** An unreadable reply costs quota too. Null when that wasn't reported. */
+  neurons: number | null;
 }
 
 /** What is saved for one round, on the commits of one use. */
@@ -76,6 +77,23 @@ export function triesUsed(failed: FailedTry[], id: string): number {
 
 export function isFinished(round: TestedRound): boolean {
   return messagesLeft(round).length === 0;
+}
+
+/**
+ * The mean cost of a grading, with the failed tries, because unreadable replies
+ * use quota as well. Undefined until there is a grading with a known cost.
+ */
+export function costPerGrading(
+  gradings: Grading[],
+  failed: FailedTry[],
+): number | undefined {
+  const known = gradings.filter(({ neurons }) => neurons !== null).length;
+  if (known === 0) return undefined;
+  const total = [...gradings, ...failed].reduce(
+    (sum, { neurons }) => sum + (neurons ?? 0),
+    0,
+  );
+  return total / known;
 }
 
 export function fileName(use: Use, round: number): string {
