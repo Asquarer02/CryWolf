@@ -49,7 +49,6 @@ test.each([8, 12, 20])(
 
     expect(falseAlarms).toBeLessThanOrEqual(MOST_FALSE_ALARMS);
   },
-  60_000,
 );
 
 test("a few calls missing on one side do not add false alarms", () => {
@@ -66,7 +65,7 @@ test("a few calls missing on one side do not add false alarms", () => {
   );
 
   expect(falseAlarms).toBeLessThanOrEqual(MOST_FALSE_ALARMS);
-}, 60_000);
+});
 
 /** Answers that pass their code checks half the time, and then the grader 80% of the time. */
 function simulateGraded(
@@ -115,7 +114,6 @@ test.each([1, 3])(
 
     expect(falseAlarms).toBeLessThanOrEqual(MOST_FALSE_ALARMS);
   },
-  60_000,
 );
 
 test.each([1, 3])(
@@ -153,7 +151,7 @@ test("a drop of the detectable size is caught about 80% of the time", () => {
 
   expect(caught).toBeGreaterThan(0.75);
   expect(caught).toBeLessThan(0.9);
-}, 60_000);
+});
 
 test("a drop at the limit is rarely passed as no meaningful drop", () => {
   const random = seededRandom(2);
@@ -166,4 +164,4 @@ test("a drop at the limit is rarely passed as no meaningful drop", () => {
   );
 
   expect(missed).toBeLessThanOrEqual(0.05);
-}, 60_000);
+});

@@ -203,7 +203,7 @@ CryWolf itself has no server or account. You pay only your model provider, and G
 ## Optional extras
 
 - **A weekly check of the model.** Providers sometimes change a model without saying so. A second workflow runs all your cases on the unchanged prompt and fails if the answers have shifted more than chance explains. [Set it up](docs/configuration.md#checking-the-model-every-week).
-- **A report on your grader.** Label some answers yourself, and it shows how often the grader agrees with you. [Set it up](docs/configuration.md#can-you-trust-the-grader).
+- **A report on your grader.** Label some answers yourself, and it shows how often the grader agrees with you. This needs Node 24 and one model call per answer. [Set it up](docs/configuration.md#can-you-trust-the-grader).
 
 Two more are previews. They pass our tests, but aren't supported yet and may change:
 

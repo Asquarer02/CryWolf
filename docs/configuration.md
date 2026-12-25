@@ -283,6 +283,8 @@ Give the step the same inputs and `env` as in your other workflow, or it won't f
 - **The pass rate rose or fell more than chance explains**, by the [same statistics](statistics.md#has-the-model-changed) as a check. `biggest_ok_drop` plays no part, because a small real change also makes the saved answers wrong.
 - **A model with another name answered or graded**, even if the pass rate is the same.
 
+We haven't seen an alert for a real model change yet. Alerts and the schedule have only been tested with stand-ins.
+
 After an alert, the old saved answers are no longer used, not even where an open pull request had saved the same set for itself. A pull request that also changes the cases or settings has a set of its own under another key, which only the [five reruns](#saved-answers) check. The run makes and saves a new set, so the next one compares with the model as it is now.
 
 - **It needs saved answers.** If there are none, it warns and makes them, and the next run can compare. Prompts with `reuse_answers: false` are left out, because nothing of theirs is saved. If that is all of them, the run warns.
