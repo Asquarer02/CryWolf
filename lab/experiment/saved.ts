@@ -21,6 +21,8 @@ export interface Settings {
   cases: string[];
   /** Identifies the code changes, so that a resumed run can't use others. */
   inputs: string;
+  /** Identifies the grader's instructions and how the prompts are sent. */
+  asking: string;
   /** The names the models returned in earlier tests, as far as there were any. */
   names: ModelNames;
 }
@@ -109,6 +111,8 @@ export class SavedRun {
 
   static start(outDir: string, round: number, settings: Settings): SavedRun {
     const file = new JsonLines(join(outDir, fileName(settings.stage, round)));
+    // Finds half a first line, which a crash can leave, so that it is replaced.
+    file.read();
     file.add(settings);
     return new SavedRun(file, settings, []);
   }

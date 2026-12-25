@@ -109,11 +109,14 @@ export interface SettledGrader {
 }
 
 /** The grader and wording that the last round's final test found good enough. */
-export function readSettledGrader({
+export async function readSettledGrader({
   rounds,
   studyData,
   outDir,
-}: Pick<GraderTestOptions, "rounds" | "studyData" | "outDir">): SettledGrader {
+}: Pick<
+  GraderTestOptions,
+  "rounds" | "studyData" | "outDir"
+>): Promise<SettledGrader> {
   const final = readTested(rounds, readMessages(studyData), outDir).find(
     ({ number, results }) =>
       number === rounds.length && results.use === "final",
@@ -123,7 +126,11 @@ export function readSettledGrader({
       "The grader isn't settled yet. Finish `npm run grader-test -- final` first.",
     );
   }
-  const { grader, questions, gradings } = final.results;
+  const { grader, questions, gradings, requests, use } = final.results;
+  // The grader's own instructions may have changed since then.
+  if (requests !== (await fingerprintRequests(final.messages, questions))) {
+    throw otherSettings(use, final.number);
+  }
   const models = new Set(gradings.map(({ model }) => model));
   const [model = null] = models;
   if (models.size > 1) {

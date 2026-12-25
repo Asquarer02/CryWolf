@@ -3,6 +3,7 @@ import {
   type Judgement,
   measureAgreement,
 } from "../../src/core/agreement.ts";
+import { ROUNDS as EXPERIMENT_ROUNDS, SIZES } from "../experiment/versions.ts";
 import type { Message } from "../study-data/label.ts";
 import {
   costPerGrading,
@@ -20,7 +21,10 @@ const GOOD_ENOUGH = 0.9;
 const MIDDLE_SCORE = 2;
 
 /** What the main experiment makes, and the size of its code changes. */
-const EXPERIMENT_ANSWERS = 1440;
+const EXPERIMENT_ANSWERS =
+  SIZES.main.cases *
+  SIZES.main.runs *
+  (EXPERIMENT_ROUNDS.at(-1)?.versions.length ?? 0);
 const SHORT_DIFF = 1500;
 /** Measured in the noise test. */
 const NEURONS_PER_MESSAGE = 0.85;

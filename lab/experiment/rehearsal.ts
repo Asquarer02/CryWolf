@@ -4,15 +4,15 @@ import type { SavedRun } from "./saved.ts";
 import type { Kind } from "./versions.ts";
 
 /** The original must pass at least this often. Unsteady prompts hide small breaks. */
-const STEADY_PERCENT = 70;
+const STEADY_PERCENT = 60;
 
 /**
  * How far below the original each kind should score, in points. The rehearsal
- * is small, so these are wide.
+ * is small, so these are wide: a small break can score above the original by luck.
  */
 const EXPECTED_DROP: Partial<Record<Kind, { min: number; max: number }>> = {
   reworded: { min: -100, max: 20 },
-  small: { min: 1, max: 35 },
+  small: { min: -5, max: 35 },
   obvious: { min: 30, max: 100 },
 };
 

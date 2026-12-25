@@ -14,6 +14,11 @@ export interface PromptVersion {
   prompt: string;
 }
 
+/** Why these sizes: see README.md. */
+export const SIZES = {
+  rehearsal: { cases: 40, runs: 1 },
+  main: { cases: 120, runs: 3 },
+};
 /** One attempt at the versions. */
 export interface Round {
   /** The first is the original. */

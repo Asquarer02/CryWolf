@@ -4,13 +4,8 @@ import { ROUNDS as GRADER_ROUNDS } from "../grader-test/rounds.ts";
 import { defaultFolder } from "../study-data/prepare.ts";
 import { runExperiment } from "./experiment.ts";
 import { printPower } from "./power.ts";
-import { ROUNDS } from "./versions.ts";
+import { ROUNDS, SIZES } from "./versions.ts";
 
-/** Why these sizes: see README.md. */
-const SIZES = {
-  rehearsal: { cases: 40, runs: 1 },
-  main: { cases: 120, runs: 3 },
-};
 const COMMANDS = ["rehearsal", "main", "read", "power"] as const;
 
 async function main(): Promise<boolean> {

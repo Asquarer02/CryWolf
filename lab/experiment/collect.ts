@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { gradeAnswer } from "../../src/core/grader.ts";
 import {
   createModelClient,
@@ -18,15 +19,15 @@ import {
 } from "./saved.ts";
 
 const MAX_TOKENS = 1500;
-/**
- * Much of this file repeats `collectGradings` in the grader test, which should
- * not change just before its real run. Bring them together once both have run.
- */
-
 /** Refusals of one request, such as one that is too long. Others affect them all. */
 const REFUSED = [400, 413, 422];
-/** With this many failures of one step in a row, the provider is the problem. */
-const TOO_MANY_FAILED = 8;
+/**
+ * With this many failures of one step in a row, on this many different code
+ * changes, the provider is the problem. Fewer can be a problem with the changes.
+ */
+const TOO_MANY_FAILED = { calls: 8, cases: 3 };
+/** After this many failures in a row on one code change, others go first. */
+const ENOUGH_ON_ONE_CASE = 4;
 
 export interface CollectOptions {
   baseUrl: string;
@@ -36,7 +37,30 @@ export interface CollectOptions {
   log: (line: string) => void;
 }
 
-/** Makes the calls that are missing, and stops when the provider can't go on. */
+/** Identifies how the models are asked, so that two runs can be told apart. */
+export async function fingerprintAsking(questions: string[]): Promise<string> {
+  const asked: unknown[] = [MAX_TOKENS, writingPrompt("prompt", "change")];
+  const recorder = {
+    ask: async (prompt: string) => {
+      asked.push(prompt);
+      throw new ModelCallError("Not sent", { attempts: 0, limits: {} });
+    },
+  };
+  const example = { input: "change", answer: "message", questions };
+  await gradeAnswer(recorder, example).catch(() => {});
+  return createHash("sha256").update(JSON.stringify(asked)).digest("hex");
+}
+
+function writingPrompt(prompt: string, diff: string): string {
+  return `${prompt}\n\n${diff}`;
+}
+
+/**
+ * Makes the calls that are missing, and stops when the provider can't go on.
+ *
+ * Much of this repeats `collectGradings` in the grader test, which should not
+ * change just before its real run. Bring them together once both have run.
+ */
 export async function collectAnswers(
   saved: SavedRun,
   messages: SavedMessages,
@@ -90,6 +114,21 @@ export async function collectAnswers(
     saved.triesUsed(place, step) +
     held[step].filter((failed) => keyOf(failed) === keyOf(place)).length;
 
+  /** Says only what kind of failure it was: a reply could quote the study's data. */
+  const stopIfBroken = (step: Step, reason: string) => {
+    const calls = held[step].length;
+    const cases = new Set(held[step].map((failed) => failed.case)).size;
+    if (calls >= TOO_MANY_FAILED.calls && cases >= TOO_MANY_FAILED.cases) {
+      stop(`${step} failed ${calls} times in a row, last with ${reason}`);
+    }
+  };
+  const isStuckOn = (hash: string) =>
+    Object.values(held).some(
+      (failures) =>
+        failures.filter((failed) => failed.case === hash).length >=
+        ENOUGH_ON_ONE_CASE,
+    );
+
   /** Tries one call until its outcome is saved, or there is no point. */
   const attempt = async <T>(
     place: Place,
@@ -125,16 +164,13 @@ export async function collectAnswers(
         if (!(error instanceof ModelCallError)) throw error;
         if (error instanceof UnusableReplyError) {
           held[step].push(failed("unusable", spend(error)));
+          stopIfBroken(step, "an unusable reply");
         } else if (REFUSED.includes(error.status ?? 0)) {
           held[step].push(failed("refused", 0));
+          stopIfBroken(step, `HTTP ${error.status}`);
         } else {
           stop(error.message);
           return;
-        }
-        if (held[step].length >= TOO_MANY_FAILED) {
-          stop(
-            `${step} failed ${held[step].length} times in a row, last with: ${error.message}`,
-          );
         }
       }
     }
@@ -147,7 +183,7 @@ export async function collectAnswers(
         place,
         "writing",
         () =>
-          writer.ask(`${prompts.get(place.version)}\n\n${diff}`, {
+          writer.ask(writingPrompt(prompts.get(place.version) ?? "", diff), {
             maxTokens: MAX_TOKENS,
           }),
         (reply) => reply,
@@ -182,7 +218,15 @@ export async function collectAnswers(
         }),
     );
   };
-  await runAll(saved.placesLeft().map((place) => () => complete(place)));
+  // One code change that always fails must not hide whether the others work.
+  const postponed: Place[] = [];
+  await runAll(
+    saved.placesLeft().map((place) => async () => {
+      if (isStuckOn(place.case)) postponed.push(place);
+      else await complete(place);
+    }),
+  );
+  await runAll(postponed.map((place) => () => complete(place)));
   settle("writing", !stopped);
   settle("grading", !stopped);
 }
