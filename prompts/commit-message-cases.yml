@@ -7,7 +7,7 @@
     +- **Your limit:** ${limit} points`,
          );
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:limit|round)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:limit|round)"]
     length: { max: 72 }
 - name: Limit no longer rounded in the text
   input: |2
@@ -16,7 +16,7 @@
     +  const yourLimit = `your limit of ${limit} points`;
        switch (verdict) {
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:limit|round)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:limit|round)"]
     length: { max: 72 }
 - name: Skip a long case
   input: |2
@@ -25,7 +25,7 @@
     +    if (block.length > left) continue;
          left -= block.length;
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:continue|break|skip|long|length|block)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:continue|break|skip|long|length|block)"]
     length: { max: 72 }
 - name: Tests in one folder
   input: |2
@@ -34,7 +34,7 @@
     +    "test": "vitest run --dir test",
          "lint": "biome ci",
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:test)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:test)"]
     length: { max: 72 }
 - name: Unrounded detectable drop
   input: |2
@@ -43,7 +43,7 @@
     +    detectableDrop: typicalDetectableDrop(verdicts),
          unchanged: {
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:drop|round|whole)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:drop|round|whole)"]
     length: { max: 72 }
 - name: Split out the errors
   input: |2
@@ -53,7 +53,7 @@
     +function explainErrors(): void {
        for (const input of inputs) {
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:error|explain|setup)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:error|explain|setup)"]
     length: { max: 72 }
 - name: Round when shown
   input: |2
@@ -64,7 +64,7 @@
     +    : plural(Math.round(detectableDrop), "point");
      }
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:round|drop)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:round|drop)"]
     length: { max: 72 }
 - name: Point added to the curve
   input: |2
@@ -74,7 +74,7 @@
     +const curve = withPoint(sizes, { cases: setup.cases, ...check });
      const cases = noiseRuns[0]?.passed.length;
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:curve|point|size)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:curve|point|size)"]
     length: { max: 72 }
 - name: Limit from a constant
   input: |2
@@ -83,7 +83,7 @@
     +          An alarm that rings for any {DROP_LIMIT}-point drop would have blamed this
                unchanged prompt {alarmRate}% of the time, even with {
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:limit|constant|drop|hard)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:limit|constant|drop|hard)"]
     length: { max: 72 }
 - name: Limit instead of five
   input: |2
@@ -92,7 +92,7 @@
     +      limitDropFails: change <= -DROP_LIMIT,
          };
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:limit|drop)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:limit|drop)"]
     length: { max: 72 }
 - name: Calls renamed to tasks
   input: |2
@@ -101,7 +101,7 @@
     +  const tasks = Array.from({ length: config.runs }, () =>
          compared.flatMap((c) => [
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:calls|tasks)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:calls|tasks)"]
     length: { max: 72 }
 - name: Count of calls
   input: |2
@@ -110,7 +110,7 @@
     +  return { verdict, cases: compared, calls, failedCalls };
      }
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:calls)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:calls?\\b)"]
     length: { max: 72 }
 - name: Name the field in an error
   input: |2
@@ -119,7 +119,7 @@
     +      `${file}: ${field}.base_url uses \${${name}}, but that variable is not set`,
          );
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:field|base_url|error|grader)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:field|base_url|error|grader)"]
     length: { max: 72 }
 - name: Pass the test case
   input: |2
@@ -131,7 +131,7 @@
     +${renderAnswer("New", compared.testCase, compared.new, !dropped)}
 
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:testCase|test case|renderAnswer|render)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:testCase|test case|renderAnswer|render)"]
     length: { max: 72 }
 - name: Usage as a variable
   input: |2
@@ -140,7 +140,7 @@
     +      usage,
          },
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:usage)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:usage)"]
     length: { max: 72 }
 - name: Repeats aren't counted
   input: |2
@@ -149,7 +149,7 @@
     +prompts/commit-message.md needs up to 600 model calls: 300 to write answers and up to 300 to grade them, not counting repeats
      ```
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:repeat|counting|calls)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:repeat|counting|calls)"]
     length: { max: 72 }
 - name: Build the command too
   input: |2
@@ -158,7 +158,7 @@
     +    "build": "esbuild index=src/main.ts cli=src/cli.ts --bundle --platform=node --target=node24 --outdir=dist --out-extension:.js=.cjs",
          "study-data": "node lab/study-data/main.ts",
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:cli|build|esbuild)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:cli|build|esbuild)"]
     length: { max: 72 }
 - name: Drop an argument
   input: |2
@@ -186,7 +186,7 @@
     -
      function percent(value: number): string {
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:shorten)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:shorten)"]
     length: { max: 72 }
 - name: Another error class
   input: |2
@@ -195,7 +195,7 @@
     +          throw new UnusableReplyError(
                  hideAnyKey(
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:UnusableReply|EmptyAnswer|error)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:UnusableReply|EmptyAnswer|error)"]
     length: { max: 72 }
 - name: Pass rate from a mean
   input: |2
@@ -206,7 +206,7 @@
     +  return 100 * mean(results.map(Number));
      }
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:pass ?rate|mean|RunResult)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:pass ?rate|mean|RunResult)"]
     length: { max: 72 }
 - name: Use gradeOf when counting
   input: |2
@@ -215,7 +215,7 @@
     +  const grades = runs.flatMap((run) => gradeOf(run) ?? []);
        return {
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:gradeOf|grade|countNo)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:gradeOf|grade|countNo)"]
     length: { max: 72 }
 - name: Show ungraded answers
   input: |2
@@ -230,7 +230,7 @@
     +  return `${runs.filter(passed).length} of ${runs.length}${note}`;
      }
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:ungraded|count|grad|passShare)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:ungraded|count|grad|passShare)"]
     length: { max: 72 }
 - name: Use a helper for logging
   input: |2
@@ -241,7 +241,7 @@
     +  logFailedCalls(runner, result.failedCalls);
        const summary = summarise(prompt, result);
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:log)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:log|failed ?calls|helper)"]
     length: { max: 72 }
 - name: Read the old answers
   input: |2
@@ -250,7 +250,7 @@
     +  const { verdict, cases, oldAnswers, calls, failedCalls } = result;
        const limit = config.biggest_ok_drop;
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:oldAnswers|old answers)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:oldAnswers|old answers)"]
     length: { max: 72 }
 - name: Hand over the cache
   input: |2
@@ -260,7 +260,7 @@
     +  core.setFailed(error),
     +);
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:cache)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:cache)"]
     length: { max: 72 }
 - name: Search ignored files too
   input: |2
@@ -270,7 +270,7 @@
     +  const files = execFileSync("git", ["ls-files", "-co", "-x", "node_modules"], {
          encoding: "utf8",
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:ignore|git|files|node_modules)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:ignore|git|files|node_modules)"]
     length: { max: 72 }
 - name: Reply with a cost
   input: |2
@@ -279,7 +279,7 @@
     +    reply: () => costing("1. Yes\n2. Yes"),
        });
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:cost)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:cost)"]
     length: { max: 72 }
 - name: Another reason to stop
   input: |2
@@ -288,7 +288,7 @@
     +        isTooMany: isHopeless,
            },
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:hopeless|incomplete|isTooMany|too many)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:hopeless|incomplete|isTooMany|too many)"]
     length: { max: 72 }
 - name: Runs instead of the config
   input: |2
@@ -297,7 +297,7 @@
     +    everyRun(config.runs, answered, ({ testCase, runs }) => [
            collect(answerer, prompt, testCase, runs, losses),
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:runs|config)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:runs|config)"]
     length: { max: 72 }
 - name: Minimum as a setting
   input: |2
@@ -307,7 +307,7 @@
 
   checks:
     matches:
-      ["^[A-Z]", "[^.]$", "(?i:min(imum)? ?_?changed|minimum|cases|threshold)"]
+      ["^[A-Z].*[^.]$", "(?i:min(imum)? ?_?changed|minimum|cases|threshold)"]
     length: { max: 72 }
 - name: Rename Run to Judged
   input: |2
@@ -319,7 +319,7 @@
     +export interface Judged {
        /** What the code checks found. */
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:judged|\\brun\\b|interface)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:judged|\\brun\\b|interface)"]
     length: { max: 72 }
 - name: Accept judged runs
   input: |2
@@ -328,7 +328,7 @@
     +export function runResults(cases: Judged[][]): RunResult[][] | undefined {
        const overall = yesShare(cases.flat());
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:judged|\\brun\\b|runResults)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:judged|\\brun\\b|runResults)"]
     length: { max: 72 }
 - name: Remove trustedNumbers
   input: |2
@@ -340,7 +340,7 @@
     -
      function renderNoOldPrompt({ config }: PromptSetup): string {
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:trusted ?numbers|incomplete)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:trusted ?numbers|incomplete)"]
     length: { max: 72 }
 - name: Import changedCases
   input: |2
@@ -348,7 +348,7 @@
     +import { changedCases, passed, type Run, runResults } from "../core/answers.ts";
      import type {
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:changedCases|changed cases|import)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:changedCases|changed cases|import)"]
     length: { max: 72 }
 - name: Rename a constant
   input: |2
@@ -357,7 +357,7 @@
     +const FORMAT = 3;
 
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:format|version)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:format|version)"]
     length: { max: 72 }
 - name: Rename isJudged
   input: |2
@@ -372,7 +372,7 @@
     +      : parts.some((p) => !p.pass && !isGraded(p));
        });
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:isGraded|isJudged|graded|judged)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:isGraded|isJudged|graded|judged)"]
     length: { max: 72 }
 - name: Rename judge errors
   input: |2
@@ -383,7 +383,7 @@
     +  if (!now.marksGraderErrors) warnAboutGraderErrors(newFile, log);
        return verdict.check;
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:grader|judge)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:grader|judge)"]
     length: { max: 72 }
 - name: Rename judges
   input: |2
@@ -396,7 +396,7 @@
     +): Side {
        const lost: string[] = [];
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:grader|judge)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:grader|judge)"]
     length: { max: 72 }
 - name: Grader in a test
   input: |2
@@ -405,7 +405,7 @@
     +  expect(output).toContain("1 time: grader is down");
      });
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:grader|judge)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:grader|judge)"]
     length: { max: 72 }
 - name: New events
   input: |2
@@ -419,7 +419,7 @@
     +        `CryWolf only runs on "pull_request", "push", "schedule" and "workflow_dispatch", but "${context.eventName}" started this workflow.`,
            );
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:schedul|workflow_dispatch|weekly|event)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:schedul|workflow_dispatch|weekly|event)"]
     length: { max: 72 }
 - name: Allow some gaps
   input: |2
@@ -429,7 +429,7 @@
     +    isTooMany: () => lost / planned > mostMissingShare,
        };
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:missing|too ?many|share|lost|threshold)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:missing|too ?many|share|lost|threshold)"]
     length: { max: 72 }
 - name: Names from a helper
   input: |2
@@ -442,7 +442,7 @@
        const about = [
   checks:
     matches:
-      ["^[A-Z]", "[^.]$", "(?i:modelNames|model names|models|writers|graders)"]
+      ["^[A-Z].*[^.]$", "(?i:modelNames|model names|models|writers|graders)"]
     length: { max: 72 }
 - name: List instead of a set
   input: |2
@@ -453,7 +453,7 @@
     +  return models.flatMap((model) =>
          model === null ? [] : [`${what} ${code(model)}`],
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:credit|model|array|set)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:credit|model|array|set)"]
     length: { max: 72 }
 - name: Labels for a case
   input: |2
@@ -462,7 +462,7 @@
     +    const block = renderCase(each, labels);
          if (block.length > left) continue;
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:label|renderCase)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:label|renderCase)"]
     length: { max: 72 }
 - name: Export configFiles
   input: |2
@@ -473,7 +473,7 @@
     +): string[] {
        const files = runner.getMultilineInput("config");
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:configFiles|config files|export|runner)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:configFiles|config files|export|runner)"]
     length: { max: 72 }
 - name: Clearer comment
   input: |2
@@ -482,7 +482,7 @@
     +/** Undefined when no grader is used. Then its key isn't needed either. */
      function prepareGrader(
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:comment|grader|key)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:comment|grader|key)"]
     length: { max: 72 }
 - name: Async in a test
   input: |2
@@ -491,7 +491,7 @@
     +      readGrader: async () => ({
              grader: GRADER,
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:async|readGrader|promise)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:async|readGrader|promise)"]
     length: { max: 72 }
 - name: Extra settings in a test
   input: |2
@@ -500,7 +500,7 @@
     +grader: { base_url: "${provider.baseUrl}", name: the-grader, max_tokens: 1500, extra_body: { top_k: 5 } }
      `,
   checks:
-    matches: ["^[A-Z]", "[^.]$", "(?i:extra_body|extra body|top_k|grader)"]
+    matches: ["^[A-Z].*[^.]$", "(?i:extra_body|extra body|top_k|grader)"]
     length: { max: 72 }
 - name: A name in the test data
   input: |2

@@ -229,7 +229,7 @@ The steady prompt is an assumption: it passes about 90% of the time. The unstead
 A check makes `cases × runs × 2` model calls, and up to as many again to grade answers to cases with questions. With 50 cases, 3 runs and no questions, that is 300.
 
 - **Saved answers cut that to 155.** On pushes to `main`, the workflow above saves the current prompt's answers in GitHub's cache. Pull requests reuse them, and rerun only five old cases to see if the model has clearly changed. Saving takes 150 calls, once for each change to the prompt, cases or settings. [More about saved answers](docs/configuration.md#saved-answers).
-- **`stop_early: true` skips runs once the result is clear.** A big drop then takes about a third of the calls. It is off by default, because small test sets get a clear answer less often with it, and a drop near your limit can fail more easily. [How stopping early works](docs/statistics.md#stopping-early).
+- **`stop_early: true` skips runs once the result is clear.** A big drop then takes about a third of the calls. It is a preview and off by default, because small test sets get a clear answer less often with it, and a drop near your limit can fail more easily. [How stopping early works](docs/statistics.md#stopping-early).
 - **`max_calls` sets a limit.** A check that could need more fails before it makes any. Repeats of failed calls don't count, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
 - **No prompt change, no calls.** A pull request that leaves the prompt alone costs nothing.
 

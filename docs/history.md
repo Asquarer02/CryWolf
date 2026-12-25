@@ -1,5 +1,7 @@
 # Score history
 
+> This is a preview. It comes with v0.1, but isn't supported yet and may change.
+
 One page shows how the scores of your prompts have moved, when a model changed, and which cases keep flipping. It is optional and has a workflow of its own.
 
 It makes no model calls. It uses the answers that the main workflow already [saves on `main`](configuration.md#saved-answers), so that workflow needs its `push` part, and `reuse_answers` can't be `false`. With the [weekly check](configuration.md#checking-the-model-every-week), you also get a score every week.
