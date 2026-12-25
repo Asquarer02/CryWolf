@@ -106125,6 +106125,13 @@ function runResults(cases) {
   }
   return results;
 }
+function changedCases(old, now) {
+  const passShare = (results) => mean((results ?? []).map(Number));
+  return (now ?? []).map((results, index) => ({
+    index,
+    change: passShare(results) - passShare(old?.[index])
+  })).filter(({ change }) => Math.abs(change) > 1e-9).sort((a, b) => a.change - b.change);
+}
 function yesShare(runs) {
   const grades = runs.flatMap(
     ({ grade }) => grade && grade !== "failed" ? [Number(grade.passed)] : []
@@ -113161,14 +113168,21 @@ function explainOldAnswers(answers) {
   }
 }
 function renderChangedCases(cases, space) {
-  const old = runResults(cases.map((c) => c.old));
-  const now = runResults(cases.map((c) => c.new));
-  const passShare = (results) => mean((results ?? []).map(Number));
-  const changed = cases.map((compared, index) => ({
-    ...compared,
-    name: `Case ${index + 1}${compared.testCase.name ? `: ${compared.testCase.name}` : ""}`,
-    change: passShare(now?.[index]) - passShare(old?.[index])
-  })).filter(({ change }) => Math.abs(change) > 1e-9).sort((a, b) => a.change - b.change);
+  const changed = changedCases(
+    runResults(cases.map((c) => c.old)),
+    runResults(cases.map((c) => c.new))
+  ).flatMap(({ index, change }) => {
+    const compared = cases[index];
+    if (!compared) return [];
+    const { name } = compared.testCase;
+    return [
+      {
+        ...compared,
+        name: `Case ${index + 1}${name ? `: ${name}` : ""}`,
+        change
+      }
+    ];
+  });
   if (changed.length === 0) return "No case changed.";
   const title = `### ${changed.length} of ${cases.length} cases changed`;
   let left = space - title.length - 100;
