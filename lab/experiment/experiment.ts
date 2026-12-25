@@ -130,7 +130,7 @@ async function startRun(
   { readGrader, repo, studyData, outDir, sizes, apiKey }: ExperimentOptions,
 ): Promise<SavedRun> {
   requireKey(apiKey);
-  const { grader, extraBody, model, questions } = await readGrader();
+  const { grader, extraBody, accepted, model, questions } = await readGrader();
   const asked = ASKED.map((key) => {
     const question = questions[key];
     if (question) return question;
@@ -190,6 +190,7 @@ async function startRun(
     writer: WRITER,
     grader,
     ...(extraBody && { graderExtraBody: extraBody }),
+    ...(accepted && { graderAccepted: accepted }),
     questions: asked,
     versions: versionsFor(stage, round),
     runs,

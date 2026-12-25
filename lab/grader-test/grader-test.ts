@@ -106,8 +106,9 @@ export interface SettledGrader {
   extraBody?: Record<string, unknown> | undefined;
   /** The name it returned, which a later run has to match. */
   model: string | null;
-  /** Only those that passed. */
+  /** Only those that passed, unless the owner accepted the round as it is. */
   questions: Questions;
+  accepted?: string | undefined;
 }
 
 /** The grader and wording that the last round's final test found good enough. */
@@ -139,12 +140,15 @@ export async function readSettledGrader({
   if (models.size > 1) {
     throw new Error("More than one model answered in the grader's final test.");
   }
+  const accepted = rounds.at(-1)?.accepted;
+  const usable = accepted ? askedIn(questions) : goodQuestions(final);
   return {
     grader,
+    ...(accepted && { accepted }),
     ...(extraBody && { extraBody }),
     model,
     questions: Object.fromEntries(
-      goodQuestions(final).map((question) => [question, questions[question]]),
+      usable.map((question) => [question, questions[question]]),
     ),
   };
 }

@@ -148,6 +148,11 @@ function describeRun({ settings, outcomes }: SavedRun): string {
           `- Sent with every request to the grader: \`${JSON.stringify(settings.graderExtraBody)}\``,
         ]
       : []),
+    ...(settings.graderAccepted
+      ? [
+          `- **The grader missed the bar in the grader test.** ${settings.graderAccepted}`,
+        ]
+      : []),
     `- Started on ${settings.startedAt.slice(0, 10)} from commit \`${settings.commit}\``,
     ...settings.questions.map((question) => `- Asked: "${question}"`),
   ].join("\n");
