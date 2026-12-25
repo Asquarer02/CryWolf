@@ -10,7 +10,7 @@ You need Node 24. Run `npm ci` once, then:
 | Check types                           | `npm run typecheck` |
 | Build the action                      | `npm run build`     |
 
-GitHub runs the action straight from `dist/`, so run `npm run build` and commit the result whenever you change `src/`, the version or a dependency. CI fails if `dist/` is out of date.
+GitHub runs the action straight from `dist/`, so run `npm run build` and commit the result whenever you change `src/`, `build.ts`, the version or a dependency. CI fails if `dist/` is out of date. The build also collects the licences of the packages it contains in `dist/licenses.txt`.
 
 Tests run the whole action through `runAction` and replace only the outside world: the GitHub runner, GitHub's API and cache, and the model provider. See `test/action.test.ts`. Lab commands are tested the same way, through the function behind the command and with a stand-in provider.
 

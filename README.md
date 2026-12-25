@@ -238,7 +238,7 @@ A config from v0.1 works with v0.2 as it is. `@v0.2` won't change. Later version
 
 ## Licence
 
-CryWolf is free to use under the [MIT licence](LICENSE).
+CryWolf is free to use under the [MIT licence](LICENSE). Its build contains other open source packages, and [their licences](dist/licenses.txt) are included.
 
 ## Credits
 
