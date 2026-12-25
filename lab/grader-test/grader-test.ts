@@ -102,6 +102,8 @@ export async function runGraderTest(
 
 export interface SettledGrader {
   grader: string;
+  /** Sent with every request, such as to turn off its thinking. */
+  extraBody?: Record<string, unknown> | undefined;
   /** The name it returned, which a later run has to match. */
   model: string | null;
   /** Only those that passed. */
@@ -126,7 +128,8 @@ export async function readSettledGrader({
       "The grader isn't settled yet. Finish `npm run grader-test -- final` first.",
     );
   }
-  const { grader, questions, gradings, requests, use } = final.results;
+  const { grader, extraBody, questions, gradings, requests, use } =
+    final.results;
   // The grader's own instructions may have changed since then.
   if (requests !== (await fingerprintRequests(final.messages, questions))) {
     throw otherSettings(use, final.number);
@@ -138,6 +141,7 @@ export async function readSettledGrader({
   }
   return {
     grader,
+    ...(extraBody && { extraBody }),
     model,
     questions: Object.fromEntries(
       goodQuestions(final).map((question) => [question, questions[question]]),

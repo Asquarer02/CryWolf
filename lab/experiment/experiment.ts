@@ -31,8 +31,8 @@ const WRITER = "@cf/ibm-granite/granite-4.0-h-micro";
 const LONGEST_DIFF = 1500;
 /** The rehearsal keeps away from the main run's commits, so the prompts can't be tuned to them. */
 const COMMITS_FOR: Record<Stage, Use> = { rehearsal: "wording", main: "final" };
-/** From the noise test and a few test calls to Gemma 4, until there is a measured one. */
-const GUESSED_NEURONS = 8.85;
+/** From the noise test and the grader test, until there is a measured one. */
+const GUESSED_NEURONS = 6.3;
 
 export interface ExperimentOptions extends CollectOptions {
   /** Which stage to run, or "read" to write answers for a person to read. Without it, only the note is rebuilt. */
@@ -74,7 +74,7 @@ export async function runExperiment(
     const saved =
       current[command] ?? (await startRun(command, round, current, options));
     current[command] = saved;
-    if (!saved.isFinished) await continueRun(saved, current, options);
+    if (!saved.isFinished) await continueRun(saved, tested, options);
     finished = saved.isFinished;
   }
 
@@ -130,7 +130,7 @@ async function startRun(
   { readGrader, repo, studyData, outDir, sizes, apiKey }: ExperimentOptions,
 ): Promise<SavedRun> {
   requireKey(apiKey);
-  const { grader, model, questions } = await readGrader();
+  const { grader, extraBody, model, questions } = await readGrader();
   const asked = ASKED.map((key) => {
     const question = questions[key];
     if (question) return question;
@@ -148,14 +148,15 @@ async function startRun(
     const isSame = isDeepStrictEqual(
       [
         rehearsal.settings.grader,
+        rehearsal.settings.graderExtraBody,
         rehearsal.settings.questions,
         rehearsal.settings.asking,
       ],
-      [grader, asked, asking],
+      [grader, extraBody, asked, asking],
     );
     if (!isSame) {
       throw new Error(
-        `The rehearsal of round ${number} used another grader, or other questions or instructions. Add a new round.`,
+        `The rehearsal of round ${number} used another grader, or other settings, questions or instructions. Add a new round.`,
       );
     }
     const problems = findProblems(rehearsal);
@@ -188,6 +189,7 @@ async function startRun(
     startedAt: new Date().toISOString(),
     writer: WRITER,
     grader,
+    ...(extraBody && { graderExtraBody: extraBody }),
     questions: asked,
     versions: versionsFor(stage, round),
     runs,
@@ -204,11 +206,12 @@ async function startRun(
 
 async function continueRun(
   saved: SavedRun,
-  { number, rehearsal }: TestedRound,
+  tested: TestedRound[],
   options: ExperimentOptions,
 ): Promise<void> {
   requireKey(options.apiKey);
   const { settings } = saved;
+  const current = tested.at(-1);
   refuseInsideRepository(options.studyData);
   refuseOtherCode(options.repo, settings.commit);
   const commits = readCommits(options.studyData);
@@ -218,7 +221,8 @@ async function continueRun(
     );
   }
   const left = saved.placesLeft().length;
-  const measured = saved.neuronsPerAnswer ?? rehearsal?.neuronsPerAnswer;
+  const measured =
+    saved.neuronsPerAnswer ?? current?.rehearsal?.neuronsPerAnswer;
   const each = measured ?? GUESSED_NEURONS;
   options.log(
     `${left} of ${saved.places().length} answers left, about ${Math.round(left * each).toLocaleString("en")} Neurons at ${each.toFixed(1)} each (${measured === undefined ? "a guess" : "measured"})`,
@@ -226,8 +230,15 @@ async function continueRun(
   const diffs = new Map(
     [...commits.values()].map(({ hash, diff }) => [hash, diff]),
   );
-  const messages = new SavedMessages(options.studyData, settings, number);
-  await collectAnswers(saved, messages, diffs, options);
+  const messages = new SavedMessages(
+    options.studyData,
+    settings,
+    tested.length,
+  );
+  const used = tested
+    .flatMap(({ rehearsal, main }) => [rehearsal, main])
+    .reduce((sum, run) => sum + (run?.neurons ?? 0), 0);
+  await collectAnswers(saved, messages, diffs, used, options);
 }
 
 function requireKey(apiKey: string): void {

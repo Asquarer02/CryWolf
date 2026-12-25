@@ -13,8 +13,8 @@ async function main(): Promise<boolean> {
     allowPositionals: true,
     options: {
       folder: { type: "string", default: defaultFolder },
-      // Just under Cloudflare's free 10,000 a day.
-      "max-neurons": { type: "string", default: "9000" },
+      // About 1.6 times the estimate. At most $0.44, at $0.011 per 1,000.
+      "max-neurons": { type: "string", default: "40000" },
     },
   });
   const [wanted, ...others] = positionals;

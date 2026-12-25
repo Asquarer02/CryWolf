@@ -14,6 +14,8 @@ export interface Settings {
   startedAt: string;
   writer: string;
   grader: string;
+  /** Sent with every request to the grader, as in the grader test. */
+  graderExtraBody?: Record<string, unknown>;
   questions: string[];
   versions: PromptVersion[];
   runs: number;

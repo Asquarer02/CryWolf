@@ -143,6 +143,11 @@ function describeRun({ settings, outcomes }: SavedRun): string {
     `- ${settings.versions.length} versions, ${settings.cases.length} cases, ${settings.runs} run${settings.runs === 1 ? "" : "s"} each`,
     `- Written by \`${settings.writer}\`, which returned the name ${names("written")}`,
     `- Graded by \`${settings.grader}\`, which returned the name ${names("graded")}`,
+    ...(settings.graderExtraBody
+      ? [
+          `- Sent with every request to the grader: \`${JSON.stringify(settings.graderExtraBody)}\``,
+        ]
+      : []),
     `- Started on ${settings.startedAt.slice(0, 10)} from commit \`${settings.commit}\``,
     ...settings.questions.map((question) => `- Asked: "${question}"`),
   ].join("\n");
