@@ -9,7 +9,6 @@ import {
   graderInUse,
   type TestCase,
 } from "./config.ts";
-
 import { mean } from "./verdict.ts";
 
 const LONGEST_TEXT = 1000;

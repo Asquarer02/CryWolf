@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { ConfigError } from "./core/config.ts";
+import { ConfigError } from "../core/config.ts";
 
 /** Reads a file that the user named. */
 export async function readText(file: string): Promise<string> {

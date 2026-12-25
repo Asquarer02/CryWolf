@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type CaseResults, decideVerdict } from "../src/core/verdict";
+import { type CaseResults, decideVerdict } from "../src/core/verdict.ts";
 
 const pass = true;
 const fail = false;

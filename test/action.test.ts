@@ -2,17 +2,17 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
-import { runAction } from "../src/action";
-import type { Context } from "../src/github/pull-request";
-import { shortenWaits } from "./short-waits";
-import { standInCache } from "./stand-in-cache";
-import { type Comment, type Files, standInGitHub } from "./stand-in-github";
+import { runAction } from "../src/action/run-action.ts";
+import type { Context } from "../src/github/pull-request.ts";
+import { shortenWaits } from "./short-waits.ts";
+import { standInCache } from "./stand-in-cache.ts";
+import { type Comment, type Files, standInGitHub } from "./stand-in-github.ts";
 import {
   answer,
   type Received,
   type Reply,
   standInProvider,
-} from "./stand-in-provider";
+} from "./stand-in-provider.ts";
 
 const API_KEY = "secret-key-123";
 const OLD_PROMPT = "Write a commit message.";

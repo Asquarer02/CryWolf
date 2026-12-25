@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { seededRandom } from "../lab/seeded-random";
-import { type Run, runResults } from "../src/core/answers";
-import { type CaseResults, decideVerdict, mean } from "../src/core/verdict";
+import { seededRandom } from "../lab/seeded-random.ts";
+import { type Run, runResults } from "../src/core/answers.ts";
+import { type CaseResults, decideVerdict, mean } from "../src/core/verdict.ts";
 
 const RUNS = 3;
 

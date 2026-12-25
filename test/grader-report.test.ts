@@ -2,7 +2,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { reportOnGrader } from "../src/grader-report.ts";
+import { reportOnGrader } from "../src/commands/grader-report.ts";
 import { answer, type Reply, standInProvider } from "./stand-in-provider.ts";
 
 const WHAT = "Does it say what changed?";

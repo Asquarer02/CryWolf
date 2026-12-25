@@ -1,4 +1,4 @@
-import { localServer } from "./local-server";
+import { localServer } from "./local-server.ts";
 
 /** File contents by path. */
 export type Files = Record<string, string>;

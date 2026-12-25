@@ -1,6 +1,6 @@
 import * as z from "zod";
-import type { Judged } from "./core/answers.ts";
-import { ConfigError } from "./core/config.ts";
+import type { Judged } from "../core/answers.ts";
+import { ConfigError } from "../core/config.ts";
 
 /** One assertion's result. An `assert-set` has the results of its parts too. */
 interface Part {

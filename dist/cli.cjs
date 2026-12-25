@@ -7393,7 +7393,7 @@ var require_x509_transport_state = __commonJS({
   }
 });
 
-// src/grader-report.ts
+// src/commands/grader-report.ts
 var import_node_util = require("node:util");
 
 // src/core/agreement.ts
@@ -37684,17 +37684,6 @@ async function runAll(tasks, atOnce = CALLS_AT_ONCE) {
   );
 }
 
-// src/read-text.ts
-var import_promises = require("node:fs/promises");
-async function readText(file) {
-  try {
-    return await (0, import_promises.readFile)(file, "utf8");
-  } catch (error2) {
-    const { code } = error2;
-    throw new ConfigError(`${file}: can't be read (${code})`);
-  }
-}
-
 // src/untrusted-text.ts
 var CONTROLS = /(?![\n\t])[\p{Cc}\p{Bidi_Control}]/gu;
 function withoutControls(text2) {
@@ -37708,7 +37697,18 @@ function shorten(text2, longest) {
   return characters.length > longest ? `${characters.slice(0, longest).join("")}\u2026` : text2;
 }
 
-// src/grader-report.ts
+// src/commands/read-text.ts
+var import_promises = require("node:fs/promises");
+async function readText(file) {
+  try {
+    return await (0, import_promises.readFile)(file, "utf8");
+  } catch (error2) {
+    const { code } = error2;
+    throw new ConfigError(`${file}: can't be read (${code})`);
+  }
+}
+
+// src/commands/grader-report.ts
 var USAGE = "crywolf grader-report <labels file> [--config crywolf.yml]";
 async function reportOnGrader(args2, env, log) {
   const { values, positionals } = (0, import_node_util.parseArgs)({
@@ -37834,7 +37834,7 @@ function quote(answer) {
   return start.replaceAll(/^/gm, "  | ");
 }
 
-// src/promptfoo-verdict.ts
+// src/commands/promptfoo-verdict.ts
 var import_node_util2 = require("node:util");
 
 // src/core/verdict.ts
@@ -38039,7 +38039,70 @@ var runsSchema = array(
 // src/core/comparison.ts
 var MOST_MISSING_SHARE = 0.2;
 
-// src/promptfoo-results.ts
+// src/verdict-text.ts
+function trustedNumbers({
+  verdict,
+  numbers
+}) {
+  return verdict === "Incomplete" ? null : numbers;
+}
+function explain({ verdict, check, numbers }, limit2) {
+  const yourLimit = `your limit of ${limit2} points`;
+  switch (verdict) {
+    case "Worse":
+      return `the drop is unlikely to be chance, and it is at or over ${yourLimit}.`;
+    case "Better":
+      return "the gain is unlikely to be chance.";
+    case "No meaningful drop": {
+      if (check === "pass")
+        return `any drop is likely smaller than ${yourLimit}.`;
+      const real = `the drop is real, but within ${yourLimit}.`;
+      const low = numbers?.interval.low ?? 0;
+      return low < -limit2 ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low, limit2)} points.` : real;
+    }
+    case "Not enough tests":
+      return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
+    case "Incomplete":
+      return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
+  }
+}
+function difference({ change, interval }, limit2) {
+  const [size, low, high] = [change, interval.low, interval.high].map(
+    (value) => signed(value, limit2)
+  );
+  return `${size} points (95% interval: ${low} to ${high})`;
+}
+function detectableDrop2({
+  smallestDetectableDrop
+}) {
+  return smallestDetectableDrop === null ? "none. Even a complete collapse could be missed, because there are too few cases or hardly any of the old answers passed" : `${rounded(smallestDetectableDrop)} points`;
+}
+function countPassed(runs) {
+  const ungraded = runs.filter((run2) => run2.grade === "failed").length;
+  const note = ungraded > 0 ? ` (${ungraded} could not be graded)` : "";
+  return `${runs.filter(passed).length} of ${runs.length}${note}`;
+}
+function percent2(value) {
+  return `${rounded(value)}%`;
+}
+function signed(value, limit2) {
+  const size = Math.abs(value);
+  let digits = 1;
+  while (digits < 6 && size !== limit2 && rounded(size, digits) === rounded(limit2, digits)) {
+    digits += 1;
+  }
+  const text2 = rounded(size, digits);
+  if (text2 === "0") return text2;
+  return `${value < 0 ? "\u2212" : "+"}${text2}`;
+}
+function rounded(value, digits = 1) {
+  return String(Number(value.toFixed(digits)));
+}
+function counted(count, what) {
+  return `${count} ${what}${count === 1 ? "" : "s"}`;
+}
+
+// src/commands/promptfoo-results.ts
 var partSchema = object({
   pass: boolean2(),
   reason: string2().nullish(),
@@ -38242,70 +38305,7 @@ function partsOf(result) {
   return (result?.componentResults ?? []).filter((part) => part !== null);
 }
 
-// src/verdict-text.ts
-function trustedNumbers({
-  verdict,
-  numbers
-}) {
-  return verdict === "Incomplete" ? null : numbers;
-}
-function explain({ verdict, check, numbers }, limit2) {
-  const yourLimit = `your limit of ${limit2} points`;
-  switch (verdict) {
-    case "Worse":
-      return `the drop is unlikely to be chance, and it is at or over ${yourLimit}.`;
-    case "Better":
-      return "the gain is unlikely to be chance.";
-    case "No meaningful drop": {
-      if (check === "pass")
-        return `any drop is likely smaller than ${yourLimit}.`;
-      const real = `the drop is real, but within ${yourLimit}.`;
-      const low = numbers?.interval.low ?? 0;
-      return low < -limit2 ? `${real} It could be larger than your limit: the 95% interval reaches ${signed(low, limit2)} points.` : real;
-    }
-    case "Not enough tests":
-      return `these results can't rule out a drop as big as ${yourLimit}. More cases would help most.`;
-    case "Incomplete":
-      return `too many of the old or new prompt's answers are missing or could not be graded: more than ${100 * MOST_MISSING_SHARE}%, or every one that needed grading. So CryWolf can't compare them. This says nothing about the new prompt. Run the check again once the provider works.`;
-  }
-}
-function difference({ change, interval }, limit2) {
-  const [size, low, high] = [change, interval.low, interval.high].map(
-    (value) => signed(value, limit2)
-  );
-  return `${size} points (95% interval: ${low} to ${high})`;
-}
-function detectableDrop2({
-  smallestDetectableDrop
-}) {
-  return smallestDetectableDrop === null ? "none. Even a complete collapse could be missed, because there are too few cases or hardly any of the old answers passed" : `${rounded(smallestDetectableDrop)} points`;
-}
-function countPassed(runs) {
-  const ungraded = runs.filter((run2) => run2.grade === "failed").length;
-  const note = ungraded > 0 ? ` (${ungraded} could not be graded)` : "";
-  return `${runs.filter(passed).length} of ${runs.length}${note}`;
-}
-function percent2(value) {
-  return `${rounded(value)}%`;
-}
-function signed(value, limit2) {
-  const size = Math.abs(value);
-  let digits = 1;
-  while (digits < 6 && size !== limit2 && rounded(size, digits) === rounded(limit2, digits)) {
-    digits += 1;
-  }
-  const text2 = rounded(size, digits);
-  if (text2 === "0") return text2;
-  return `${value < 0 ? "\u2212" : "+"}${text2}`;
-}
-function rounded(value, digits = 1) {
-  return String(Number(value.toFixed(digits)));
-}
-function counted(count, what) {
-  return `${count} ${what}${count === 1 ? "" : "s"}`;
-}
-
-// src/promptfoo-verdict.ts
+// src/commands/promptfoo-verdict.ts
 var USAGE2 = "crywolf promptfoo <old results> <new results> [--biggest-ok-drop 10]";
 async function judgePromptfoo(args2, log) {
   const { values, positionals } = (0, import_node_util2.parseArgs)({

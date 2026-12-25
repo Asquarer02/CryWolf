@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { readText } from "../../src/commands/read-text.ts";
 import { fillIn } from "../../src/core/answers.ts";
 import {
   ConfigError,
@@ -7,7 +8,6 @@ import {
   parseConfig,
 } from "../../src/core/config.ts";
 import { createModelClient } from "../../src/core/model-client.ts";
-import { readText } from "../../src/read-text.ts";
 
 const CONFIG = "crywolf.yml";
 

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { printDetectableDrops } from "../lab/detectable-drop/detectable-drop";
-import { NOISE_TEST_PASSES } from "../lab/detectable-drop/unchanged-prompt";
+import { printDetectableDrops } from "../lab/detectable-drop/detectable-drop.ts";
+import { NOISE_TEST_PASSES } from "../lab/detectable-drop/unchanged-prompt.ts";
 import noiseTest from "../lab/noise-test/results.json" with { type: "json" };
 
 test("prints how the detectable drop shrinks as cases are added", () => {

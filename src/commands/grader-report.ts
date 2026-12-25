@@ -4,7 +4,7 @@ import {
   ENOUGH_LABELS,
   type Judgement,
   measureAgreement,
-} from "./core/agreement.ts";
+} from "../core/agreement.ts";
 import {
   ConfigError,
   type Environment,
@@ -12,12 +12,12 @@ import {
   modelAddress,
   parseConfig,
   parseLabels,
-} from "./core/config.ts";
-import { gradeAnswer } from "./core/grader.ts";
-import { createModelClient, ModelCallError } from "./core/model-client.ts";
-import { runAll } from "./core/run-all.ts";
+} from "../core/config.ts";
+import { gradeAnswer } from "../core/grader.ts";
+import { createModelClient, ModelCallError } from "../core/model-client.ts";
+import { runAll } from "../core/run-all.ts";
+import { oneLine, shorten, withoutControls } from "../untrusted-text.ts";
 import { readText } from "./read-text.ts";
-import { oneLine, shorten, withoutControls } from "./untrusted-text.ts";
 
 export const USAGE =
   "crywolf grader-report <labels file> [--config crywolf.yml]";
