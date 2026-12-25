@@ -64,7 +64,7 @@ ${quote(messages.get(place))}
 
 The code check and the grader said:
 
-- ${nameCheck} **${namesTheChange ? "Yes" : "No"}**
+- ${nameCheck} (not counted) **${namesTheChange ? "Yes" : "No"}**
 ${questions.map((question, q) => `- ${describeQuestion(question)} **${answers[q] ? "Yes" : "No"}**`).join("\n")}`,
   );
   const file = join(studyData, "answers-to-read.md");

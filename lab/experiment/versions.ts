@@ -29,11 +29,10 @@ export interface Round {
 
 /**
  * What the grader must say yes to. It is asked everything it was asked in the
- * grader test, but the other answers don't count. The code also checks that a
- * message names something from the change (`names.ts`), because the grader
- * missed its bar on "saysWhat". "Does it explain why?" is left out: a code
- * change seldom shows its reason, so a message has to guess it or leave it out.
- * That made the noise test's prompt fail about half the time, by luck.
+ * grader test, but the other answers don't count. "Does it explain why?" is
+ * left out: a code change seldom shows its reason, so a message has to guess it
+ * or leave it out. That made the noise test's prompt fail about half the time,
+ * by luck.
  */
 export const COUNTED: Question[] = ["saysWhat", "avoidsInventing"];
 

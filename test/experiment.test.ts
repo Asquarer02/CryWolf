@@ -266,14 +266,14 @@ test("the grader is asked exactly as in its test, but only the settled questions
   expect(grading?.prompt).toContain("1. What?\n2. Why?\n3. True?\n");
   // Every good message gets a no to the second.
   expect(await note()).toContain(
-    "| Version | Passed | Names something | What? | Why? (not counted) | True? |",
+    "| Version | Passed | Names something (not counted) | What? | Why? (not counted) | True? |",
   );
   expect(await note()).toContain(
     "| original | 100.0% | 100.0% | 100.0% | 0.0% | 100.0% |",
   );
 });
 
-test("a message that names nothing from the change fails, whatever the grader says", async () => {
+test("whether a message names something from the change is shown, but only the grader decides", async () => {
   const { run, saved, note } = await setUp({
     reply: ({ isGrading, version }) =>
       isGrading
@@ -295,9 +295,9 @@ test("a message that names nothing from the change fails, whatever the grader sa
     expect(namesTheChange).toBe(version !== "obvious");
   }
   expect(await note()).toContain(
-    "| obvious | 0.0% | 0.0% | 100.0% | 0.0% | 100.0% |",
+    "| obvious | 100.0% | 0.0% | 100.0% | 0.0% | 100.0% |",
   );
-  expect(await note()).toContain("Checked by code:");
+  expect(await note()).toContain("Checked by code, but not counted:");
 });
 
 test.each([
