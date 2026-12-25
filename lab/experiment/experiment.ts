@@ -13,6 +13,7 @@ import {
   fingerprintAsking,
 } from "./collect.ts";
 import { changedSince, currentCommit, refuseOtherCode } from "./fixed-code.ts";
+import { NAME_CHECK } from "./names.ts";
 import { writeNote } from "./note.ts";
 import { writeReading } from "./reading.ts";
 import { findProblems } from "./rehearsal.ts";
@@ -32,7 +33,7 @@ const LONGEST_DIFF = 1500;
 /** The rehearsal keeps away from the main run's commits, so the prompts can't be tuned to them. */
 const COMMITS_FOR: Record<Stage, Use> = { rehearsal: "wording", main: "final" };
 /** From the noise test and the grader test, until there is a measured one. */
-const GUESSED_NEURONS = 37.11;
+const GUESSED_NEURONS = 33.77;
 
 export interface ExperimentOptions extends CollectOptions {
   /** Which stage to run, or "read" to write answers for a person to read. Without it, only the note is rebuilt. */
@@ -152,9 +153,10 @@ async function startRun(
         rehearsal.settings.graderExtraBody,
         rehearsal.settings.graderMaxTokens,
         rehearsal.settings.questions,
+        rehearsal.settings.nameCheck,
         rehearsal.settings.asking,
       ],
-      [grader, extraBody, maxTokens, asked, asking],
+      [grader, extraBody, maxTokens, asked, NAME_CHECK, asking],
     );
     if (!isSame) {
       throw new Error(
@@ -195,6 +197,7 @@ async function startRun(
     ...(maxTokens && { graderMaxTokens: maxTokens }),
     ...(accepted && { graderAccepted: accepted }),
     questions: asked,
+    nameCheck: NAME_CHECK,
     versions: versionsFor(stage, round),
     runs,
     cases: chosen,

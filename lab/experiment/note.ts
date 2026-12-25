@@ -20,6 +20,7 @@ const limits = ({ settings }: SavedRun) => `### Limits
 - The code changes are public, so the models may have seen them in training.
 - The grader makes mistakes too. [The grader test](../grader-test/README.md) measures how many.
 - The breaks were written by us, and had to show in a small rehearsal. Real ones may be harder to see.
+- The code only checks that a message names something from the change, not that it says anything useful about it. A question to the grader about that missed the grader test's bar.
 - A message isn't asked to explain why the change was made, because a code change seldom shows it.
 - The rates over many draws reuse the same few runs, so they can easily be some points off. They are estimates for this prompt and these cases, not general facts.`;
 
@@ -159,6 +160,7 @@ function describeRun({ settings, outcomes }: SavedRun): string {
         ]
       : []),
     `- Started on ${settings.startedAt.slice(0, 10)} from commit \`${settings.commit}\``,
+    `- Checked by code: ${settings.nameCheck}`,
     ...settings.questions.map((question) => `- Asked: "${question}"`),
   ].join("\n");
 }
@@ -251,20 +253,20 @@ ${compared
   .join("\n")}`;
 }
 
-/** The share of yes for each question, which shows what a break broke. */
+/** The share of yes for the code check and each question, which shows what a break broke. */
 function questionTable(saved: SavedRun): string {
   const { versions, questions } = saved.settings;
-  const header = ["Version", "Passed", ...questions];
+  const header = ["Version", "Passed", "Names something", ...questions];
   return `| ${header.join(" | ")} |
 |${" --- |".repeat(header.length)}
 ${versions
   .map((version) => {
     const answers = saved.outcomes.flatMap((outcome) =>
       outcome.type === "graded" && outcome.version === version.id
-        ? [outcome.answers]
+        ? [[outcome.namesTheChange, ...outcome.answers]]
         : [],
     );
-    const yes = questions.map((_, q) =>
+    const yes = ["names", ...questions].map((_, q) =>
       answers.length === 0
         ? ""
         : percent(answers.filter((each) => each[q]).length / answers.length),

@@ -6,8 +6,8 @@ import { BIGGEST_OK_DROP, isRealButSmall, simpleRules } from "./analysis.ts";
 const RUNS = 3;
 /**
  * The chance that each case passes, of ten kinds of case. "Middling" is how
- * often the noise test's cases got a yes to both of the questions asked here,
- * out of 10 runs. The other two are the prompts of docs/statistics.md, with the
+ * often the noise test's cases got a yes to "says what changed" and "invents
+ * nothing", out of 10 runs. The other two are the prompts of docs/statistics.md, with the
  * steady one rounded to ten kinds.
  */
 const PROMPTS = {
