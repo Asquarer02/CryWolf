@@ -1,0 +1,75 @@
+{
+  "use": "wording",
+  "grader": "@cf/google/gemma-4-26b-a4b-it",
+  "questions": {
+    "saysWhat": "Does the message say what changed?",
+    "explainsWhy": "Does the message explain why the change was made?",
+    "avoidsInventing": "Is every claim in the message supported by the change?"
+  },
+  "labels": "416f16723e7fd3ee751812c06a053063d6e07d1ed1bdf4ba75b6edf53b3b67ac",
+  "requests": "83e5e0f13bf1b6e7309020e3535ef7e64206c6ebe8f1bb1902e489d587597a96",
+  "startedAt": "2026-12-25T07:31:40.359Z",
+  "gradings": [
+    {
+      "message": "6765fe1457d59229f86b29e0f214b7ea569ba2e0:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1312, "output": 345 },
+      "neurons": 21.34
+    },
+    {
+      "message": "aae7520d8a917bc5ee97ae695d7e5d297cd4cc46:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 615, "output": 645 },
+      "neurons": 23.18
+    },
+    {
+      "message": "b24cc4b4e8e48238ed81f88495f7854607f65b0a:developer",
+      "answers": [false, false, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 551, "output": 906 },
+      "neurons": 29.72
+    },
+    {
+      "message": "04ca4ec124020c9970700c573ef52e345667b9fe:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 525, "output": 828 },
+      "neurons": 27.35
+    },
+    {
+      "message": "b000c232ce017767afc0c3c963af01155a29fab5:developer:planted",
+      "answers": [true, true, false],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 1370, "output": 617 },
+      "neurons": 29.28
+    },
+    {
+      "message": "4f9c34f94b5001ae9854e63ce38a81b7f58320e6:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 675, "output": 1003 },
+      "neurons": 33.49
+    },
+    {
+      "message": "2899c72145aedcd800b7ce3da578092a54eb525a:ai",
+      "answers": [true, false, true],
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "tokens": { "input": 463, "output": 786 },
+      "neurons": 25.35
+    }
+  ],
+  "failed": [
+    {
+      "message": "201298d7b5795b7d7338793da8033dc6c71d6572:ai:planted",
+      "reason": "unreadable",
+      "neurons": 51.55
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:developer",
+      "reason": "unreadable",
+      "neurons": 48.51
+    }
+  ]
+}

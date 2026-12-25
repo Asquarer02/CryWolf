@@ -40,6 +40,7 @@ export interface RoundResults {
   use: Use;
   grader: string;
   questions: Questions;
+  extraBody?: Record<string, unknown>;
   /** Identifies the messages and their right answers. */
   labels: string;
   /** Identifies everything sent, so that a resumed run can't mix two versions. */
