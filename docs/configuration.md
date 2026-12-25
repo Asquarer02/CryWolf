@@ -150,7 +150,7 @@ grader:
 - **An answer can try to talk the grader into a yes.** The grader is told to treat it as text to judge, but no model resists this every time.
 - **Replies must be a plain yes or no per question.** CryWolf asks up to three times. If the reply still can't be read, the grading has [failed](#when-calls-fail).
 - **`max_tokens`** needs room for models that reason before they reply. With Gemma 4's thinking on, 1,500 was not always enough in [our test](../lab/grader-test/README.md).
-- **Turn off a grader's thinking to save quota**, if its provider allows it. In the same test, that made Gemma 4 on Cloudflare about five times cheaper. The setting goes in `extra_body`, and its name differs between providers. Measure the grader [with your own labels](#can-you-trust-the-grader) afterwards.
+- **Turn off a grader's thinking to save quota**, if its provider allows it. In the same test, that made Gemma 4 on Cloudflare about five times cheaper. The setting goes in `extra_body`, and its name differs between providers. `extra_body` refuses `model`, `messages`, `max_tokens` and `stream`, which CryWolf sets itself. Measure the grader [with your own labels](#can-you-trust-the-grader) afterwards.
 
 ### Can you trust the grader?
 

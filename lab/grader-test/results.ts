@@ -45,7 +45,10 @@ export interface RoundResults {
   maxTokens?: number;
   /** Identifies the messages and their right answers. */
   labels: string;
-  /** Identifies everything sent, so that a resumed run can't mix two versions. */
+  /**
+   * Identifies the prompts and `maxTokens`, so that a resumed run can't mix two
+   * versions. `extraBody` is compared on its own.
+   */
   requests: string;
   startedAt: string;
   gradings: Grading[];

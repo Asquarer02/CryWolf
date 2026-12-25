@@ -35,8 +35,7 @@ export interface Round {
 
 /**
  * Every round tried, in order. Add a round instead of editing one that has run.
- * The last one is current: the final test uses it. If Gemma 4 misses the bar, the
- * next grader to try is `@cf/qwen/qwen3.8-27b`, at about 84 Neurons a grading.
+ * The last one is current: the final test uses it.
  */
 export const ROUNDS: Round[] = [
   {
