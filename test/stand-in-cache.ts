@@ -22,6 +22,11 @@ export function standInCache() {
   return {
     /** How many entries a branch has saved. */
     countOn: (branch: string) => entries(branch).size,
+    /** The contents of a branch's entries whose names start with this. */
+    saved: (branch: string, start: string) =>
+      [...entries(branch)].flatMap(([key, text]) =>
+        key.startsWith(start) ? [text] : [],
+      ),
     /** Makes every later use of the cache fail. */
     breakDown: () => {
       broken = true;

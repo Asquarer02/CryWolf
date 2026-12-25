@@ -8,6 +8,9 @@ inputs:
   config:
     description: The config file. For several prompts, list one file per line.
     default: crywolf.yml
+  only_keep_answers:
+    description: On a schedule, only keeps GitHub from deleting the saved answers. Makes no model calls.
+    default: "false"
   github_token:
     description: Reads the changed files and writes the comment.
     default: ${{ github.token }}

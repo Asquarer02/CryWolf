@@ -32,12 +32,13 @@ jobs:
 
 There is no checkout step, because CryWolf reads the files it needs through GitHub's API. Each file can be up to 1 MB.
 
-| Input            | Default                  | Meaning                                                                              |
-| ---------------- | ------------------------ | ------------------------------------------------------------------------------------ |
-| `api_key`        |                          | The key for your model provider, from a repository secret                            |
-| `grader_api_key` | `api_key`                | The key for the [grader](#the-grader). Required if the grader is at another provider |
-| `config`         | `crywolf.yml`            | The config file. For several prompts, one file per line                              |
-| `github_token`   | the workflow's own token | Reads the files and writes the comment                                               |
+| Input               | Default                  | Meaning                                                                              |
+| ------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
+| `api_key`           |                          | The key for your model provider, from a repository secret                            |
+| `grader_api_key`    | `api_key`                | The key for the [grader](#the-grader). Required if the grader is at another provider |
+| `config`            | `crywolf.yml`            | The config file. For several prompts, one file per line                              |
+| `only_keep_answers` | `false`                  | For the second run of the [weekly check](#checking-the-model-every-week)             |
+| `github_token`      | the workflow's own token | Reads the files and writes the comment                                               |
 
 All config files share the two keys. If `grader_api_key` is set, every grader gets it, so prompts whose graders are at different providers need a workflow step each. Without it, `api_key` is used if the grader and the model have the same host.
 
@@ -215,11 +216,59 @@ The old prompt is the same for every pull request, so its answers don't have to 
 - **Five old cases are rerun on each check**, once each and picked at random. If they [look different](statistics.md#do-saved-answers-still-hold) from the saved ones, all the old answers are made again.
 - **Answers with gaps are not saved.** If an answer or a grading [fails](#when-calls-fail) on `main`, CryWolf stops saving that prompt's answers and warns, and the next push tries again.
 - **Only the default branch saves for others.** Pushes to other branches do nothing.
-- **To replace them by hand**, delete the entries that start with `crywolf-answers-` under Actions > Caches, then rerun the workflow on `main`. Do this when comments keep saying that the saved answers looked different.
+- **To replace them by hand**, delete the entries that start with `crywolf-answers-` under Actions > Caches, then rerun the workflow on `main`. Do this when comments keep saying that the saved answers looked different. The [weekly check](#checking-the-model-every-week) does it for you once it is sure.
 
 The cache holds the models' answers. Anyone who can open a pull request can read it, so don't put anything secret in your cases.
 
 Set `reuse_answers: false` to get fresh answers on every check. Then nothing is saved either.
+
+## Checking the model every week
+
+Providers sometimes change a model without saying so. The five reruns on each check only notice large changes. A second workflow can run the full set of cases on the prompt that nobody changed, and compare the answers with the saved ones:
+
+```yaml
+# .github/workflows/crywolf-weekly.yml
+name: CryWolf weekly
+
+on:
+  schedule:
+    - cron: "23 5 * * 1" # Monday: checks the model
+    - cron: "23 5 * * 4" # Thursday: only keeps the saved answers
+  workflow_dispatch: # lets you start it by hand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crywolf-weekly
+
+jobs:
+  crywolf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Asquarer02/CryWolf@main
+        with:
+          api_key: ${{ secrets.MODEL_API_KEY }}
+          only_keep_answers: ${{ github.event.schedule == '23 5 * * 4' }}
+```
+
+Give the step the same inputs and `env` as in your other workflow, or it won't find the saved answers.
+
+**The Thursday run makes no model calls.** GitHub deletes a cache that nobody used for a week, and a repo without pull requests that week would lose the answers just before they are needed. If you change that `cron` line, change the last line too.
+
+**The run fails if the model changed**, and its page shows what moved. That is the alert: GitHub notifies the person who last edited the schedule about failed runs, unless they turned that off. It fails when either is true:
+
+- **The pass rate rose or fell more than chance explains**, by the [same statistics](statistics.md#has-the-model-changed) as a check. `biggest_ok_drop` plays no part, because a small real change also makes the saved answers wrong.
+- **A model with another name answered or graded**, even if the pass rate is the same.
+
+After an alert, the old saved answers are no longer used, not even where an open pull request had saved the same set for itself. A pull request that also changes the cases or settings has a set of its own under another key, which only the [five reruns](#saved-answers) check. The run makes and saves a new set, so the next one compares with the model as it is now.
+
+- **It needs saved answers.** If there are none, it makes them, and the next run can compare. With `reuse_answers: false` there is nothing to compare, so it only warns.
+- **The saved answers stay as they are when nothing changed.** So a model that drifts a little every week is still noticed once the changes add up.
+- **It makes half the calls of a check without saved answers**, and as many again if the model changed. [`max_calls`](#model-calls) covers both. If it leaves no room for the second half, the old answers are dropped, and the next run or push to `main` makes new ones.
+- **Failed calls never raise an alert.** If more than 20% of the fresh answers are missing or ungraded, the run passes with a warning and changes nothing.
+- **Trouble with GitHub's cache can hide a change.** If the saved answers can't be read, the run takes them as missing and makes new ones. If an alert can't retire them, the run's page says how to delete them by hand.
+- **It only works on the default branch.** In a public repo, GitHub turns schedules off after 60 days without activity.
 
 ## Tokens and response time
 

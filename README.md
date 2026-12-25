@@ -209,6 +209,8 @@ A check makes `cases × runs × 2` model calls. With 50 cases and 3 runs, that i
 
 The old prompt's half can be saved. The workflow above also runs on pushes to `main`, where it stores that prompt's answers in GitHub's cache. Pull requests reuse them and rerun only five old cases, to see if the model has clearly changed. That makes 155 calls instead of 300. Saving takes 150, once for each change to the prompt, cases or settings on `main`. [More about saved answers](docs/configuration.md#saved-answers).
 
+A second, weekly workflow can tell you when the model itself has changed. It runs all your cases again on the prompt that nobody edited, compares the answers with the saved ones, and fails if the difference is unlikely to be chance. [Set up the weekly check](docs/configuration.md#checking-the-model-every-week).
+
 Cases with questions need up to as many again for grading. The log says how many to expect before the first one.
 
 Set `max_calls` in the config to limit them. A check that could need more fails before it makes any. Failed calls and unreadable replies are tried again, with up to five requests per call. Neither number counts those repeats, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
@@ -225,7 +227,7 @@ A pull request that doesn't change the prompt makes no calls. CryWolf itself has
 
 ## What it can't do yet
 
-- **It only notices large changes in the model.** Rerunning five cases can miss a small one, and then saved answers from the older model are compared with new ones.
+- **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then saved answers from the older model are compared with new ones. The [weekly check](docs/configuration.md#checking-the-model-every-week) uses every case, but it has only been tested with a stand-in for GitHub and the model.
 - **It hasn't been proven on real models.** Its tests use a stand-in for the model. We haven't yet checked the grader against people, or measured how often the verdict is right outside simulations.
 
 There is no release, so `@main` can change under you. For a fixed version, use a full commit hash instead of `main`.

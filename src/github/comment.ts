@@ -18,7 +18,7 @@ import { shorten } from "../untrusted-text.ts";
 import type { PromptSetup } from "./changed-prompts.ts";
 
 /** GitHub refuses comments over 65,536 characters. */
-const LONGEST_COMMENT = 60_000;
+export const LONGEST_COMMENT = 60_000;
 const LONGEST_ANSWER = 1000;
 const LONGEST_LABEL = 200;
 
@@ -93,37 +93,22 @@ function renderResult(
 
   const numbers = trustedNumbers(verdict);
   if (numbers) {
-    const { low, high } = numbers.interval;
-    const detectable = numbers.smallestDetectableDrop;
-    const difference = [numbers.change, low, high].map((value) =>
-      signed(value, limit),
-    );
     parts.push(
       `| | Old prompt | New prompt |
 | --- | --- | --- |
 | Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |
 ${renderUsage(cases)}`,
-      `- **Difference:** ${difference[0]} points (95% interval: ${difference[1]} to ${difference[2]})
-- **Smallest drop this check can detect:** ${
-        detectable === null
-          ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed"
-          : `${rounded(detectable)} points`
-      }
+      `${renderDifference(numbers, limit)}
 - **Your limit:** ${limit} points`,
     );
   }
   if (failedCalls.length > 0) {
-    parts.push(
-      `${failedCalls.length} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`,
-    );
+    parts.push(renderFailedCalls(failedCalls.length, calls));
   }
   parts.push(explainOldAnswers(oldAnswers));
 
   const runs = cases.flatMap((c) => [...c.old, ...c.new]);
-  const models = new Set(runs.map((run) => run.answer.model));
-  const graders = new Set(
-    runs.flatMap((run) => gradeOf(run)?.reply.model ?? []),
-  );
+  const { models, graders } = modelNames(runs);
   const about = [
     `${cases.length} cases`,
     `${config.runs} runs each`,
@@ -135,6 +120,26 @@ ${renderUsage(cases)}`,
   const used = [...parts, end].join("\n\n").length;
   if (numbers) parts.push(renderChangedCases(cases, space - used));
   return [...parts, end].join("\n\n");
+}
+
+/** `limit` only decides how many decimals are shown. */
+export function renderDifference(
+  { change, interval, smallestDetectableDrop }: VerdictNumbers,
+  limit: number,
+): string {
+  const [difference, low, high] = [change, interval.low, interval.high].map(
+    (value) => signed(value, limit),
+  );
+  return `- **Difference:** ${difference} points (95% interval: ${low} to ${high})
+- **Smallest drop this check can detect:** ${
+    smallestDetectableDrop === null
+      ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed"
+      : `${rounded(smallestDetectableDrop)} points`
+  }`;
+}
+
+export function renderFailedCalls(failed: number, calls: number): string {
+  return `${failed} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`;
 }
 
 /** Rows for the table under the verdict. */
@@ -160,6 +165,22 @@ function renderUsage(cases: ComparedCase[]): string {
       (value) => `${rounded(value / 1000, 2)} s`,
     ),
   ].join("\n");
+}
+
+/** The model names that came back with the answers and the gradings. */
+export function modelNames(runs: Run[]): {
+  models: Set<string | null>;
+  graders: Set<string | null>;
+} {
+  return {
+    models: new Set(runs.map((run) => run.answer.model)),
+    graders: new Set(
+      runs.flatMap((run) => {
+        const grade = gradeOf(run);
+        return grade ? [grade.reply.model] : [];
+      }),
+    ),
+  };
 }
 
 /** Names the models as the provider returned them. It may return no name. */
@@ -217,8 +238,18 @@ function counted(count: number, what: string): string {
   return `${count} ${what}${count === 1 ? "" : "s"}`;
 }
 
+/** What the two sets of answers are called. */
+interface Labels {
+  old: string;
+  new: string;
+}
+
 /** The biggest drops first, then the gains. Leaves out those that don't fit. */
-function renderChangedCases(cases: ComparedCase[], space: number): string {
+export function renderChangedCases(
+  cases: ComparedCase[],
+  space: number,
+  labels: Labels = { old: "Old prompt", new: "New prompt" },
+): string {
   const old = runResults(cases.map((c) => c.old));
   const now = runResults(cases.map((c) => c.new));
   const passShare = (results: RunResult[] | undefined) =>
@@ -239,7 +270,7 @@ function renderChangedCases(cases: ComparedCase[], space: number): string {
   let left = space - title.length - 100;
   const shown: string[] = [];
   for (const each of changed) {
-    const block = renderCase(each);
+    const block = renderCase(each, labels);
     if (block.length > left) continue;
     left -= block.length;
     shown.push(block);
@@ -256,15 +287,16 @@ function renderChangedCases(cases: ComparedCase[], space: number): string {
  */
 function renderCase(
   compared: ComparedCase & { name: string; change: number },
+  labels: Labels,
 ): string {
   const dropped = compared.change < 0;
   return `<details><summary>${code(compared.name)} passed ${count(compared.old)} before, ${count(compared.new)} now</summary>
 
 ${renderFailedQuestions(compared)}
 
-${renderAnswer("Old", compared.testCase, compared.old, dropped)}
+${renderAnswer(labels.old, compared.testCase, compared.old, dropped)}
 
-${renderAnswer("New", compared.testCase, compared.new, !dropped)}
+${renderAnswer(labels.new, compared.testCase, compared.new, !dropped)}
 
 </details>`;
 }
@@ -324,7 +356,7 @@ function renderAnswer(
     run.problems.length > 0
       ? `It ${list(run.problems)}`
       : `The grader said no to ${list(failedQuestions(testCase, run))}`;
-  return `<p>${side} prompt, an answer that ${showPass ? "passed" : `failed. ${why}`}:</p>
+  return `<p>${side}, an answer that ${showPass ? "passed" : `failed. ${why}`}:</p>
 
 <pre>${escapeText(shorten(run.answer.text, LONGEST_ANSWER))}</pre>`;
 }
@@ -336,7 +368,7 @@ function count(runs: Run[]): string {
 }
 
 /** A short piece of untrusted text on one line. GitHub makes no links inside `<code>`. */
-function code(text: string): string {
+export function code(text: string): string {
   const line = text.replaceAll(/\s+/g, " ");
   return `<code>${escapeText(shorten(line, LONGEST_LABEL))}</code>`;
 }
@@ -353,7 +385,7 @@ function escapeText(text: string): string {
   );
 }
 
-function percent(value: number): string {
+export function percent(value: number): string {
   return `${rounded(value)}%`;
 }
 

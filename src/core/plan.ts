@@ -91,6 +91,15 @@ export function planSaving({ cases, config }: Setup): PlannedCalls {
   };
 }
 
+/**
+ * Whether a check of the model also has room under `max_calls` to make a new
+ * set of answers once it finds a change.
+ */
+export function canReplaceAnswers(setup: Setup): boolean {
+  const oneSide = planSaving(setup);
+  return !isOverLimit(add(oneSide, oneSide), setup.config);
+}
+
 export function isOverLimit(
   { toWrite, toGrade }: PlannedCalls,
   { max_calls = Number.POSITIVE_INFINITY }: Config,

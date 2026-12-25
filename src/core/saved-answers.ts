@@ -9,6 +9,17 @@ export interface AnswerStore {
   load(): Promise<Run[][] | undefined>;
   /** Returns whether it worked. Never rejects. */
   save(runs: Run[][]): Promise<boolean>;
+  /**
+   * Makes every answer that was saved here so far unusable, whoever saved it.
+   * Returns whether it worked. Never rejects.
+   */
+  retire(): Promise<boolean>;
+  /**
+   * Keeps the fresh answers of a weekly run beside the saved ones, so that
+   * scores can be followed over time. `load` never returns them. Returns
+   * whether it worked. Never rejects.
+   */
+  saveWeekly(runs: Run[][]): Promise<boolean>;
 }
 
 /**
