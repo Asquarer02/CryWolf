@@ -8,7 +8,7 @@ import {
 } from "../../src/core/verdict.ts";
 import { DROP_LIMIT } from "../noise-test/spread.ts";
 import { seededRandom } from "../seeded-random.ts";
-import { isPass, type SavedRun } from "./saved.ts";
+import type { SavedRun } from "./saved.ts";
 import type { PromptVersion } from "./versions.ts";
 
 /** In points, as in the README's example. */
@@ -141,7 +141,9 @@ export function passRate(
     .filter((outcome) => outcome.type === "graded")
     .filter(({ version }) => version === id);
   if (graded.length === 0) return undefined;
-  return (100 * graded.filter(isPass).length) / graded.length;
+  return (
+    (100 * graded.filter((each) => saved.isPass(each)).length) / graded.length
+  );
 }
 
 /** The checks that people use today, given a change in points. */
@@ -180,7 +182,7 @@ function readGrid(saved: SavedRun, { id }: PromptVersion): Grid {
   return cases.map((hash) =>
     Array.from({ length: runs }, (_, n) => {
       const { graded } = saved.answer({ version: id, run: n + 1, case: hash });
-      return graded && isPass(graded);
+      return graded && saved.isPass(graded);
     }),
   );
 }

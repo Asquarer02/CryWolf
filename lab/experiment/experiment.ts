@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { SettledGrader } from "../grader-test/grader-test.ts";
+import { askedIn } from "../grader-test/rounds.ts";
 import { inFixedOrder } from "../study-data/fixed-order.ts";
 import type { Commit, LabelledSet } from "../study-data/label.ts";
 import type { Use } from "../study-data/planted.ts";
@@ -25,7 +26,7 @@ import {
   type Stage,
   type TestedRound,
 } from "./saved.ts";
-import { ASKED, type Round } from "./versions.ts";
+import { COUNTED, type Round } from "./versions.ts";
 
 const WRITER = "@cf/ibm-granite/granite-4.0-h-micro";
 /** "Short code changes", as in the noise test. */
@@ -131,16 +132,19 @@ async function startRun(
   { readGrader, repo, studyData, outDir, sizes, apiKey }: ExperimentOptions,
 ): Promise<SavedRun> {
   requireKey(apiKey);
-  const { grader, extraBody, maxTokens, accepted, model, questions } =
+  const { grader, extraBody, maxTokens, accepted, model, questions, usable } =
     await readGrader();
-  const asked = ASKED.map((key) => {
-    const question = questions[key];
-    if (question) return question;
+  for (const key of COUNTED) {
+    if (usable.includes(key)) continue;
     throw new Error(
       `The grader test didn't find the question "${key}" good enough, so the experiment can't use it.`,
     );
-  });
-  const asking = await fingerprintAsking(asked);
+  }
+  const asked = askedIn(questions).map((key) => ({
+    text: questions[key] ?? "",
+    isCounted: COUNTED.includes(key),
+  }));
+  const asking = await fingerprintAsking(asked.map(({ text }) => text));
   if (stage === "main") {
     if (!rehearsal?.isFinished) {
       throw new Error(

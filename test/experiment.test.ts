@@ -27,8 +27,14 @@ import {
 // Every code change and message here is made up.
 
 const GRADER = "grader-a";
-const YES = "1. Yes";
-const NO = "1. No";
+const QUESTIONS = {
+  saysWhat: "What?",
+  explainsWhy: "Why?",
+  avoidsInventing: "True?",
+};
+// Only the last answer counts, so the others say the opposite.
+const YES = "1. No\n2. No\n3. Yes";
+const NO = "1. Yes\n2. Yes\n3. No";
 const QUOTA_USED: Reply = {
   status: 429,
   // A long wait makes the client give up at once, as it does on a used-up quota.
@@ -164,11 +170,8 @@ async function setUp({
       readGrader: async () => ({
         grader: GRADER,
         model: "grader-name",
-        questions: {
-          saysWhat: "What?",
-          explainsWhy: "Why?",
-          avoidsInventing: "True?",
-        },
+        questions: QUESTIONS,
+        usable: ["avoidsInventing"],
       }),
       baseUrl: provider.baseUrl,
       apiKey: "secret-key-123",
@@ -253,14 +256,20 @@ test("the identical copy gets its own fresh answers", async () => {
   expect(new Set(texts).size).toBe(2 * CASES * 3);
 });
 
-test("only the settled question is asked", async () => {
-  const { run, calls } = await setUp();
+test("the grader is asked exactly as in its test, but only the settled question counts", async () => {
+  const { run, calls, note } = await setUp();
 
   await run("rehearsal");
 
   const grading = calls().find(({ isGrading }) => isGrading);
-  expect(grading?.prompt).toContain("1. True?\n");
-  expect(grading?.prompt).not.toMatch(/What\?|Why\?/);
+  expect(grading?.prompt).toContain("1. What?\n2. Why?\n3. True?\n");
+  // Every answer says no to the first two.
+  expect(await note()).toContain(
+    "| Version | Passed | Names something | What? (not counted) | Why? (not counted) | True? |",
+  );
+  expect(await note()).toContain(
+    "| original | 100.0% | 100.0% | 0.0% | 0.0% | 100.0% |",
+  );
 });
 
 test("a message that names nothing from the change fails, whatever the grader says", async () => {
@@ -281,12 +290,13 @@ test("a message that names nothing from the change fails, whatever the grader sa
     ({ type }) => type === "graded",
   );
   for (const { version, answers, namesTheChange } of graded) {
-    expect(answers).toEqual([true]);
+    expect(answers).toEqual([false, false, true]);
     expect(namesTheChange).toBe(version !== "obvious");
   }
-  // Passed, names something, invents nothing.
-  expect(await note()).toContain("| obvious | 0.0% | 0.0% | 100.0% |");
-  expect(await note()).toContain("| original | 100.0% | 100.0% | 100.0% |");
+  // Passed, names something, two that don't count, invents nothing.
+  expect(await note()).toContain(
+    "| obvious | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% |",
+  );
   expect(await note()).toContain("Checked by code:");
 });
 
@@ -312,7 +322,8 @@ test("a question that people disagree with the grader on can't be used", async (
       readGrader: async () => ({
         grader: GRADER,
         model: null,
-        questions: { saysWhat: "What?" },
+        questions: QUESTIONS,
+        usable: ["saysWhat"],
       }),
     }),
   ).rejects.toThrow("avoidsInventing");
@@ -409,7 +420,8 @@ test("the grader gets the settings it was tested with, and the note shows them",
     grader: GRADER,
     extraBody,
     model: "grader-name",
-    questions: { saysWhat: "What?", avoidsInventing: "True?" },
+    questions: QUESTIONS,
+    usable: ["avoidsInventing" as const],
   };
   await run("rehearsal", { readGrader: async () => tested });
 
@@ -428,7 +440,8 @@ test("the grader gets as much room to think as in its test", async () => {
     grader: GRADER,
     maxTokens: 2500,
     model: "grader-name",
-    questions: { saysWhat: "What?", avoidsInventing: "True?" },
+    questions: QUESTIONS,
+    usable: ["avoidsInventing" as const],
   };
   await run("rehearsal", { readGrader: async () => tested });
 
@@ -457,7 +470,8 @@ test("the note says when the grader was accepted without passing its test", asyn
     readGrader: async () => ({
       grader: GRADER,
       model: "grader-name",
-      questions: { saysWhat: "What?", avoidsInventing: "True?" },
+      questions: QUESTIONS,
+      usable: ["avoidsInventing" as const],
       accepted: "The owner's reason.",
     }),
   });
@@ -887,6 +901,7 @@ test("writes answers for a person to read, outside the results", async () => {
   expect(text).toMatch(/\+change \d cart_total END wording/);
   expect(text).toContain("Message by small");
   expect(text).toContain("- True? **No**");
+  expect(text).toContain("- What? (not counted) **Yes**");
   expect(outDir).not.toBe(studyData);
 });
 
