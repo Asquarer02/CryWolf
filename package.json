@@ -4,6 +4,13 @@
   "private": true,
   "license": "MIT",
   "description": "Know when your prompt really got worse.",
+  "author": "Asquarer02",
+  "homepage": "https://asquarer02.github.io/CryWolf/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Asquarer02/CryWolf.git"
+  },
+  "bugs": "https://github.com/Asquarer02/CryWolf/issues",
   "type": "module",
   "bin": {
     "crywolf": "dist/cli.cjs"
