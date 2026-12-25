@@ -187,9 +187,9 @@ CryWolf itself is free, with no server or account. You pay your model provider, 
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the tests, the build and the experiments.
 
-## Licence
+## License
 
-CryWolf is free to use under the [MIT licence](LICENSE). Its build contains other open source packages, and [their licences](dist/licenses.txt) are included.
+CryWolf is free to use under the [MIT License](LICENSE). Its build contains other open source packages, and [their licenses](dist/licenses.txt) are included.
 
 ## Credits
 
