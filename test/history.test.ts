@@ -531,7 +531,7 @@ test("a long history draws the newest scores and lists them all", async () => {
   expect(textOf(page())).toContain("newest 40 of 42 scores");
   // Its one flip is older than that.
   expect(flipping(page())).toHaveLength(0);
-}, 20_000);
+});
 
 test("the workflow in the docs starts after the main one and names a real action", async () => {
   const docs = await readFile("docs/history.md", "utf8");
