@@ -22,44 +22,9 @@ We tested one unchanged prompt against itself, 10 times on 10 cases. Its score m
 
 ## What you get
 
-One comment on the pull request, updated on every push. This is an example: the answers, token counts and times are made up, but CryWolf's own code worked out the results and wrote the comment.
+One comment on the pull request, updated on every push. This is a real one, from a change that asked for every detail and forgot the length limit. The other 22 changed cases are left out here.
 
-> **❌ CryWolf: Worse**
->
-> <p><code>prompts/commit-message.md</code>: the drop is unlikely to be chance, and it is at or over your limit of 10 points.</p>
->
-> | | Old prompt | New prompt |
-> | --- | --- | --- |
-> | Pass rate | 91.3% | 74% |
-> | Tokens in, per answer | 150.9 | 147.9 |
-> | Tokens out, per answer | 13.1 | 15.4 |
-> | Typical response time | 0.84 s | 0.89 s |
->
-> - **Difference:** −17.3 points (95% interval: −29.6 to −3.7)
-> - **Smallest drop this check can detect:** 22.5 points
-> - **Your limit:** 10 points
->
-> The old prompt's answers were reused from an earlier run. CryWolf reran 5 old cases and found no clear difference.
->
-> **16 of 50 cases changed**
->
-> <details open><summary><code>Case 3: Wrong total</code> passed 3 of 3 before, 0 of 3 now</summary>
->
-> <p>Old prompt, an answer that passed:</p>
->
-> <pre>Add tax to the price instead of subtracting it</pre>
->
-> <p>New prompt, an answer that failed. It <code>has 105 characters, over 72</code>:</p>
->
-> <pre>Fix the price calculation
->
-> The tax was subtracted from the price. It is now added, so the total is right.</pre>
->
-> </details>
->
-> _The other 15 are left out here._
->
-> <p><sub>50 cases · 3 runs each · answers by <code>example-model</code></sub></p>
+<img src="docs/images/comment.png" width="700" alt="CryWolf's comment: Worse. The pass rate fell from 91.3% to 66.7%, a drop of 24.7 points with a 95% interval from 36.5 to 10.7. The limit is 10 points. 27 of 50 cases changed, each with an answer that passed and one that failed.">
 
 There are five verdicts:
 
