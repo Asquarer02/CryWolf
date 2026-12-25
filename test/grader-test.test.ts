@@ -626,3 +626,21 @@ test("a round with other settings isn't estimated from an earlier round's cost",
 
   expect(output).toContain("at 50.0 each (a guess");
 });
+
+test("only messages with a right answer to an asked question are graded", async () => {
+  const { run, received } = await setUp({
+    set: studySet([
+      { answers: { saysWhat: true } },
+      { answers: { avoidsInventing: false } },
+    ]),
+    reply: () => costing("1. Yes"),
+  });
+  const rounds = [{ ...ROUND, questions: { saysWhat: "What?" } }];
+  await run({ rounds });
+
+  const { finished } = await run({ rounds, use: "final" });
+
+  expect(finished).toBe(true);
+  // Two wording messages, and one of the two final-test ones.
+  expect(received).toHaveLength(3);
+});

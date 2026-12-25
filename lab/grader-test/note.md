@@ -297,3 +297,74 @@ Tries Gemma 4 with its thinking on, with more room to answer than in round 1. Th
 - Per grading: 43.75 Neurons, for 935 tokens in and 992 out on average
 - Per grading of a code change of up to 1,500 characters: 36.26 Neurons
 - The main experiment's 3,600 messages and gradings would then use about 133,608 Neurons, with 0.85 per message written, as in the noise test
+
+## Wording, round 7
+
+Asks another grader the question that Gemma 4 missed by the most. Llama 3.3 70B did well on it in the study. Gemma keeps the question it passed in round 6.
+
+- Grader: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, which returned the name `@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+- Started on 2026-12-25
+- Says what changed: "Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as "make some changes", "change some tests", "initial version" or "finish work on a file", are a no."
+- Explains why: dropped
+- Avoids inventing things: dropped
+
+| Question | Messages by | Right answer | Grader agreed | Accuracy | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| Says what changed | developer | yes | 11 of 24 | 45.8% | 27.9% to 64.9% |
+| Says what changed | developer | no | 9 of 10 | too few to say |  |
+| Says what changed | AI | yes | 56 of 68 | 82.4% | 71.6% to 89.6% |
+| Says what changed | AI | no | 7 of 7 | too few to say |  |
+
+1 message got no usable grading in 3 tries, so the counts leave it out.
+
+- Per grading: 20.81 Neurons, for 699 tokens in and 4 out on average
+- Per grading of a code change of up to 1,500 characters: 14.10 Neurons
+- The main experiment's 3,600 messages and gradings would then use about 53,822 Neurons, with 0.85 per message written, as in the noise test
+
+## Wording, round 8
+
+Asks for less detail. In round 7, Llama rejected many short but clear messages.
+
+- Grader: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, which returned the name `@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+- Started on 2026-12-25
+- Says what changed: "Does the message tell a reader what was changed? Naming the thing that was fixed, added, removed or updated is enough for a yes, even if details or other parts of the change are missing. It is a no only if the message would fit almost any change, such as "make some changes" or "change some tests"."
+- Explains why: dropped
+- Avoids inventing things: dropped
+
+| Question | Messages by | Right answer | Grader agreed | Accuracy | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| Says what changed | developer | yes | 17 of 22 | 77.3% | 56.6% to 89.9% |
+| Says what changed | developer | no | 6 of 10 | too few to say |  |
+| Says what changed | AI | yes | 68 of 68 | 100.0% | 94.7% to 100.0% |
+| Says what changed | AI | no | 6 of 7 | too few to say |  |
+
+3 messages got no usable grading in 3 tries, so the counts leave them out.
+
+- Per grading: 21.92 Neurons, for 715 tokens in and 4 out on average
+- Per grading of a code change of up to 1,500 characters: 14.96 Neurons
+- The main experiment's 3,600 messages and gradings would then use about 56,930 Neurons, with 0.85 per message written, as in the noise test
+
+## Wording, round 9
+
+Asks two questions in one call, as the study did, because Llama often answered a second question that wasn't there. Also says that only naming a file is a no.
+
+- Grader: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, which returned the name `@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+- Started on 2026-12-25
+- Says what changed: "Does the message tell a reader what was changed? Naming what was fixed, added, removed or updated is enough for a yes, even if details or other parts of the change are missing. It is a no if the message only names a file, such as "change main.py", or would fit almost any change, such as "make some changes"."
+- Explains why: "Does the message give a reason or purpose for the change, beyond saying what was changed or fixed? A problem it solves or something it improves ("to make it easier to read", "so that empty input works") is a yes. "Fix the list" or "add a null check" alone is a no."
+- Avoids inventing things: dropped
+
+| Question | Messages by | Right answer | Grader agreed | Accuracy | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| Says what changed | developer | yes | 17 of 25 | 68.0% | 48.4% to 82.8% |
+| Says what changed | developer | no | 9 of 10 | too few to say |  |
+| Says what changed | AI | yes | 68 of 68 | 100.0% | 94.7% to 100.0% |
+| Says what changed | AI | no | 6 of 7 | too few to say |  |
+| Explains why | developer | yes | 9 of 11 | too few to say |  |
+| Explains why | developer | no | 57 of 59 | 96.6% | 88.5% to 99.1% |
+| Explains why | AI | yes | 4 of 7 | too few to say |  |
+| Explains why | AI | no | 49 of 49 | 100.0% | 92.7% to 100.0% |
+
+- Per grading: 22.79 Neurons, for 793 tokens in and 8 out on average
+- Per grading of a code change of up to 1,500 characters: 15.79 Neurons
+- The main experiment's 3,600 messages and gradings would then use about 59,907 Neurons, with 0.85 per message written, as in the noise test

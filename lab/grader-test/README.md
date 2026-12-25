@@ -2,9 +2,13 @@
 
 This is Part A of the experiment: does CryWolf's grader agree with people? The grader is Gemma 4 on Cloudflare. It answers three yes/no questions about each commit message, and we compare its answers with [the study's human ratings and our planted mistakes](../study-data/README.md).
 
-**Gemma 4 with its thinking on passes one question of three.** It reliably spots invented claims like the ones we planted. It lets too many vague messages through, and it just missed the bar on "explains why". What replaces the two that missed is not decided yet.
+**Gemma 4 with its thinking on passes one question of three.** It reliably spots invented claims like the ones we planted. It lets too many vague messages through, and it just missed the bar on "explains why". The main experiment uses it like this:
 
-This is the last final test, round 6, on 25 December 2026. Groups below 90% are in bold:
+- **Avoids inventing things:** Gemma's answer.
+- **Says what changed:** Gemma's answer and a check in code, and a message must pass both. The code checks that the message names something from the change. The project's owner chose this on 25 December 2026, knowing that Gemma alone missed the bar. On the 110 set-aside messages, the two together caught 16 of 17 vague ones, but also rejected 17 of 93 clear ones.
+- **Explains why:** not used.
+
+This is the latest final test, round 6, on 25 December 2026. Groups below 90% are in bold:
 
 | Question                | Developer, "yes" | Developer, "no"      | AI, "yes"            | AI, "no" | Result     |
 | ----------------------- | ---------------- | -------------------- | -------------------- | -------- | ---------- |
@@ -16,19 +20,22 @@ This is the last final test, round 6, on 25 December 2026. Groups below 90% are 
 
 ## What we tried
 
-| Grader                     | Round | Lowest group of 20 or more, wording commits | Lowest group, final test | Neurons a grading |
-| -------------------------- | ----: | ------------------------------------------: | -----------------------: | ----------------: |
-| Gemma 4, thinking off      |     4 |                                       91.5% |                    82.8% |               7.8 |
-| Qwen 3.8 27B, thinking off |     5 |                                       80.0% |                  not run |              37.9 |
-| Gemma 4, thinking on       |     6 |                                       91.7% |                    77.8% |              36.5 |
+| Grader                     |  Round | Lowest group of 20 or more, wording commits | Lowest group, final test | Neurons a grading |
+| -------------------------- | -----: | ------------------------------------------: | -----------------------: | ----------------: |
+| Gemma 4, thinking off      |      4 |                                       91.5% |                    82.8% |               7.8 |
+| Qwen 3.8 27B, thinking off |      5 |                                       80.0% |                  not run |              37.9 |
+| Gemma 4, thinking on       |      6 |                                       91.7% |                    77.8% |              36.5 |
+| Llama 3.3 70B              | 7 to 9 |                         45.8%, 77.3%, 68.0% |                  not run |          21 to 23 |
 
-The set-aside commits ruled out Qwen, but couldn't tell Gemma's two settings apart. They hold only 17 vague messages, too few to show the weakness that the final test found.
+The set-aside commits ruled out Qwen and Llama, but couldn't tell Gemma's two settings apart. They hold only 17 vague messages, too few to show the weakness that the final test found.
+
+Llama was only tried on "says what changed", because the study's version of it did well there, with 95.3% and 96.3% for developer messages. Ours is a faster, compressed version, asked for a plain yes or no. With three different wordings, it rejected 5 to 13 of about 24 clear developer messages. So we didn't use the final test's commits a third time.
 
 Qwen with its thinking on used about 150 Neurons a grading in three test calls, too much for this project.
 
-- **The final test's 300 commits were used twice.** Round 4 missed on all three questions, so we tried stronger graders. We chose between them on the 100 set-aside commits only, and committed that choice before the second final test. Still, a second try is a second chance to pass by luck, so the pass is a little less convincing than one from a first try. The question that passed did so by a clear margin.
+- **The final test's 300 commits were used twice.** Round 4 missed on all three questions, so we tried other graders. We chose between them on the 100 set-aside commits only, and committed that choice before the second final test. Still, a second try is a second chance to pass by luck, so the pass is a little less convincing than one from a first try. The question that passed did so by a clear margin.
 - **Some of round 4's examples also appear in final-test messages.** Two of its examples of vague messages, "fix some stuff" and "update tests", are in three of them, and "for clarity" is in eleven. We picked them without looking at those messages. Round 6 uses others, and the command now refuses an example that appears in a final-test message.
-- **Thinking makes some replies too long.** With room for 2,500 tokens, 2 of the 819 messages never got a readable grading. The question that passed would still pass if both counted as wrong.
+- **Thinking makes some replies too long.** With room for 2,500 tokens, 2 of the 819 messages never got a readable grading. They only count for "explains why", not for the question that passed.
 
 ## Running it
 
