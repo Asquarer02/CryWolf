@@ -76,8 +76,26 @@ async function mainSection(
     compared.filter(({ version }) => kinds.includes(version.kind));
   const breaks = ofKind("small", "obvious");
   const smaller = Math.min(SMALLER_CHECK, cases.length);
-  const rates = (version: PromptVersion | undefined, size: number) =>
-    resample(saved, version, { cases: size, times: resamples });
+  const sizes = [...new Set([smaller, cases.length])];
+  /** Rates for one version, or for the prompt against itself, at each size. */
+  const draw = (version?: PromptVersion): Promise<NamedRates[]> =>
+    Promise.all(
+      sizes.map(async (size) => ({
+        name: version?.name ?? "The same prompt",
+        rates: await resample(saved, version, {
+          cases: size,
+          times: resamples,
+        }),
+      })),
+    );
+  const sameRates = await draw();
+  const otherRates = (
+    await Promise.all(
+      versions
+        .filter(({ kind }) => kind !== "original" && kind !== "same")
+        .map((version) => draw(version)),
+    )
+  ).flat();
   return [
     describeRun(saved),
     ...codeWarning(changedSince(saved.settings.commit)),
@@ -90,24 +108,16 @@ async function mainSection(
     "### False alarms",
     `The original ran against ${ofKind("same").length} identical copies with fresh answers. CryWolf ${describeCaught(ofKind("same"))}. "Fail on any drop" failed ${count(ofKind("same"), ({ anyDropFails }) => anyDropFails)}, and "fail on a ${DROP_LIMIT}-point drop" ${count(ofKind("same"), ({ limitDropFails }) => limitDropFails)}.`,
     `That is too few to give a rate. So we also drew ${resamples.toLocaleString("en")} comparisons of the prompt with itself, each time with other runs of the original and its copies, and other cases when fewer than ${cases.length} are used:`,
-    ratesTable(
-      [...new Set([smaller, cases.length])].map((size) => ({
-        name: "The same prompt",
-        rates: rates(undefined, size),
-      })),
-    ),
+    ratesTable(sameRates),
     "### How often a smaller check would catch each version",
     `The same way, each version against random runs of the original and its copies, with ${smaller} of the ${cases.length} cases each time. Every draw uses the version's same ${saved.settings.runs} runs, so these rates hold for this one set of answers. Another set could give quite different ones.`,
-    ratesTable(
-      versions
-        .filter(({ kind }) => kind !== "original" && kind !== "same")
-        .map((version) => ({
-          name: version.name,
-          rates: rates(version, smaller),
-        })),
-    ),
+    ratesTable(otherRates.filter(({ rates }) => rates.cases === smaller)),
     "### Stopping early",
     earlyTable(compared),
+    earlyTotals(compared),
+    `One comparison each can't show how often stopping early changes a verdict. So this uses ${resamples.toLocaleString("en")} draws for each row, made as above, with the runs in a random order. Every draw still reuses a version's same ${saved.settings.runs} runs, so one unusual run can weigh heavily:`,
+    earlyRatesTable([...sameRates, ...otherRates]),
+    `A clear pass says that a drop as big as the limit is unlikely. The remaining checks warn, or pass because the score really rose.`,
     "### What the grader said",
     questionTable(saved),
     "### Cost",
@@ -243,7 +253,12 @@ function describeCaught(compared: ComparedVersion[]): string {
   return `${parts.slice(0, -1).join(", ")}, and ${parts.at(-1)}`;
 }
 
-function ratesTable(rows: { name: string; rates: Rates }[]): string {
+interface NamedRates {
+  name: string;
+  rates: Rates;
+}
+
+function ratesTable(rows: NamedRates[]): string {
   return `| Version | Cases | CryWolf fails | CryWolf only warns of a real drop | Fail on any drop | Fail on a ${DROP_LIMIT}-point drop |
 | --- | --- | --- | --- | --- | --- |
 ${rows
@@ -263,6 +278,32 @@ ${compared
   .map(
     ({ version, verdict, calls, stoppingEarly }) =>
       `| ${[version.name, describeVerdict(verdict), describeVerdict(stoppingEarly.verdict), calls.toLocaleString("en"), stoppingEarly.calls.toLocaleString("en")].join(" | ")} |`,
+  )
+  .join("\n")}`;
+}
+
+/** Each comparison counts as a check of its own, with its own calls for the original. */
+function earlyTotals(compared: ComparedVersion[]): string {
+  const total = (callsOf: (each: ComparedVersion) => number) =>
+    compared.reduce((sum, each) => sum + callsOf(each), 0);
+  const all = total(({ calls }) => calls);
+  const early = total(({ stoppingEarly }) => stoppingEarly.calls);
+  const changed = count(
+    compared,
+    ({ verdict, stoppingEarly: early }) =>
+      verdict.verdict !== early.verdict.verdict ||
+      verdict.check !== early.verdict.check,
+  );
+  return `Over all ${compared.length} comparisons, it would have made ${early.toLocaleString("en")} calls instead of ${all.toLocaleString("en")}, which is ${percent(1 - early / all)} fewer, and changed ${changed} of ${compared.length} verdicts. This counts the original's calls again for each comparison, as separate checks would make them. The share depends on how many of the versions are clearly worse.`;
+}
+
+function earlyRatesTable(rows: NamedRates[]): string {
+  return `| Version | Cases | Fails, all runs | Fails, stopping early | Clear pass, all runs | Clear pass, stopping early | Runs saved |
+| --- | --- | --- | --- | --- | --- | --- |
+${rows
+  .map(
+    ({ name, rates: { cases, fails, clearPasses, stoppingEarly: early } }) =>
+      `| ${[name, cases, ...[fails, early.fails, clearPasses, early.clearPasses, early.runsSaved].map(percent)].join(" | ")} |`,
   )
   .join("\n")}`;
 }

@@ -6,6 +6,7 @@ import {
   type Looks,
   type Verdict,
 } from "../../src/core/verdict.ts";
+import { isClearPass } from "../detectable-drop/unchanged-prompt.ts";
 import { DROP_LIMIT } from "../noise-test/spread.ts";
 import { seededRandom } from "../seeded-random.ts";
 import type { SavedRun } from "./saved.ts";
@@ -38,6 +39,15 @@ export interface Rates {
   onlyWarns: number;
   anyDrop: number;
   limitDrop: number;
+  /** Passes because a drop as big as the limit is unlikely. */
+  clearPasses: number;
+  /** The same comparisons with `stop_early`. */
+  stoppingEarly: {
+    fails: number;
+    clearPasses: number;
+    /** The share of runs it skips, which is about the share of calls. */
+    runsSaved: number;
+  };
 }
 
 /**
@@ -57,12 +67,7 @@ export async function compareVersions(
     others.map(async (version) => {
       const now = readGrid(saved, version);
       const { runs } = saved.settings;
-      const lookAfter = (used: number, looks: Looks) =>
-        judge(firstRuns(old, used), firstRuns(now, used), used, looks);
-      const early = await runUntilClear(
-        { runs, stop_early: true },
-        (used, looks) => lookAfter(used, looks).verdict,
-      );
+      const early = await stopEarly(old, now, runs);
       const callsIn = (upTo: number) =>
         saved.outcomes.filter(
           ({ type, run, version: id }) =>
@@ -72,7 +77,7 @@ export async function compareVersions(
         ).length;
       return {
         version,
-        ...lookAfter(runs, 1),
+        ...judge(old, now, runs),
         calls: callsIn(runs),
         stoppingEarly: { verdict: early.verdict, calls: callsIn(early.runs) },
       };
@@ -87,11 +92,11 @@ export async function compareVersions(
  * original's text, so that every drop is a false alarm. Cases are drawn
  * without putting them back.
  */
-export function resample(
+export async function resample(
   saved: SavedRun,
   version: PromptVersion | undefined,
   { cases, times }: { cases: number; times: number },
-): Rates {
+): Promise<Rates> {
   const { versions, runs } = saved.settings;
   const same = versions
     .filter(({ kind }) => kind === "original" || kind === "same")
@@ -101,10 +106,14 @@ export function resample(
   );
   const other = version && readGrid(saved, version);
   const random = seededRandom(1);
+  // Separate, so that shuffling runs for early stopping leaves the draws as they are.
+  const randomOrder = seededRandom(2);
   const allRuns = Array.from({ length: same.length * runs }, (_, n) => n);
   const allCases = saved.settings.cases.map((_, n) => n);
 
-  const outcomes = Array.from({ length: times }, () => {
+  const outcomes: (Outcome & { early: { verdict: Verdict; runs: number } })[] =
+    [];
+  for (let time = 0; time < times; time++) {
     // Whole runs, so that anything that changed over time stays in the results.
     const order = shuffle(allRuns, random);
     const take = (grid: Grid, wanted: number[], columns: number[]) =>
@@ -112,18 +121,28 @@ export function resample(
     const drawn = shuffle(allCases, random).slice(0, cases);
     const old = take(pool, drawn, order.slice(0, runs));
     const now = other
-      ? take(other, drawn, allRuns.slice(0, runs))
+      ? take(other, drawn, shuffle(allRuns.slice(0, runs), randomOrder))
       : take(pool, drawn, order.slice(runs, 2 * runs));
-    return judge(old, now, runs);
-  });
-  const share = (matches: (outcome: Outcome) => boolean) =>
+    outcomes.push({
+      ...judge(old, now, runs),
+      early: await stopEarly(old, now, runs),
+    });
+  }
+  const share = (matches: (outcome: (typeof outcomes)[number]) => boolean) =>
     outcomes.filter(matches).length / times;
+  const runsUsed = outcomes.reduce((sum, { early }) => sum + early.runs, 0);
   return {
     cases,
     fails: share(({ verdict }) => verdict.check === "fail"),
     onlyWarns: share(({ verdict }) => isRealButSmall(verdict)),
     anyDrop: share(({ anyDropFails }) => anyDropFails),
     limitDrop: share(({ limitDropFails }) => limitDropFails),
+    clearPasses: share(({ verdict }) => isClearPass(verdict)),
+    stoppingEarly: {
+      fails: share(({ early }) => early.verdict.check === "fail"),
+      clearPasses: share(({ early }) => isClearPass(early.verdict)),
+      runsSaved: 1 - runsUsed / (times * runs),
+    },
   };
 }
 
@@ -162,6 +181,15 @@ function judge(old: Grid, now: Grid, runs: number, looks: Looks = 1): Outcome {
     looks,
   });
   return { verdict, ...simpleRules(verdict.numbers?.change ?? 0) };
+}
+
+/** What the same answers give when the check can stop early. */
+function stopEarly(old: Grid, now: Grid, runs: number) {
+  return runUntilClear(
+    { runs, stop_early: true },
+    (used, looks) =>
+      judge(firstRuns(old, used), firstRuns(now, used), used, looks).verdict,
+  );
 }
 
 function firstRuns(grid: Grid, runs: number): Grid {

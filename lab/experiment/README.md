@@ -9,7 +9,11 @@ It ran on 25 December 2026. [`note.md`](note.md) has every number.
 - **Breaks:** CryWolf failed three of the four planted breaks. For the fourth, a prompt without the rule against guessing, it said "not enough tests" and warned. That version scored 4.3 points lower, which could be chance. This writing model may simply not have needed the rule.
 - **False alarms:** none in three comparisons with an identical copy. "Fail on any drop" failed two of the three. In 500 random comparisons of the prompt with itself, on 50 commits each, CryWolf failed 0.4%, "fail on any drop" 48% and "fail on a 5-point drop" 7%.
 - **The 5-point rule did as well with 120 commits.** It failed the same three breaks and no identical copy. With 50 commits, each has its price. The 5-point rule gives more false alarms (7% against 0.4%), but it also fails more real breaks: 38.2% against 1.2% for the prompt without the rule against guessing, and 100% against 96.8% for the shortcut for tests. CryWolf warned of a real drop in another 5.8% of the checks without the rule against guessing. So CryWolf's fails are more trustworthy, but it misses more small breaks.
-- **A rewording got worse.** "Rewording 2" was meant to be harmless, but really scored lower, by 8.7 points. CryWolf warned and let it pass, because the limit was 10 points. The 5-point rule failed it. With `stop_early`, CryWolf would have failed it after one run of three, because the drop looked bigger then. Stopping early also turned the verdict on one identical copy from "no meaningful drop" into "not enough tests", with a warning.
+- **A rewording got worse.** "Rewording 2" was meant to be harmless, but really scored lower, by 8.7 points. CryWolf warned and let it pass, because the limit was 10 points. The 5-point rule failed it.
+- **Stopping early would have saved 30% of the calls and changed two of nine verdicts.** All of the saving comes from the three breaks that CryWolf caught and from "Rewording 2". With `stop_early`, CryWolf would have failed that rewording after one run of three, because the drop looked bigger then. One identical copy went from "no meaningful drop" to "not enough tests", with a warning. We also drew 500 random comparisons for each version:
+  - **With 120 commits**, no unchanged prompt failed, and it saved 40% of the runs there. The same three breaks failed every time. "Rewording 2" failed 21.6% of the time instead of 0.8%, and "Rewording 1" got a clear pass 9.6% of the time instead of 30.4%.
+  - **With 50 commits**, it saved only 10% of the runs on an unchanged prompt, which got a clear pass 33.8% of the time instead of 43.8%, and failed 0.6% of the time instead of 0.4%. The shortcut for tests failed 91.8% of the time instead of 96.8%, and "Rewording 2" 12.8% instead of 21.4%.
+  - Every draw reuses a version's same three runs, so one unusual run can weigh heavily in these rates.
 
 - **A person's check.** The project's owner read 20 of the grader's answers against their code changes, one pass and one fail for each version, and disagreed with 4. The grader had passed all 4: one message claimed things its change doesn't show, and three were vague. With one pass and one fail for each version, that isn't the grader's error rate.
 
@@ -80,6 +84,8 @@ You need `labelled.json` from [`npm run study-data`](../study-data/README.md), t
 | Run it                                  | `npm run experiment -- main`      | 3,600   | 121,600        |
 | Write about 20 answers for you to read  | `npm run experiment -- read`      | 0       | 0              |
 | Rebuild every number, without any calls | `npm run experiment`              | 0       | 0              |
+
+Rebuilding takes about five minutes.
 
 The estimate uses 0.85 Neurons per message, as in the noise test, and 32.92 per grading of a short code change, as in the final test of round 6 of the grader test. Cloudflare's plan includes 10,000 Neurons a day and charges $0.011 per 1,000 after that, so the whole experiment costs about $1.45. Each start prints a new estimate from the measured cost.
 

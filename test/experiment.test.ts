@@ -744,12 +744,53 @@ test("the note judges every version, beside the simple rules, with the calls use
   expect(text).toContain(
     "| obvious | Worse, fails | Worse, fails | 120 | 40 |",
   );
+  // The copy, the rewording and the small break use all three runs.
+  expect(text).toContain(
+    "it would have made 400 calls instead of 480, which is 16.7% fewer, and changed 0 of 4 verdicts",
+  );
+  // In every draw, the obvious break is clear after one run of the three.
+  expect(text).toContain(
+    "| obvious | 10 | 100.0% | 100.0% | 0.0% | 0.0% | 66.7% |",
+  );
+  expect(text).toContain("| small | 10 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |");
   // Every draw has the one bad answer on the old side, the new side or neither.
   expect(text).toMatch(/\| The same prompt \| 10 \| 0\.0% \| 0\.0% \| /);
   expect(text).toContain("| obvious | 10 | 100.0% | 0.0% | 100.0% | 100.0% |");
   // 150 answers at 9 each.
   expect(text).toContain("1,350 Neurons in total, or 9.00 for each answer");
   expect(text).toContain("## Limits");
+});
+
+test("the note counts a verdict that stopping early changes", async () => {
+  const seen = new Set<number>();
+  const { run, note } = await setUp({
+    // Eight of 40 cases break, but only in the first run. That is a drop of
+    // 20 points after one run, and of 6.7 after three.
+    reply: ({ isGrading, version, prompt, n }) => {
+      if (!isGrading || version !== "small" || !prompt.includes("END final")) {
+        return undefined;
+      }
+      const isFirst = !seen.has(n);
+      seen.add(n);
+      return costing(isFirst && n < 8 ? NO : YES, 8, "grader-name");
+    },
+  });
+  await run("rehearsal");
+  const { studyFolder, cases } = await largerStudy(40);
+
+  await run("main", {
+    studyData: studyFolder,
+    sizes: {
+      rehearsal: { cases: CASES, runs: 1 },
+      main: { cases, runs: 3 },
+    },
+    resamples: 1,
+  });
+
+  expect(await note()).toContain(
+    "| small | No meaningful drop, warns | Worse, fails |",
+  );
+  expect(await note()).toContain("changed 1 of 4 verdicts");
 });
 
 test("a real drop under the limit counts as a warning, not a fail", async () => {
