@@ -8,15 +8,14 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "csv-parse/sync";
 import { columns, labelMessages, type Row } from "./label.ts";
 import { describeSet } from "./report.ts";
 
 /** The replication package of Zeng et al., arXiv 2507.10906. */
-const website =
-  "https://anonymous.4open.science/api/repo/4k8asu/file/datasets/";
+const website = "https://anonymous.4open.science/api/repo/4k8asu/file/";
 
 /** Outside any repository, so the data can't be committed by mistake. */
 export const defaultFolder = join(homedir(), ".cache", "crywolf", "study-data");
@@ -66,7 +65,7 @@ export async function prepareStudyData(
  * Ignoring the folder isn't enough: `git add --force` or an edited
  * `.gitignore` would let it through.
  */
-function refuseInsideRepository(folder: string): void {
+export function refuseInsideRepository(folder: string): void {
   let existing = folder;
   while (!existsSync(existing)) existing = dirname(existing);
   let parent = realpathSync(existing);
@@ -80,7 +79,7 @@ function refuseInsideRepository(folder: string): void {
 }
 
 /** Replaces the file, rather than following a link to somewhere else. */
-function save(file: string, content: string | Buffer): void {
+export function save(file: string, content: string | Buffer): void {
   const unfinished = `${file}.${process.pid}.tmp`;
   writeFileSync(unfinished, content, { flag: "wx" });
   renameSync(unfinished, file);
@@ -96,7 +95,7 @@ async function readStudyFile(
   const isLocal = existsSync(file);
   const content = isLocal
     ? readFileSync(file)
-    : await download(name, folder, outside);
+    : await download(`datasets/${name}`, folder, outside);
   const rows = parseStudyFile(name, content);
   if (!isLocal) save(file, content);
   outside.log(
@@ -110,21 +109,23 @@ async function readStudyFile(
   return rows;
 }
 
-async function download(
-  name: StudyFile,
+/** Downloads a file of the study's package. The folder is for the error only. */
+export async function download(
+  path: string,
   folder: string,
-  outside: Outside,
+  outside: Pick<Outside, "fetch">,
 ): Promise<Buffer> {
+  const address = path.split("/").map(encodeURIComponent).join("/");
   let problem: string;
   try {
-    const response = await outside.fetch(website + name);
+    const response = await outside.fetch(website + address);
     if (response.ok) return Buffer.from(await response.arrayBuffer());
     problem = `HTTP ${response.status}`;
   } catch (error) {
     problem = error instanceof Error ? error.message : String(error);
   }
   throw new Error(
-    `Couldn't download ${name} (${problem}). Put your own copy in ${folder} and run this again.`,
+    `Couldn't download ${basename(path)} (${problem}). Put your own copy in ${folder} and run this again.`,
   );
 }
 

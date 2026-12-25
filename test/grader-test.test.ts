@@ -1,0 +1,385 @@
+import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import {
+  type GraderTestOptions,
+  runGraderTest,
+} from "../lab/grader-test/grader-test.ts";
+import type { LabelledSet, Message } from "../lab/study-data/label.ts";
+import { shortenWaits } from "./short-waits.ts";
+import {
+  answer,
+  type Received,
+  type Reply,
+  standInProvider,
+} from "./stand-in-provider.ts";
+
+// Every message, commit and score here is made up.
+
+const ALL_YES = "1. Yes\n2. Yes\n3. Yes";
+const ROUND = {
+  grader: "grader-a",
+  change: "First wording.",
+  questions: {
+    saysWhat: "What?",
+    explainsWhy: "Why?",
+    avoidsInventing: "True?",
+  },
+};
+const QUOTA_USED: Reply = {
+  status: 429,
+  // A long wait makes the client give up at once, as it does on a used-up quota.
+  headers: { "retry-after": "7200" },
+  body: { error: { message: "used up your daily free allocation" } },
+};
+
+/** One commit for wording and one for the final test unless told otherwise. */
+function studySet(messages: Partial<Message>[] = []): LabelledSet {
+  const commit = (hash: string, use: "wording" | "final") => ({
+    hash,
+    use,
+    diff: `+change of ${hash}`,
+  });
+  return {
+    commits: [commit("w", "wording"), commit("f", "final")],
+    messages: [
+      madeUp({ commit: "w", message: "wording one" }),
+      madeUp({ commit: "w", message: "wording two", writer: "ai" }),
+      ...messages.map((message) => madeUp({ commit: "f", ...message })),
+    ],
+  };
+}
+
+let made = 0;
+function madeUp(message: Partial<Message>): Message {
+  made += 1;
+  return {
+    id: `message-${made}`,
+    commit: "f",
+    writer: "developer",
+    message: `text ${made}`,
+    answers: { saysWhat: true },
+    ...message,
+  };
+}
+
+/** `count` final-test messages by one writer, all with the same right answers. */
+function group(
+  count: number,
+  writer: Message["writer"],
+  answers: Message["answers"],
+  text = "text",
+) {
+  return Array.from({ length: count }, (_, n) => ({
+    writer,
+    answers,
+    message: `${text} ${writer} ${n}.`,
+  }));
+}
+
+const promptOf = (call: Received) => call.body.messages[0]?.content ?? "";
+
+/** What the study's own graders gave, as the study's website would serve it. */
+function graderFile(rows: [hash: string, what: number, why: number][]) {
+  return [
+    "hash,aveaged_what,aveaged_why",
+    ...rows.map((r) => r.join(",")),
+  ].join("\n");
+}
+
+async function setUp({
+  set = studySet(group(3, "ai", { saysWhat: true })),
+  reply = () => undefined,
+  website = () => graderFile([["f", 4, 4]]),
+}: {
+  set?: LabelledSet;
+  reply?: (call: number, received: Received) => Reply | undefined;
+  website?: (url: string) => string | undefined;
+} = {}) {
+  const provider = await standInProvider((call, received) => ({
+    ...(reply(call, received) ?? {
+      ...answer(ALL_YES, "grader-a"),
+      headers: { "cf-ai-neurons": "10" },
+    }),
+  }));
+  const outDir = await mkdtemp(join(tmpdir(), "grader-out-"));
+  const studyData = await mkdtemp(join(tmpdir(), "grader-study-"));
+  await writeFile(join(studyData, "labelled.json"), JSON.stringify(set));
+  const requests: string[] = [];
+  const run = async (overrides: Partial<GraderTestOptions> = {}) => {
+    const lines: string[] = [];
+    const finished = await runGraderTest({
+      use: "wording",
+      rounds: [ROUND],
+      baseUrl: provider.baseUrl,
+      apiKey: "secret-key-123",
+      studyData,
+      outDir,
+      maxNeurons: 100_000,
+      log: (line) => lines.push(line),
+      fetch: async (url) => {
+        requests.push(url);
+        const body = website(url);
+        return new Response(body, { status: body === undefined ? 404 : 200 });
+      },
+      ...overrides,
+    });
+    return {
+      finished,
+      output: lines.join("\n"),
+      note: await readFile(join(outDir, "note.md"), "utf8"),
+    };
+  };
+  const saved = async (name: string) =>
+    JSON.parse(await readFile(join(outDir, name), "utf8"));
+  return {
+    run,
+    saved,
+    outDir,
+    studyData,
+    requests,
+    received: provider.received,
+  };
+}
+
+test("improving the wording uses only the commits set aside for it", async () => {
+  const { run, received } = await setUp();
+
+  const { finished } = await run();
+
+  expect(finished).toBe(true);
+  const prompts = received.map(promptOf);
+  expect(prompts).toHaveLength(2);
+  for (const prompt of prompts) {
+    expect(prompt).toContain("+change of w");
+    expect(prompt).toMatch(/1\. What\?\n2\. Why\?\n3\. True\?/);
+  }
+});
+
+test("the final test starts only once its wording has been tried", async () => {
+  const { run, received } = await setUp();
+
+  await expect(run({ use: "final" })).rejects.toThrow("wording");
+  expect(received).toHaveLength(0);
+
+  await run();
+  expect((await run({ use: "final" })).finished).toBe(true);
+  expect(received.slice(2).map(promptOf).join()).not.toContain("change of w");
+  expect(received).toHaveLength(5);
+});
+
+test("a run stopped by the daily quota resumes with nothing missing or repeated", async () => {
+  let quota = 7;
+  const { run, saved, received } = await setUp({
+    set: studySet(group(30, "ai", { saysWhat: true })),
+    reply: () => {
+      quota -= 1;
+      return quota < 0 ? QUOTA_USED : undefined;
+    },
+  });
+  await run();
+
+  const first = await run({ use: "final" });
+  expect(first.finished).toBe(false);
+  expect(first.output).toContain("used up your daily free allocation");
+  expect(first.note).toContain("5 of 30");
+  // No result can be read off a test that is still running.
+  const [, unfinished] = first.note.split(/^## /m);
+  expect(unfinished).toMatch(/^Final test, round 1/);
+  expect(unfinished).not.toContain("|");
+  // At most the calls already under way are refused.
+  expect(received.length).toBeLessThanOrEqual(2 + 5 + 4);
+
+  quota = 1000;
+  const second = await run({ use: "final" });
+  expect(second.finished).toBe(true);
+  const { gradings } = await saved("final-1.json");
+  const ids = gradings.map((g: { message: string }) => g.message);
+  expect(ids).toHaveLength(30);
+  expect(new Set(ids).size).toBe(30);
+
+  const calls = received.length;
+  const third = await run({ use: "final", apiKey: "" });
+  expect(third.note).toBe(second.note);
+  expect(received).toHaveLength(calls);
+});
+
+test("one start stops at the Neurons it may use", async () => {
+  const { run, received } = await setUp({
+    set: studySet(group(30, "ai", { saysWhat: true })),
+  });
+  await run();
+
+  const { finished, output } = await run({ use: "final", maxNeurons: 50 });
+
+  expect(finished).toBe(false);
+  expect(output).toContain("limit of 50 Neurons");
+  // Five gradings of 10, plus those already under way.
+  expect(received.length - 2).toBeGreaterThanOrEqual(5);
+  expect(received.length - 2).toBeLessThanOrEqual(8);
+});
+
+test("each start says how many gradings are left and what they should cost", async () => {
+  const { run } = await setUp({
+    set: studySet(group(30, "ai", { saysWhat: true })),
+  });
+
+  expect((await run()).output).toContain(
+    "2 gradings to make, about 16 Neurons at 8.0 each (a guess from a few test calls)",
+  );
+  expect((await run({ use: "final" })).output).toContain(
+    "30 gradings to make, about 300 Neurons at 10.0 each (measured)",
+  );
+});
+
+test("an unreadable reply is asked again, then left out and reported", async () => {
+  const secret = "words from the study";
+  const { run, saved, received, outDir } = await setUp({
+    set: studySet(group(3, "ai", { saysWhat: true })),
+    reply: (_, received) =>
+      promptOf(received).includes("text ai 1.")
+        ? { ...answer(secret), headers: { "cf-ai-neurons": "10" } }
+        : undefined,
+  });
+  await run();
+
+  const { finished, note } = await run({ use: "final" });
+
+  expect(finished).toBe(true);
+  expect(received).toHaveLength(2 + 2 + 3);
+  expect((await saved("final-1.json")).gradings).toHaveLength(2);
+  expect(note).toContain("1 message got no readable grading in 3 tries");
+  // Two gradings cost five calls' worth.
+  expect(note).toContain("25.00 Neurons");
+  // A reply can quote the study's data, which must not be published.
+  for (const file of await readdir(outDir)) {
+    expect(await readFile(join(outDir, file), "utf8")).not.toContain(secret);
+  }
+});
+
+test("a dropped connection is retried", async () => {
+  shortenWaits();
+  const { run } = await setUp({
+    reply: (call) =>
+      call === 1 ? { body: "", instead: "hang up" } : undefined,
+  });
+
+  expect((await run()).finished).toBe(true);
+});
+
+test("changing the wording of a round that has started is refused", async () => {
+  const { run } = await setUp();
+  await run();
+
+  const questions = { ...ROUND.questions, saysWhat: "Other?" };
+  await expect(run({ rounds: [{ ...ROUND, questions }] })).rejects.toThrow(
+    "wording-1.json was made with other settings",
+  );
+  const better = { ...ROUND, questions, change: "Clearer." };
+  const { note } = await run({ rounds: [ROUND, better] });
+  expect(note).toContain("Clearer.");
+  expect(note).toContain("First wording.");
+});
+
+test("changed study data is refused, even with the same ids", async () => {
+  const set = studySet(group(3, "ai", { saysWhat: true }));
+  const { run, studyData } = await setUp({ set });
+  await run();
+
+  const [first] = set.messages;
+  if (first) first.message = "something else";
+  await writeFile(join(studyData, "labelled.json"), JSON.stringify(set));
+
+  await expect(run()).rejects.toThrow("other settings or other study data");
+});
+
+test("yes and no, and both writers, are counted apart and all need 90%", async () => {
+  const yes = { saysWhat: true, explainsWhy: true };
+  const no = { saysWhat: false, explainsWhy: false };
+  const { run } = await setUp({
+    set: studySet([
+      ...group(20, "developer", yes, "good"),
+      ...group(20, "developer", no, "bad"),
+      ...group(20, "ai", yes, "good"),
+      ...group(20, "ai", no, "bad"),
+    ]),
+    reply: (_, received) => {
+      const prompt = promptOf(received);
+      const good = prompt.includes("good");
+      // Three of the AI's 20 bad messages wrongly get a yes for "why".
+      const fooled = /bad ai [012]\./.test(prompt);
+      const word = (value: boolean) => (value ? "Yes" : "No");
+      return answer(`1. ${word(good)}\n2. ${word(good || fooled)}\n3. Yes`);
+    },
+  });
+  await run();
+
+  const { note } = await run({ use: "final" });
+
+  expect(note).toContain(
+    "| Says what changed | developer | yes | 20 of 20 | 100.0% |",
+  );
+  expect(note).toContain(
+    "| Explains why | developer | no | 20 of 20 | 100.0% |",
+  );
+  expect(note).toContain("| Explains why | AI | no | 17 of 20 | 85.0% |");
+  expect(note).toContain("**Says what changed: good enough.**");
+  expect(note).toContain("**Explains why: below 90%, drop or replace it.**");
+  expect(note).toContain("**Avoids inventing things: can't tell.**");
+});
+
+test("the study's own graders are scored on the same developer messages", async () => {
+  const commits = Array.from({ length: 20 }, (_, n) => ({
+    hash: `f${n}`,
+    use: "final" as const,
+    diff: "+x",
+  }));
+  const base = studySet();
+  const { run, requests } = await setUp({
+    set: {
+      commits: [...base.commits, ...commits],
+      messages: [
+        ...base.messages,
+        ...commits.map(({ hash }) => madeUp({ commit: hash })),
+        ...commits.map(({ hash }) => madeUp({ commit: hash, writer: "ai" })),
+      ],
+    },
+    // Scores of 2 are in the middle, so they are not a yes.
+    website: () =>
+      graderFile(commits.map(({ hash }, n) => [hash, n < 15 ? 2.3 : 2, 0])),
+  });
+  await run();
+  expect(requests).toHaveLength(0);
+
+  const { note } = await run({ use: "final" });
+  expect(requests).toHaveLength(16);
+  expect(note).toContain("| **CryWolf's grader** | 20 of 20 (100.0%) |");
+  expect(note).toContain("| GPT-4, zero-shot | 15 of 20 (75.0%) |");
+
+  await run({ use: "final" });
+  expect(requests).toHaveLength(16);
+});
+
+test("the note rebuilds from the saved results without a key", async () => {
+  const { run, received } = await setUp();
+  await run();
+  const { note } = await run({ use: "final" });
+  const calls = received.length;
+
+  const rebuilt = await run({ use: undefined, apiKey: "" });
+
+  expect(rebuilt.finished).toBe(true);
+  expect(rebuilt.note).toBe(note);
+  expect(received).toHaveLength(calls);
+});
+
+test("the main experiment's quota is worked out from the measured cost", async () => {
+  const { run } = await setUp();
+  await run();
+
+  const { note } = await run({ use: "final" });
+
+  // 1,440 gradings at 10, and as many messages written at 0.85.
+  expect(note).toContain("15,624 Neurons");
+});

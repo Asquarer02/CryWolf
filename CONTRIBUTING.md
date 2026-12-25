@@ -44,6 +44,10 @@ In a Claude cloud session, the keys are saved as network secrets, which are adde
 
 `npm run noise-test` runs one prompt against itself 10 times on 10 cases, to see how much its score moves by chance. It needs the study data and the Cloudflare variables above. It continues where it stopped, and makes no calls once finished. See [`lab/noise-test`](lab/noise-test/README.md).
 
+## Grader test
+
+`npm run grader-test` checks how often the grader agrees with the study's human ratings. It needs the study data and the Cloudflare variables above, and continues where it stopped. See [`lab/grader-test`](lab/grader-test/README.md).
+
 ## Website
 
 The site in `site/` has its own packages, so run `npm ci` there too. Then, in `site/`:
