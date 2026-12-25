@@ -161,6 +161,18 @@ test("improving the wording uses only the commits set aside for it", async () =>
   }
 });
 
+test("a round can send more settings to the grader, such as to turn off its thinking", async () => {
+  const { run, saved, received } = await setUp();
+  const extraBody = { chat_template_kwargs: { enable_thinking: false } };
+
+  const { note } = await run({ rounds: [{ ...ROUND, extraBody }] });
+
+  expect(received[0]?.body).toMatchObject(extraBody);
+  expect((await saved("wording-1.json")).extraBody).toEqual(extraBody);
+  expect(note).toContain("enable_thinking");
+  await expect(run({ rounds: [ROUND] })).rejects.toThrow("other settings");
+});
+
 test("the final test starts only once its wording has been tried", async () => {
   const { run, received } = await setUp();
 

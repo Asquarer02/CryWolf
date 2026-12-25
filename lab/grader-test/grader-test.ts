@@ -151,7 +151,7 @@ function readTested(
   messages: Record<Use, StudyMessage[]>,
   outDir: string,
 ): TestedRound[] {
-  return rounds.flatMap(({ grader, questions, change }, n) =>
+  return rounds.flatMap(({ grader, questions, extraBody, change }, n) =>
     (["wording", "final"] as const).flatMap((use) => {
       const number = n + 1;
       const results = readResults(outDir, use, number);
@@ -160,6 +160,7 @@ function readTested(
       const isSame =
         results.grader === grader &&
         isDeepStrictEqual(results.questions, questions) &&
+        isDeepStrictEqual(results.extraBody, extraBody) &&
         results.labels === fingerprintLabels(own);
       if (!isSame) throw otherSettings(use, number);
       return [{ number, change, results, messages: own }];
@@ -170,7 +171,7 @@ function readTested(
 /** Finds the round to continue, or starts it. */
 async function currentRound(
   use: Use,
-  { grader, questions, change }: Round,
+  { grader, questions, extraBody, change }: Round,
   number: number,
   tested: TestedRound[],
   messages: StudyMessage[],
@@ -205,6 +206,7 @@ async function currentRound(
       use,
       grader,
       questions,
+      ...(extraBody && { extraBody }),
       labels: fingerprintLabels(messages),
       requests,
       startedAt: new Date().toISOString(),
@@ -236,7 +238,12 @@ async function collectGradings(
     `${left.length} gradings to make, about ${Math.round(left.length * cost.each).toLocaleString("en")} Neurons at ${cost.each.toFixed(1)} each (${cost.source})`,
   );
 
-  const grader = createModelClient({ baseUrl, apiKey, model: results.grader });
+  const grader = createModelClient({
+    baseUrl,
+    apiKey,
+    model: results.grader,
+    extraBody: results.extraBody,
+  });
   let used = 0;
   let stopped = false;
   const stop = (reason: string) => {

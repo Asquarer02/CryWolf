@@ -6,6 +6,8 @@ export interface ModelSettings {
   apiKey: string;
   /** The model name the provider expects. */
   model: string;
+  /** Added to every request as it is, for settings that only some models have. */
+  extraBody?: Record<string, unknown> | undefined;
 }
 
 export interface AskOptions {
@@ -130,6 +132,7 @@ export function createModelClient(settings: ModelSettings): ModelClient {
             maxRetries: (options.maxAttempts ?? MAX_ATTEMPTS) - 1,
           })
           .chat.completions.create({
+            ...settings.extraBody,
             model: settings.model,
             messages: [{ role: "user", content: prompt }],
             ...(options.maxTokens !== undefined && {

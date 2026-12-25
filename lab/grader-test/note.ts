@@ -118,7 +118,7 @@ function progress({ results, messages }: TestedRound): string {
 }
 
 function describeRound({ change, results }: TestedRound): string {
-  const { grader, questions } = results;
+  const { grader, questions, extraBody } = results;
   const models = [
     ...new Set(results.gradings.map(({ model }) => model ?? "no name")),
   ];
@@ -126,6 +126,9 @@ function describeRound({ change, results }: TestedRound): string {
     change,
     "",
     `- Grader: \`${grader}\`, which returned the name ${models.map((name) => `\`${name}\``).join(" and ")}`,
+    ...(extraBody
+      ? [`- Sent with every request: \`${JSON.stringify(extraBody)}\``]
+      : []),
     `- Started on ${results.startedAt.slice(0, 10)}`,
     ...QUESTION_ORDER.map((key) =>
       questions[key] === undefined
