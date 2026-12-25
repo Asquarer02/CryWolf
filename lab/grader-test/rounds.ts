@@ -24,6 +24,11 @@ export interface Round {
   questions: Questions;
   /** What this round changed and why. The note prints it. */
   change: string;
+  /**
+   * Only when the project's owner decided to use a round that missed the bar:
+   * what they accepted and why. The main experiment's note prints it.
+   */
+  accepted?: string;
 }
 
 /**

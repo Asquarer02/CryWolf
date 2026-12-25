@@ -376,6 +376,23 @@ test("the grader gets the settings it was tested with, and the note shows them",
   await expect(run("main")).rejects.toThrow("other settings");
 });
 
+test("the note says when the grader was accepted without passing its test", async () => {
+  const { run, note } = await setUp();
+
+  await run("rehearsal", {
+    readGrader: async () => ({
+      grader: GRADER,
+      model: "grader-name",
+      questions: { saysWhat: "What?", avoidsInventing: "True?" },
+      accepted: "The owner's reason.",
+    }),
+  });
+
+  expect(await note()).toContain(
+    "**The grader missed the bar in the grader test.** The owner's reason.",
+  );
+});
+
 test("a run keeps to the commit it started from", async () => {
   const { run, saved, repo, calls } = await setUp();
   const commit = git(repo, "rev-parse", "HEAD");
