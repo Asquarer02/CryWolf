@@ -11,7 +11,7 @@ CryWolf is a GitHub Action for people who keep their LLM prompts in a repo. When
 
 ![One unchanged prompt, tested ten times, scores between 10% and 60%. Nothing changed, so the difference is luck.](docs/images/crywolf-readme.gif)
 
-**[Website](https://asquarer02.github.io/CryWolf/)** · [Test size calculator](https://asquarer02.github.io/CryWolf/calculator/) · [Demo repo with example pull requests](https://github.com/Asquarer02/crywolf-demo)
+**[Website](https://asquarer02.github.io/CryWolf/)** · [Test size calculator](https://asquarer02.github.io/CryWolf/calculator/)
 
 > [!NOTE]
 > So far, CryWolf has been tested on only one kind of prompt. See [how well it works](#how-well-does-it-work) and [what it can't do yet](#what-it-cant-do-yet).
@@ -226,6 +226,7 @@ CryWolf itself has no server or account. You pay only your model provider, and G
 
 - **It has been tested on only one kind of prompt.** We don't know yet how often it is right for others. [What we know so far](#how-well-does-it-work).
 - **The weekly check hasn't caught a real model change yet.** It has run once with a real model, started by hand, and found no sign of a change. Alerts and the schedule have only been tested with stand-ins.
+- **The Promptfoo command hasn't read results from a real model yet.** We tried it on files that many versions of Promptfoo wrote, all with stand-in models.
 - **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then answers from two versions of the model are compared. The weekly check uses every case.
 - **It can't check pull requests from forks.** They are skipped, as explained above.
 
