@@ -2,7 +2,23 @@
 
 This is Part B of the experiment: can CryWolf's verdict be trusted? We compare versions of one commit message prompt, where we know which ones are broken. Then we count false alarms and missed breaks, and do the same for two simple rules: "fail on any drop" and "fail on a 5-point drop".
 
-**It has not run on the real models yet.** It needs a grader that passed [the grader test](../grader-test/README.md) on the question asked here, or that the project's owner accepted anyway. The note then says so.
+## What we found
+
+It ran on 25 December 2026. [`note.md`](note.md) has every number.
+
+- **Breaks:** CryWolf failed three of the four planted breaks. For the fourth, a prompt without the rule against guessing, it said "not enough tests" and warned. That version scored 4.3 points lower, which could be chance. This writing model may simply not have needed the rule.
+- **False alarms:** none in three comparisons with an identical copy. "Fail on any drop" failed two of the three. In 500 random comparisons of the prompt with itself, on 50 commits each, CryWolf failed 0.4%, "fail on any drop" 48% and "fail on a 5-point drop" 7%.
+- **The 5-point rule did as well with 120 commits.** It failed the same three breaks and no identical copy. CryWolf's advantage over it shows in smaller checks.
+- **A rewording got worse.** "Rewording 2" was meant to be harmless, but really scored lower, by 8.7 points. CryWolf warned and let it pass, because the limit was 10 points. The 5-point rule failed it. With `stop_early`, CryWolf would have failed it after one run of three, because the drop looked bigger then.
+
+This is one prompt, one writing model and one grader, so don't read the rates as general facts.
+
+Two things about the calls:
+
+- **Missing answers:** 67 of the 3,600 messages got no readable grading in three tries, mostly because Gemma was still thinking when its 2,500 tokens ran out. They are left out. No prompt is missing more than 12 of its 360.
+- **Calls that took too long:** a call is repeated after 60 seconds without a reply. This happened at least 210 times, so the longest thinking is a little underrepresented. The cost of those calls isn't reported, so the 162,000 Neurons counted for the rehearsal and the main run ($1.78) are too low, by perhaps a tenth.
+
+It used a grader that missed the bar in [the grader test](../grader-test/README.md) on "says what changed", which the project's owner accepted.
 
 ## The design
 
@@ -23,7 +39,7 @@ It differs from the plan in three ways:
 - **Three identical copies instead of one.** With the original, that gives 12 runs of the same prompt. The note compares random groups of them with each other 500 times, to estimate a false alarm rate. The same few runs are used again and again, so the rate can easily be some points off.
 - **Two counted questions instead of three.** A message passes if the grader says that it tells what changed and invents nothing. The grader missed the bar of 90% on "says what changed". Of the messages in [its final test](../grader-test/README.md), it accepted 305 of 306 that people found clear, but caught only 58 of 68 that they found vague. Of the vague ones written by AI, as here, it caught 37 of 41. The project's owner accepted that. It still gets the same three questions together as in that test, because its accuracy was only measured that way. We don't count whether a message explains why, because a code change seldom shows the reason. A prompt then has to guess or leave it out, so it passes or fails by luck. The noise test's prompt passed all three questions 45% of the time, and "says what changed" and "invents nothing" 73% of the time.
 
-**The scoring was changed once**, on 25 December 2026, after the rehearsal had started but before anyone had looked at its results. At first, a message also had to name something from the code change, checked by code ([`names.ts`](names.ts)). On the grader test's final messages, that caught 66 of the 68 vague ones, but accepted only 254 of the 306 clear ones, so the project's owner chose the grader alone. The rehearsal's marks stayed the same. The check is still saved and shown for each version, but doesn't count.
+**The scoring was changed once**, on 25 December 2026, after the rehearsal had started but before anyone had looked at its results. At first, a message also had to name something from the code change, checked by code ([`names.ts`](names.ts)). On the grader test's final messages, that caught 66 of the 68 vague ones, but accepted only 254 of the 306 clear ones, so the project's owner chose the grader alone. The rehearsal's marks stayed the same. The check is still saved and shown for each version, but doesn't count. The rehearsal's part of the note still gives the older reason for accepting the grader, because it was saved when the rehearsal started.
 
 `npm run experiment -- power` simulates what to expect, in about 40 seconds and without any calls:
 
