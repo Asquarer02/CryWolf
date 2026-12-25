@@ -106259,6 +106259,10 @@ function planSaving({ cases, config: config2 }) {
     toGrade: withQuestions(cases) * config2.runs
   };
 }
+function canReplaceAnswers(setup) {
+  const oneSide = planSaving(setup);
+  return !isOverLimit(add(oneSide, oneSide), setup.config);
+}
 function isOverLimit({ toWrite, toGrade }, { max_calls = Number.POSITIVE_INFINITY }) {
   return toWrite + toGrade > max_calls;
 }
@@ -112544,14 +112548,27 @@ function parseSavedAnswers(text2) {
     return void 0;
   }
 }
-function hasNewModel(saved, now) {
-  const isNew = (nameOf) => {
-    const known = saved.flatMap(nameOf);
-    return known.length > 0 && now.flatMap(nameOf).some((n) => !known.includes(n));
-  };
-  return isNew(({ answer }) => [answer.model]) || isNew(
+function modelNames(runs) {
+  const writers = runs.map(({ answer }) => answer.model);
+  const graders = runs.flatMap(
     ({ grade }) => grade && grade !== "failed" ? [grade.reply.model] : []
   );
+  return { writers: [...new Set(writers)], graders: [...new Set(graders)] };
+}
+function newModels(saved, now) {
+  const [old, fresh] = [modelNames(saved), modelNames(now)];
+  const compare3 = (before, now2) => (
+    // Without a saved grade, there is no grader to mix up.
+    before.length > 0 && now2.some((name) => !before.includes(name)) ? { before, now: now2 } : void 0
+  );
+  return {
+    writer: compare3(old.writers, fresh.writers),
+    grader: compare3(old.graders, fresh.graders)
+  };
+}
+function hasNewModel(saved, now) {
+  const { writer, grader } = newModels(saved, now);
+  return writer !== void 0 || grader !== void 0;
 }
 var RARE = 0.05;
 function passesDiffer(reruns) {
@@ -112636,7 +112653,7 @@ async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, 
   );
   if (oldAnswers.status !== "reused" && "store" in plan) {
     await saveIfComplete(
-      plan.store,
+      plan.store.save,
       compared.map((c) => c.old),
       config2
     );
@@ -112646,29 +112663,35 @@ async function comparePrompts({ oldPrompt, newPrompt, cases, config: config2 }, 
 }
 var UNCOUNTED = { add: () => {
 }, isTooMany: () => false };
-async function saveAnswers(prompt, { cases, config: config2 }, models, store) {
+async function saveAnswers(prompt, setup, models, store) {
+  const { runs, failedCalls } = await answerCases(prompt, setup, models, 0);
+  return {
+    saved: await saveIfComplete(store.save, runs, setup.config),
+    failedCalls
+  };
+}
+async function answerCases(prompt, { cases, config: config2 }, models, mostMissingShare) {
   const answerer = createAnswerer(config2, models);
   const answered = cases.map((testCase) => ({ testCase, runs: [] }));
+  const planned = cases.length * config2.runs;
   let lost = 0;
   const losses = {
     add: () => {
       lost += 1;
     },
-    // One gap is enough to make the set useless.
-    isTooMany: () => lost > 0
+    isTooMany: () => lost / planned > mostMissingShare
   };
   await runAll(
     everyRun(config2.runs, answered, ({ testCase, runs }) => [
       collect(answerer, prompt, testCase, runs, losses)
     ])
   );
+  const { calls, failedCalls } = answerer;
   return {
-    saved: await saveIfComplete(
-      store,
-      answered.map(({ runs }) => runs),
-      config2
-    ),
-    failedCalls: answerer.failedCalls
+    runs: answered.map(({ runs }) => runs),
+    isIncomplete: losses.isTooMany(),
+    calls,
+    failedCalls
   };
 }
 function everyRun(runs, cases, tasks) {
@@ -112680,11 +112703,11 @@ function collect(answerer, prompt, testCase, runs, losses) {
     if (run) runs.push(run);
   };
 }
-async function saveIfComplete(store, runs, config2) {
+async function saveIfComplete(save, runs, config2) {
   const isComplete = runs.every(
     (each) => each.length === config2.runs && each.every(({ grade }) => grade !== "failed")
   );
-  return isComplete && store.save(runs);
+  return isComplete && save(runs);
 }
 async function rerunSome(saved, answerCase) {
   const reruns = [];
@@ -112861,13 +112884,61 @@ function place(path15, entry) {
   return rest.length > 0 ? `${name}: ${rest.map(String).join(".")}` : name;
 }
 
+// src/core/model-check.ts
+async function checkModel(prompt, setup, models, saved) {
+  const { runs, isIncomplete, calls, failedCalls } = await answerCases(
+    prompt,
+    setup,
+    models,
+    MOST_MISSING_SHARE
+  );
+  const cases = setup.cases.map((testCase, n) => ({
+    testCase,
+    old: saved[n] ?? [],
+    new: onlyJudged(runs[n] ?? [])
+  }));
+  const old = runResults(cases.map((c) => c.old));
+  const now = runResults(cases.map((c) => c.new));
+  const { verdict, numbers } = decideVerdict(
+    cases.map((_, n) => ({ old: old?.[n] ?? [], new: now?.[n] ?? [] })),
+    { biggestOkDrop: 0 }
+  );
+  const found = {
+    newModels: newModels(saved.flat(), runs.flat()),
+    cases,
+    fresh: runs,
+    calls,
+    failedCalls
+  };
+  if (isIncomplete || !numbers) {
+    return {
+      ...found,
+      status: "incomplete",
+      isRealChange: false,
+      numbers: null
+    };
+  }
+  const isRealChange = verdict === "Worse" || verdict === "Better";
+  const { writer, grader } = found.newModels;
+  const status = writer || grader ? "new model" : isRealChange ? "new pass rate" : "unchanged";
+  return { ...found, status, isRealChange, numbers };
+}
+function onlyJudged(runs) {
+  const isGraded = runs.some(({ grade }) => grade && grade !== "failed");
+  const isKnown = runs.every((run) => passed(run) !== void 0);
+  return isGraded || isKnown ? runs : [];
+}
+
 // src/github/answer-cache.ts
 var import_promises = require("node:fs/promises");
 var import_node_os3 = require("node:os");
 var import_node_path = require("node:path");
 function cachedAnswers(cache, key, env, log2) {
   const name = `crywolf-answers-${key}`;
-  const path15 = (0, import_node_path.join)(env.RUNNER_TEMP ?? (0, import_node_os3.tmpdir)(), "crywolf", `${name}.json`);
+  const folder = (0, import_node_path.join)(env.RUNNER_TEMP ?? (0, import_node_os3.tmpdir)(), "crywolf");
+  const path15 = (0, import_node_path.join)(folder, `${name}.json`);
+  const marker2 = `crywolf-changed-${key}`;
+  const markerPath = (0, import_node_path.join)(folder, `${marker2}.txt`);
   const attempt = async (work) => {
     try {
       if (cache.isFeatureAvailable()) return await work();
@@ -112877,17 +112948,42 @@ function cachedAnswers(cache, key, env, log2) {
     }
     return void 0;
   };
+  let prefix2;
+  const findPrefix = async () => {
+    if (prefix2 === void 0) {
+      const found = await cache.restoreCache([markerPath], marker2, [marker2]);
+      prefix2 = found ? `${name}${found.slice(marker2.length)}-` : `${name}-`;
+    }
+    return prefix2;
+  };
+  const write = async (file, text2, entry) => {
+    await (0, import_promises.mkdir)(folder, { recursive: true });
+    await (0, import_promises.writeFile)(file, text2);
+    return await cache.saveCache([file], entry) !== -1;
+  };
   return {
     load: () => attempt(async () => {
-      const found = await cache.restoreCache([path15], name, [name]);
+      const current = await findPrefix();
+      const found = await cache.restoreCache([path15], current, [current]);
       return found ? parseSavedAnswers(await (0, import_promises.readFile)(path15, "utf8")) : void 0;
     }),
     save: async (runs) => await attempt(async () => {
-      await (0, import_promises.mkdir)((0, import_node_path.dirname)(path15), { recursive: true });
-      await (0, import_promises.writeFile)(path15, JSON.stringify(runs));
-      const entry = `${name}-${Date.now()}`;
-      return await cache.saveCache([path15], entry) !== -1;
-    }) ?? false
+      const entry = `${await findPrefix()}${Date.now()}`;
+      return write(path15, JSON.stringify(runs), entry);
+    }) ?? false,
+    retire: async () => await attempt(async () => {
+      const now = Date.now();
+      const worked = await write(markerPath, `${now}`, `${marker2}-${now}`);
+      if (worked) prefix2 = `${name}-${now}-`;
+      return worked;
+    }) ?? false,
+    saveWeekly: async (runs) => await attempt(
+      () => write(
+        path15,
+        JSON.stringify(runs),
+        `crywolf-weekly-${key}-${Date.now()}`
+      )
+    ) ?? false
   };
 }
 
@@ -113013,7 +113109,7 @@ function difference({ change, interval }, limit2) {
 function detectableDrop2({
   smallestDetectableDrop
 }) {
-  return smallestDetectableDrop === null ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed" : `${rounded(smallestDetectableDrop)} points`;
+  return smallestDetectableDrop === null ? "none. Even a complete collapse could be missed, because there are too few cases or hardly any of the old answers passed" : `${rounded(smallestDetectableDrop)} points`;
 }
 function countPassed(runs) {
   const ungraded = runs.filter((run) => run.grade === "failed").length;
@@ -113097,20 +113193,15 @@ ${explainRuns(result, config2.runs)}` : ""}`
     );
   }
   if (failedCalls.length > 0) {
-    parts.push(
-      `${failedCalls.length} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`
-    );
+    parts.push(renderFailedCalls(failedCalls.length, calls));
   }
   parts.push(explainOldAnswers(oldAnswers));
   const runs = cases.flatMap((c) => [...c.old, ...c.new]);
-  const models = new Set(runs.map((run) => run.answer.model));
-  const graders = new Set(
-    runs.flatMap((run) => gradeOf(run)?.reply.model ?? [])
-  );
+  const { writers, graders } = modelNames(runs);
   const about = [
     `${cases.length} cases`,
     `${result.runs} ${result.runs === 1 ? "run" : "runs"} each`,
-    ...credit("answers by", models),
+    ...credit("answers by", writers),
     ...credit("graded by", graders)
   ];
   const end = `<p><sub>${about.join(" \xB7 ")}</sub></p>`;
@@ -113124,6 +113215,9 @@ function explainRuns({ runs, verdict }, most) {
   }
   const why = verdict.verdict === "Worse" ? "the drop was already clear" : verdict.verdict === "Better" ? "the gain was already clear" : "a drop as big as your limit was already unlikely";
   return `- **Runs:** stopped after ${runs} of ${most}, because ${why}`;
+}
+function renderFailedCalls(failed, calls) {
+  return `${failed} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`;
 }
 function renderUsage(cases) {
   const usage = compareUsage(cases);
@@ -113145,7 +113239,7 @@ function renderUsage(cases) {
   ].join("\n");
 }
 function credit(what, models) {
-  return [...models].flatMap(
+  return models.flatMap(
     (model) => model === null ? [] : [`${what} ${code(model)}`]
   );
 }
@@ -113167,7 +113261,7 @@ function explainOldAnswers(answers) {
       return answers.rerunCases > 0 ? `${reused} CryWolf reran ${counted(answers.rerunCases, "old case")} and found no clear difference.` : `${reused} CryWolf tried to rerun a few old cases to see if they still hold, but those calls failed.`;
   }
 }
-function renderChangedCases(cases, space) {
+function renderChangedCases(cases, space, labels = { old: "Old prompt", new: "New prompt" }) {
   const changed = changedCases(
     runResults(cases.map((c) => c.old)),
     runResults(cases.map((c) => c.new))
@@ -113188,7 +113282,7 @@ function renderChangedCases(cases, space) {
   let left = space - title.length - 100;
   const shown = [];
   for (const each of changed) {
-    const block = renderCase(each);
+    const block = renderCase(each, labels);
     if (block.length > left) continue;
     left -= block.length;
     shown.push(block);
@@ -113197,15 +113291,15 @@ function renderChangedCases(cases, space) {
   const more = hidden > 0 ? [`${hidden} more changed but don't fit here.`] : [];
   return [title, ...shown, ...more].join("\n\n");
 }
-function renderCase(compared) {
+function renderCase(compared, labels) {
   const dropped = compared.change < 0;
   return `<details><summary>${code(compared.name)} passed ${countPassed(compared.old)} before, ${countPassed(compared.new)} now</summary>
 
 ${renderFailedQuestions(compared)}
 
-${renderAnswer("Old", compared.testCase, compared.old, dropped)}
+${renderAnswer(labels.old, compared.testCase, compared.old, dropped)}
 
-${renderAnswer("New", compared.testCase, compared.new, !dropped)}
+${renderAnswer(labels.new, compared.testCase, compared.new, !dropped)}
 
 </details>`;
 }
@@ -113242,7 +113336,7 @@ function renderAnswer(side, testCase, runs, showPass) {
   if (!run) return "";
   const list = (texts) => texts.map((t) => code(t)).join(", ");
   const why = run.problems.length > 0 ? `It ${list(run.problems)}` : `The grader said no to ${list(failedQuestions(testCase, run))}`;
-  return `<p>${side} prompt, an answer that ${showPass ? "passed" : `failed. ${why}`}:</p>
+  return `<p>${side}, an answer that ${showPass ? "passed" : `failed. ${why}`}:</p>
 
 <pre>${escapeText(shorten(run.answer.text, LONGEST_ANSWER))}</pre>`;
 }
@@ -113252,6 +113346,109 @@ function code(text2) {
 }
 function escapeText(text2) {
   return text2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("@", "@\u200B");
+}
+
+// src/github/model-report.ts
+function summariseModelCheck(prompt, check) {
+  const { status, isRealChange, numbers } = check;
+  if (status === "incomplete" || !numbers) {
+    return `${prompt}: too many model calls failed to say whether the model has changed`;
+  }
+  const rates = `It passed ${percent(numbers.oldPassRate)} before and ${percent(numbers.newPassRate)} now`;
+  if (status === "unchanged") {
+    return `${prompt}: no sign that the model has changed. ${rates}`;
+  }
+  const names = status === "new model" ? ` ${describeNames(check).join(" ")}` : "";
+  return `${prompt}: ${headline(status)}, but the prompt has not.${names} ${rates}, ${isRealChange ? "which is unlikely to be chance" : "so the results show no clear change"}`;
+}
+function headline(status) {
+  return status === "new model" ? "the model has changed" : "the model seems to have changed";
+}
+function renderModelReport(outcomes, commit) {
+  const footer = `<p><sub>Checked at ${commit}</sub></p>`;
+  const space = (LONGEST_COMMENT - footer.length) / outcomes.length;
+  return [
+    ...outcomes.map((outcome) => renderOutcome(outcome, space)),
+    footer
+  ].join("\n\n");
+}
+function renderOutcome(outcome, space) {
+  const { config: config2 } = outcome.setup;
+  const prompt = code(config2.prompt);
+  if (!outcome.check) {
+    return `## CryWolf: nothing to compare yet
+
+<p>No answers of ${prompt} were saved. ${outcome.saved ? "This run made and saved them, so the next one can compare." : "This run could not save them either. The log says why."}</p>`;
+  }
+  const { check, replaced } = outcome;
+  const { status, numbers, cases, calls, failedCalls } = check;
+  const failed = failedCalls.length > 0 ? [renderFailedCalls(failedCalls.length, calls)] : [];
+  if (status === "incomplete" || !numbers) {
+    return [
+      "## \u26A0\uFE0F CryWolf: Incomplete",
+      `<p>${prompt}: more than ${100 * MOST_MISSING_SHARE}% of the fresh answers are missing or could not be graded, or no case is left to compare. This says nothing about the model. The saved answers stay in use.</p>`,
+      ...failed
+    ].join("\n\n");
+  }
+  const leftOut = cases.length - numbers.cases;
+  const parts = [
+    status === "unchanged" ? "## \u2705 CryWolf: no sign of a model change" : `## \u274C CryWolf: ${headline(status)}`,
+    `<p>${prompt}: ${explain2(check)}</p>`,
+    renderNumbers(numbers),
+    ...failed,
+    ...leftOut > 0 ? [
+      `${counted(leftOut, "case")} left out, because no fresh answer came or none could be graded.`
+    ] : [],
+    ...replaced ? [explainReplaced(replaced)] : [],
+    `<p><sub>${cases.length} cases \xB7 ${config2.runs} ${config2.runs === 1 ? "run" : "runs"} each</sub></p>`
+  ];
+  const used = parts.join("\n\n").length;
+  parts.splice(
+    -1,
+    0,
+    renderChangedCases(cases, space - used, {
+      old: "Saved answers",
+      new: "Fresh answers"
+    })
+  );
+  return parts.join("\n\n");
+}
+function explain2(check) {
+  if (check.status === "unchanged") {
+    return "the same prompt got about the same results as when its answers were saved. Any difference is small enough to be chance.";
+  }
+  const rate = check.isRealChange ? "The change in the pass rate is unlikely to be chance." : "The results show no clear change.";
+  const what = check.status === "new model" ? `nobody changed this prompt, but a model with another name answers or grades now. ${describeNames(check, code).join(" ")}` : "nobody changed this prompt, but the model that answers or grades no longer behaves as it did.";
+  return `${what} ${rate}`;
+}
+function describeNames({ newModels: { writer, grader } }, show = (name) => name) {
+  const list = (names) => names.map((name) => name === null ? "no name" : show(name)).join(", ");
+  const describe3 = (what, model) => model ? [
+    `${what} came from ${list(model.before)}, and now from ${list(model.now)}.`
+  ] : [];
+  return [...describe3("Answers", writer), ...describe3("Gradings", grader)];
+}
+function renderNumbers(numbers) {
+  return `| | Saved answers | Fresh answers |
+| --- | --- | --- |
+| Pass rate | ${percent(numbers.oldPassRate)} | ${percent(numbers.newPassRate)} |
+
+- **Difference:** ${difference(numbers, 0)}
+- **Smallest drop this run can detect:** ${detectableDrop2(numbers)}`;
+}
+function explainReplaced(replaced) {
+  const retired = "The old saved answers are no longer used.";
+  const later = "The next push or weekly run makes new ones, and pull requests make their own until then.";
+  switch (replaced) {
+    case "replaced":
+      return `${retired} New ones were made and saved, so pull requests are compared with the model as it is now.`;
+    case "call limit":
+      return `${retired} max_calls left no room to make new ones in this run. ${later}`;
+    case "failed":
+      return `${retired} New ones could not be saved. The log says why. ${later}`;
+    case "not retired":
+      return "GitHub's cache didn't work, so the old saved answers are still in use. Delete the entries that start with `crywolf-answers-` under Actions > Caches, then rerun this workflow.";
+  }
 }
 
 // src/github/pull-request.ts
@@ -113349,15 +113546,18 @@ async function explainRefusal(write) {
 }
 
 // src/action.ts
+var WEEKLY_EVENTS = ["schedule", "workflow_dispatch"];
 async function runAction(runner, context5, env, cache) {
   const action5 = { runner, context: context5, env, cache };
   try {
     runner.info(`CryWolf ${version3}`);
     if (context5.eventName === "pull_request") await checkPullRequest(action5);
     else if (context5.eventName === "push") await saveForPullRequests(action5);
-    else {
+    else if (WEEKLY_EVENTS.includes(context5.eventName)) {
+      await checkModels(action5);
+    } else {
       runner.setFailed(
-        `CryWolf only runs on "pull_request" and "push", but "${context5.eventName}" started this workflow.`
+        `CryWolf only runs on "pull_request", "push", "schedule" and "workflow_dispatch", but "${context5.eventName}" started this workflow.`
       );
     }
   } catch (error3) {
@@ -113374,17 +113574,8 @@ async function saveForPullRequests(action5) {
     );
     return;
   }
-  const repo = openRepo(context5, runner.getInput("github_token"));
-  const setups = await Promise.all(
-    configFiles(runner).map((file) => readSetup(repo, context5.sha, file))
-  );
-  const prepared = setups.filter(({ config: config2 }) => {
-    if (config2.reuse_answers) return true;
-    runner.info(`${config2.prompt}: reuse is turned off, so nothing is saved`);
-    return false;
-  }).map((setup) => ({ setup, ...prepare(setup, setup.prompt, action5) }));
   const missing = [];
-  for (const each of prepared) {
+  for (const each of await prepareReusable(action5)) {
     if (await each.store.load()) {
       runner.info(`${each.setup.config.prompt}: answers were already saved`);
       continue;
@@ -113392,21 +113583,119 @@ async function saveForPullRequests(action5) {
     holdToLimit(each.setup, planSaving(each.setup));
     missing.push(each);
   }
-  for (const { setup, models, store } of missing) {
-    const { prompt } = setup.config;
-    runner.info(`${prompt} needs ${describeCalls(planSaving(setup))}`);
-    const result = await saveAnswers(setup.prompt, setup, models, store);
-    logFailedCalls(runner, result.failedCalls);
-    if (result.saved) {
-      runner.info(`${prompt}: answers saved for pull requests`);
-      continue;
-    }
-    const failed = result.failedCalls.length;
-    const why = failed > 0 ? `because ${failed} model call${failed === 1 ? "" : "s"} failed` : "because GitHub's cache didn't take them";
+  for (const each of missing) await makeAnswers(each, runner);
+}
+async function prepareReusable(action5) {
+  const { runner, context: context5 } = action5;
+  const repo = openRepo(context5, runner.getInput("github_token"));
+  const setups = await Promise.all(
+    configFiles(runner).map((file) => readSetup(repo, context5.sha, file))
+  );
+  return setups.filter(({ config: config2 }) => {
+    if (config2.reuse_answers) return true;
+    runner.info(`${config2.prompt}: reuse is turned off, so nothing is saved`);
+    return false;
+  }).map((setup) => ({ setup, ...prepare(setup, setup.prompt, action5) }));
+}
+async function makeAnswers({ setup, models, store }, runner) {
+  const { prompt } = setup.config;
+  runner.info(`${prompt} needs ${describeCalls(planSaving(setup))}`);
+  const result = await saveAnswers(setup.prompt, setup, models, store);
+  logFailedCalls(runner, result.failedCalls);
+  if (result.saved) {
+    runner.info(`${prompt}: answers saved for pull requests`);
+    return true;
+  }
+  const failed = result.failedCalls.length;
+  const why = failed > 0 ? `because ${failed} model call${failed === 1 ? "" : "s"} failed` : "because GitHub's cache didn't take them";
+  runner.warning(
+    `${prompt}: the answers were not saved, ${why}. Pull requests will make their own.`
+  );
+  return false;
+}
+async function checkModels(action5) {
+  const { runner, context: context5 } = action5;
+  const branch = context5.payload.repository?.default_branch;
+  if (context5.eventName !== "schedule" && context5.ref !== `refs/heads/${branch}`) {
+    runner.notice(
+      `CryWolf only checks the model on ${branch}, where the saved answers are, so it did nothing.`
+    );
+    return;
+  }
+  const prepared = await prepareReusable(action5);
+  if (prepared.length === 0) {
     runner.warning(
-      `${prompt}: the answers were not saved, ${why}. Pull requests will make their own.`
+      "Reuse is turned off for every prompt, so there are no saved answers to check the model with."
+    );
+    return;
+  }
+  const loaded = [];
+  for (const each of prepared) {
+    loaded.push({ each, saved: await each.store.load() });
+  }
+  if (runner.getInput("only_keep_answers") === "true") {
+    for (const { each, saved } of loaded) {
+      runner.info(
+        `${each.setup.config.prompt}: ${saved ? "the saved answers are kept" : "no answers are saved"}`
+      );
+    }
+    return;
+  }
+  for (const { each } of loaded) {
+    holdToLimit(each.setup, planSaving(each.setup));
+  }
+  const outcomes = [];
+  for (const { each, saved } of loaded) {
+    if (!saved) {
+      runner.warning(
+        `${each.setup.config.prompt}: no saved answers were found, so this run can't tell whether the model has changed. That is normal the first time and after a change to the prompt, cases or settings.`
+      );
+    }
+    outcomes.push(
+      saved ? await checkOneModel(each, saved, runner) : {
+        setup: each.setup,
+        check: void 0,
+        saved: await makeAnswers(each, runner)
+      }
     );
   }
+  try {
+    runner.summary.addRaw(renderModelReport(outcomes, context5.sha));
+    await runner.summary.write();
+  } catch (error3) {
+    runner.info(
+      `The run's summary could not be written: ${oneLine(error3.message)}`
+    );
+  }
+}
+async function checkOneModel(each, saved, runner) {
+  const { setup, models, store } = each;
+  const { config: config2 } = setup;
+  const more = canReplaceAnswers(setup) ? ". If the model has changed, it needs as many again to replace the saved answers" : "";
+  runner.info(
+    `${config2.prompt} needs ${describeCalls(planSaving(setup))}${more}`
+  );
+  const check = await checkModel(setup.prompt, setup, models, saved);
+  logFailedCalls(runner, check.failedCalls);
+  await saveIfComplete(store.saveWeekly, check.fresh, config2);
+  const summary2 = oneLine(summariseModelCheck(config2.prompt, check));
+  if (check.status === "incomplete") runner.warning(summary2);
+  if (check.status === "unchanged") runner.info(summary2);
+  if (check.status === "incomplete" || check.status === "unchanged") {
+    return { setup, check };
+  }
+  runner.setFailed(summary2);
+  return { setup, check, replaced: await replaceAnswers(each, runner) };
+}
+async function replaceAnswers(each, runner) {
+  if (!await each.store.retire()) {
+    runner.warning(
+      `${each.setup.config.prompt}: GitHub's cache didn't work, so the old saved answers are still in use. The run's summary says how to delete them.`
+    );
+    return "not retired";
+  }
+  if (!canReplaceAnswers(each.setup)) return "call limit";
+  return await makeAnswers(each, runner) ? "replaced" : "failed";
 }
 function configFiles(runner) {
   const files = runner.getMultilineInput("config");

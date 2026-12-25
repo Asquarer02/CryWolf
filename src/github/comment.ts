@@ -7,6 +7,7 @@ import type {
 import type { TestCase } from "../core/config.ts";
 import { planLooks } from "../core/early-stopping.ts";
 import type { Grade } from "../core/grader.ts";
+import { modelNames } from "../core/saved-answers.ts";
 import { compareUsage, type Usage } from "../core/usage.ts";
 import { shorten } from "../untrusted-text.ts";
 import {
@@ -22,7 +23,7 @@ import {
 import type { PromptSetup } from "./changed-prompts.ts";
 
 /** GitHub refuses comments over 65,536 characters. */
-const LONGEST_COMMENT = 60_000;
+export const LONGEST_COMMENT = 60_000;
 const LONGEST_ANSWER = 1000;
 const LONGEST_LABEL = 200;
 
@@ -103,21 +104,16 @@ ${renderUsage(cases)}`,
     );
   }
   if (failedCalls.length > 0) {
-    parts.push(
-      `${failedCalls.length} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`,
-    );
+    parts.push(renderFailedCalls(failedCalls.length, calls));
   }
   parts.push(explainOldAnswers(oldAnswers));
 
   const runs = cases.flatMap((c) => [...c.old, ...c.new]);
-  const models = new Set(runs.map((run) => run.answer.model));
-  const graders = new Set(
-    runs.flatMap((run) => gradeOf(run)?.reply.model ?? []),
-  );
+  const { writers, graders } = modelNames(runs);
   const about = [
     `${cases.length} cases`,
     `${result.runs} ${result.runs === 1 ? "run" : "runs"} each`,
-    ...credit("answers by", models),
+    ...credit("answers by", writers),
     ...credit("graded by", graders),
   ];
   const end = `<p><sub>${about.join(" · ")}</sub></p>`;
@@ -142,6 +138,10 @@ function explainRuns(
         ? "the gain was already clear"
         : "a drop as big as your limit was already unlikely";
   return `- **Runs:** stopped after ${runs} of ${most}, because ${why}`;
+}
+
+export function renderFailedCalls(failed: number, calls: number): string {
+  return `${failed} of ${calls} model calls failed. None of them counts as a failed answer. The log says why.`;
 }
 
 /** Rows for the table under the verdict. */
@@ -170,8 +170,8 @@ function renderUsage(cases: ComparedCase[]): string {
 }
 
 /** Names the models as the provider returned them. It may return no name. */
-function credit(what: string, models: Set<string | null>): string[] {
-  return [...models].flatMap((model) =>
+function credit(what: string, models: (string | null)[]): string[] {
+  return models.flatMap((model) =>
     model === null ? [] : [`${what} ${code(model)}`],
   );
 }
@@ -197,8 +197,18 @@ function explainOldAnswers(answers: OldAnswers): string {
   }
 }
 
+/** What the two sets of answers are called. */
+interface Labels {
+  old: string;
+  new: string;
+}
+
 /** The biggest drops first, then the gains. Leaves out those that don't fit. */
-function renderChangedCases(cases: ComparedCase[], space: number): string {
+export function renderChangedCases(
+  cases: ComparedCase[],
+  space: number,
+  labels: Labels = { old: "Old prompt", new: "New prompt" },
+): string {
   const changed = changedCases(
     runResults(cases.map((c) => c.old)),
     runResults(cases.map((c) => c.new)),
@@ -221,7 +231,7 @@ function renderChangedCases(cases: ComparedCase[], space: number): string {
   let left = space - title.length - 100;
   const shown: string[] = [];
   for (const each of changed) {
-    const block = renderCase(each);
+    const block = renderCase(each, labels);
     if (block.length > left) continue;
     left -= block.length;
     shown.push(block);
@@ -238,15 +248,16 @@ function renderChangedCases(cases: ComparedCase[], space: number): string {
  */
 function renderCase(
   compared: ComparedCase & { name: string; change: number },
+  labels: Labels,
 ): string {
   const dropped = compared.change < 0;
   return `<details><summary>${code(compared.name)} passed ${countPassed(compared.old)} before, ${countPassed(compared.new)} now</summary>
 
 ${renderFailedQuestions(compared)}
 
-${renderAnswer("Old", compared.testCase, compared.old, dropped)}
+${renderAnswer(labels.old, compared.testCase, compared.old, dropped)}
 
-${renderAnswer("New", compared.testCase, compared.new, !dropped)}
+${renderAnswer(labels.new, compared.testCase, compared.new, !dropped)}
 
 </details>`;
 }
@@ -306,13 +317,13 @@ function renderAnswer(
     run.problems.length > 0
       ? `It ${list(run.problems)}`
       : `The grader said no to ${list(failedQuestions(testCase, run))}`;
-  return `<p>${side} prompt, an answer that ${showPass ? "passed" : `failed. ${why}`}:</p>
+  return `<p>${side}, an answer that ${showPass ? "passed" : `failed. ${why}`}:</p>
 
 <pre>${escapeText(shorten(run.answer.text, LONGEST_ANSWER))}</pre>`;
 }
 
 /** A short piece of untrusted text on one line. GitHub makes no links inside `<code>`. */
-function code(text: string): string {
+export function code(text: string): string {
   const line = text.replaceAll(/\s+/g, " ");
   return `<code>${escapeText(shorten(line, LONGEST_LABEL))}</code>`;
 }

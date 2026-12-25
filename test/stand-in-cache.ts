@@ -19,9 +19,18 @@ export function standInCache() {
     return found;
   };
 
+  /** The names of the entries that were found and read. */
+  const reads: string[] = [];
+
   return {
+    reads,
     /** How many entries a branch has saved. */
     countOn: (branch: string) => entries(branch).size,
+    /** The contents of a branch's entries whose names start with this. */
+    saved: (branch: string, start: string) =>
+      [...entries(branch)].flatMap(([key, text]) =>
+        key.startsWith(start) ? [text] : [],
+      ),
     /** Makes every later use of the cache fail. */
     breakDown: () => {
       broken = true;
@@ -46,7 +55,8 @@ export function standInCache() {
             .find(([name]) =>
               [key, ...prefixes].some((start) => name.startsWith(start)),
             ) ?? [];
-        if (text === undefined) return undefined;
+        if (found === undefined || text === undefined) return undefined;
+        reads.push(found);
         await mkdir(dirname(path), { recursive: true });
         await writeFile(path, text);
         return found;

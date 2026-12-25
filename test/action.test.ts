@@ -2287,6 +2287,443 @@ test("a mistake in the setup on main is explained before any model call", async 
   expect(received).toHaveLength(0);
 });
 
+/** Main saves answers that all pass. Later, the model behaves like this. */
+const afterModelChange = async (
+  later: (call: number, received: Received) => Reply,
+  options = {},
+) => {
+  let saved = false;
+  let calls = 0;
+  const all = await setUp({
+    reply: (_, call) => {
+      if (!saved) return answer("fix: it");
+      calls += 1;
+      return later(calls, call);
+    },
+    ...options,
+  });
+  await all.merge();
+  saved = true;
+  all.received.splice(0);
+  return all;
+};
+
+test("the weekly run alerts when the unchanged prompt passes less often", async () => {
+  const { weekly, received } = await afterModelChange(() => answer("Roses"));
+
+  const check = await weekly();
+
+  expect(check.failures).toHaveLength(1);
+  expect(check.failures[0]).toMatch(
+    /prompts\/commit\.md.*model.*changed.*100% before.*0% now.*unlikely to be chance/,
+  );
+  expect(check.summary).toContain("| Pass rate | 100% | 0% |");
+  expect(received.every((c) => promptOf(c).includes(OLD_PROMPT))).toBe(true);
+});
+
+test("the weekly run alerts when the unchanged prompt passes more often too", async () => {
+  let saved = false;
+  const { merge, weekly } = await setUp({
+    reply: () => answer(saved ? "fix: it" : "Roses"),
+  });
+  await merge();
+  saved = true;
+
+  const check = await weekly();
+
+  expect(check.failures.join()).toMatch(/0% before.*100% now/);
+});
+
+test("the weekly run stays quiet when chance explains the difference", async () => {
+  // Five cases that break are one too few to be unlikely.
+  const { weekly, received, cache } = await afterModelChange((_, call) =>
+    answer(promptOf(call).includes("diff 6") ? "fix: it" : "Roses"),
+  );
+
+  const check = await weekly();
+
+  expect(check.failures).toEqual([]);
+  expect(check.warnings).toEqual([]);
+  expect(check.summary).toContain("no sign of a model change");
+  // The full set: six cases with three runs each.
+  expect(received).toHaveLength(18);
+  // The saved answers stay, so that slow changes add up.
+  expect(cache.saved("main", "crywolf-answers-")).toHaveLength(1);
+});
+
+test("the weekly run reports a new model name even if the pass rate is the same", async () => {
+  const { weekly, received } = await afterModelChange(() =>
+    answer("fix: it", "writer-2"),
+  );
+
+  const check = await weekly();
+
+  expect(check.failures).toHaveLength(1);
+  expect(check.failures[0]).toMatch(
+    /model has changed.*from writer-2026-01, and now from writer-2\..*no clear change/,
+  );
+  expect(check.summary).toContain("<code>writer-2</code>");
+
+  // The new answers are the ones to compare with from now on.
+  received.splice(0);
+  const next = await weekly();
+  expect(next.failures).toEqual([]);
+  expect(received).toHaveLength(18);
+});
+
+test("the weekly run reports a grader with a new name", async () => {
+  let grader = "grader-1";
+  const { merge, weekly } = await setUp(
+    withGrader(() => answer("1. Yes", grader)),
+  );
+  await merge();
+  grader = "grader-2";
+
+  const check = await weekly();
+
+  expect(check.failures.join()).toMatch(
+    /Gradings came from grader-1, and now from grader-2/,
+  );
+});
+
+test("after a confirmed change, no pull request uses the old saved answers", async () => {
+  let model = "writer-1";
+  const { push, merge, weekly, received, cache, comments } = await setUp({
+    reply: () => answer("fix: it", model),
+  });
+  // This pull request saved answers of its own, which hide those on main.
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  await merge();
+  model = "writer-2";
+  await weekly();
+  // The full set, and another to replace the saved one.
+  expect(cache.saved("main", "crywolf-answers-").at(-1)).toContain("writer-2");
+  received.splice(0);
+
+  for (const number of [7, 8]) {
+    await push({ "prompts/commit.md": NEW_PROMPT }, { number });
+    expect(fromOld(received.splice(0))).toHaveLength(5);
+    expect(comments[0]?.body).toContain("answers were reused");
+  }
+});
+
+test("the answers that raised the alert are not kept as the new saved ones", async () => {
+  const { weekly, received, cache } = await afterModelChange((call) =>
+    answer(call <= 18 ? "Roses" : "fix: again"),
+  );
+
+  const check = await weekly();
+
+  expect(received).toHaveLength(36);
+  const saved = cache.saved("main", "crywolf-answers-").at(-1);
+  expect(saved).toContain("fix: again");
+  expect(saved).not.toContain("Roses");
+  expect(check.summary).toContain("New ones were made and saved");
+});
+
+test("old saved answers are dropped even when new ones can't be made", async () => {
+  const { push, weekly, received } = await afterModelChange((call) =>
+    call === 19
+      ? { status: 400, body: { error: { message: "No" } } }
+      : answer("Roses"),
+  );
+
+  const check = await weekly();
+  expect(check.failures).toHaveLength(1);
+  expect(check.summary).toMatch(/no longer used.*could not be saved/);
+  received.splice(0);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(fromOld(received)).toHaveLength(18);
+});
+
+test("the weekly run respects max_calls", async () => {
+  const limited = (limit: number) => ({
+    repo: (url: string) => ({
+      "crywolf.yml": config(url, `max_calls: ${limit}`),
+    }),
+  });
+  const broken = () => answer("Roses");
+
+  // Room for the check, but not for replacing the saved answers after it.
+  const tight = await afterModelChange(broken, limited(35));
+  const check = await tight.weekly();
+  expect(check.failures).toHaveLength(1);
+  expect(check.failures[0]).toContain("seems to have changed");
+  expect(tight.received.splice(0)).toHaveLength(18);
+  expect(check.summary).toContain("max_calls left no room");
+  await tight.weekly();
+  // It makes new answers to compare with, and does nothing else.
+  expect(tight.received).toHaveLength(18);
+  expect(tight.cache.saved("main", "crywolf-weekly-")).toHaveLength(1);
+
+  const none = await setUp(limited(17));
+  const stopped = await none.weekly();
+  expect(stopped.failures.join()).toContain("max_calls is 17");
+  expect(none.received).toHaveLength(0);
+});
+
+test.each<[string, Reply]>([
+  ["is down", { status: 400, body: { error: { message: "No" } } }],
+  ["refuses the key", { status: 401, body: { error: { message: "Bad" } } }],
+])("a provider that %s never raises an alert", async (_, failure) => {
+  const { push, weekly, received, cache } = await afterModelChange((call) =>
+    // The few answers that come look like another, worse model.
+    call % 3 === 0 ? answer("Roses", "writer-2") : failure,
+  );
+
+  const check = await weekly();
+
+  expect(check.failures).toEqual([]);
+  expect(check.warnings.join()).toMatch(/too many model calls failed/);
+  expect(check.summary).toContain("CryWolf: Incomplete");
+  expect(cache.saved("main", "crywolf-weekly-")).toEqual([]);
+  // It stops once the result can only be Incomplete.
+  expect(received.splice(0).length).toBeLessThan(18);
+
+  await push({ "prompts/commit.md": NEW_PROMPT });
+  expect(cache.saved("main", "crywolf-changed-")).toEqual([]);
+});
+
+test("a few failed calls don't look like a change", async () => {
+  const { weekly } = await afterModelChange((call) =>
+    call <= 3
+      ? { status: 400, body: { error: { message: "No" } } }
+      : answer("fix: it"),
+  );
+
+  const check = await weekly();
+
+  expect(check.failures).toEqual([]);
+  expect(check.summary).toContain("| Pass rate | 100% | 100% |");
+  expect(check.summary).toContain("3 of 18 model calls failed");
+});
+
+test("the weekly run never stops early, even if checks do", async () => {
+  const { weekly, received, cache } = await afterModelChange(
+    (call) => answer(call <= 18 ? "Roses" : "fix: again"),
+    {
+      repo: (url: string) => ({
+        "crywolf.yml": config(url, "stop_early: true"),
+      }),
+    },
+  );
+
+  const check = await weekly();
+
+  // Six cases are enough with one look, but would not be with three.
+  expect(check.failures).toHaveLength(1);
+  expect(check.log.join()).toContain("needs 18 model calls");
+  // All three runs of the six cases, then a full set to replace the saved one.
+  expect(received).toHaveLength(36);
+  expect(cache.saved("main", "crywolf-weekly-")).toHaveLength(1);
+  expect(check.summary).toContain("3 runs each");
+});
+
+/** 40 cases for the grader. The first four always get a no. */
+const FORTY_GRADED = Array.from(
+  { length: 40 },
+  (_, n) => `- { input: "<case ${n + 1}>", questions: Is it good? }\n`,
+).join("");
+
+test.each([1, 3])(
+  "failed gradings don't look like a change, with %i runs",
+  async (runs) => {
+    let saved = false;
+    const { merge, weekly, cache } = await setUp({
+      repo: (url) => ({
+        "crywolf.yml": `${gradedConfig(url)}\nruns: ${runs}`,
+        "tests/cases.yml": FORTY_GRADED,
+      }),
+      reply: (_, call) => {
+        if (!isGrading(call)) return answer("fix: it");
+        const n = Number(/<case (\d+)>/.exec(promptOf(call))?.[1]);
+        if (saved && n > 32) return answer("I can't say");
+        return answer(n <= 4 ? "1. No" : "1. Yes");
+      },
+    });
+    await merge();
+    saved = true;
+
+    const check = await weekly();
+
+    // Eight of 40 is 20%, so the check isn't Incomplete.
+    expect(check.failures).toEqual([]);
+    expect(check.summary).toContain("no sign of a model change");
+    expect(check.summary).toContain("8 cases left out");
+    expect(check.summary).toContain("| Pass rate | 87.5% | 87.5% |");
+    expect(check.summary).toContain("No case changed");
+    expect(cache.saved("main", "crywolf-changed-")).toEqual([]);
+  },
+);
+
+test("a weekly run is Incomplete when no case has a graded answer left", async () => {
+  // Only 1 of 6 answers needs grading, so far fewer than 20% are ungraded.
+  let saved = false;
+  let written = 0;
+  const { merge, weekly, cache } = await setUp({
+    repo: (url) => ({
+      "crywolf.yml": `${gradedConfig(url)}\nruns: 6`,
+      "tests/cases.yml":
+        "- { input: diff, checks: { contains: fix }, questions: Is it good? }",
+    }),
+    reply: (_, call) => {
+      if (isGrading(call)) return answer(saved ? "I can't say" : "1. Yes");
+      written += 1;
+      return answer(written % 6 === 0 ? "fix: it" : "Roses");
+    },
+  });
+  await merge();
+  saved = true;
+
+  const check = await weekly();
+
+  expect(check.failures).toEqual([]);
+  expect(check.warnings.join()).toContain("too many model calls failed");
+  expect(check.summary).toContain("CryWolf: Incomplete");
+  expect(cache.saved("main", "crywolf-changed-")).toEqual([]);
+});
+
+test("a real change smaller than biggest_ok_drop alerts too", async () => {
+  // Six of 100 cases break: 6 points, under the limit of 10.
+  const cases = Array.from(
+    { length: 100 },
+    (_, n) => `- { input: "<case ${n + 1}>", checks: { contains: fix } }\n`,
+  ).join("");
+  const { weekly } = await afterModelChange(
+    (_, call) =>
+      answer(/<case [1-6]>/.test(promptOf(call)) ? "Roses" : "fix: it"),
+    { repo: () => ({ "tests/cases.yml": cases }) },
+  );
+
+  const check = await weekly();
+
+  expect(check.failures.join()).toContain("100% before and 94% now");
+});
+
+test("the alert is raised before the saved answers are replaced", async () => {
+  const failures: string[] = [];
+  const alertsSoFar: number[] = [];
+  const { weekly } = await afterModelChange(() => {
+    alertsSoFar.push(failures.length);
+    return answer("Roses");
+  });
+
+  await weekly({}, { failures });
+
+  expect(alertsSoFar).toEqual([...Array(18).fill(0), ...Array(18).fill(1)]);
+});
+
+test("a weekly run with nothing saved makes the answers to compare with", async () => {
+  const { weekly, received } = await setUp();
+
+  const first = await weekly();
+  expect(first.failures).toEqual([]);
+  expect(first.summary).toContain("nothing to compare yet");
+  expect(first.warnings.join()).toContain("no saved answers were found");
+  expect(received.splice(0)).toHaveLength(18);
+
+  const second = await weekly();
+  expect(second.summary).toContain("no sign of a model change");
+  expect(received).toHaveLength(18);
+});
+
+test("a run between the weekly ones only keeps the saved answers, without calls", async () => {
+  const { weekly, received, cache } = await afterModelChange(() =>
+    answer("Roses"),
+  );
+  cache.reads.splice(0);
+
+  const check = await weekly({}, { inputs: { only_keep_answers: "true" } });
+
+  // GitHub deletes an entry that nobody read for a week.
+  expect(cache.reads).toEqual([expect.stringMatching(/^crywolf-answers-/)]);
+  expect(received).toHaveLength(0);
+  expect(check.failures).toEqual([]);
+  expect(check.log.join()).toContain("the saved answers are kept");
+});
+
+test("the weekly run says when reuse is off, because then nothing is saved", async () => {
+  const { weekly, received } = await setUp({
+    repo: (url) => ({ "crywolf.yml": config(url, "reuse_answers: false") }),
+  });
+
+  const check = await weekly();
+
+  expect(check.warnings.join()).toContain("Reuse is turned off");
+  expect(received).toHaveLength(0);
+});
+
+test("the model can be checked by hand, but only on the default branch", async () => {
+  const { weekly, received } = await afterModelChange(() => answer("Roses"));
+  const byHand = {
+    eventName: "workflow_dispatch",
+    payload: { repository: { name: "shop", default_branch: "main" } },
+  };
+
+  const elsewhere = await weekly({}, { ...byHand, ref: "refs/heads/feature" });
+  expect(elsewhere.notices.join()).toContain("only checks the model on main");
+  expect(received).toHaveLength(0);
+
+  const check = await weekly({}, byHand);
+  expect(check.failures).toHaveLength(1);
+});
+
+test("an alert gets through when the cache or the summary doesn't work", async () => {
+  const { weekly, cache } = await afterModelChange(
+    () => {
+      cache.breakDown();
+      return answer("Roses");
+    },
+    { canSummarise: false },
+  );
+
+  const check = await weekly();
+
+  expect(check.failures).toHaveLength(1);
+  expect(check.failures[0]).toContain("seems to have changed");
+  expect(check.warnings.join()).toContain("old saved answers are still in use");
+});
+
+test("one prompt whose model changed doesn't hide the result of the others", async () => {
+  let saved = false;
+  const { merge, weekly } = await setUp({
+    repo: (baseUrl) => ({
+      "title.yml": config(baseUrl).replace("commit.md", "title.md"),
+      "prompts/title.md": "Write a title.",
+    }),
+    reply: (_, call) =>
+      answer(
+        saved && promptOf(call).includes("Write a title.")
+          ? "Roses"
+          : "fix: it",
+      ),
+  });
+  const configs = ["crywolf.yml", "title.yml"];
+  await weekly({}, { configs });
+  await merge();
+  saved = true;
+
+  const check = await weekly({}, { configs });
+
+  expect(check.failures).toHaveLength(1);
+  expect(check.failures[0]).toContain("prompts/title.md");
+  expect(check.summary).toContain("no sign of a model change");
+  expect(check.summary).toContain("the model seems to have changed");
+});
+
+test("nothing in a fresh answer or a model name can add markup to the summary", async () => {
+  const { weekly } = await afterModelChange(() =>
+    answer("</pre><img src=x> @ann", "<b>\n::error::evil"),
+  );
+
+  const check = await weekly();
+
+  expect(check.summary).not.toMatch(/<img|<b>|@ann/);
+  expect(check.summary).toContain("&lt;img");
+  expect(check.failures[0]).not.toContain("\n");
+});
+
 /** A repo whose `main` uses CryWolf, and a pull request that can be pushed to. */
 async function setUp({
   repo = () => ({}),
@@ -2295,6 +2732,7 @@ async function setUp({
   graderApiKey = "",
   comments = [],
   canComment = true,
+  canSummarise = true,
 }: {
   /** Files on `main`, on top of a working setup. */
   repo?: (baseUrl: string) => Files;
@@ -2303,6 +2741,7 @@ async function setUp({
   graderApiKey?: string;
   comments?: Comment[];
   canComment?: boolean;
+  canSummarise?: boolean;
 } = {}) {
   const provider = await standInProvider(reply);
   const files: Files = {
@@ -2320,12 +2759,15 @@ async function setUp({
     context: Context,
     configs = ["crywolf.yml"],
     log: string[] = [],
+    more: Record<string, string> = {},
+    failures: string[] = [],
   ) => {
     const notices: string[] = [];
     const warnings: string[] = [];
-    const failures: string[] = [];
     const secrets: string[] = [];
+    let summary = "";
     const inputs: Record<string, string> = {
+      ...more,
       api_key: apiKey,
       grader_api_key: graderApiKey,
       github_token: "github-token",
@@ -2339,12 +2781,20 @@ async function setUp({
         setSecret: (secret) => secrets.push(secret),
         getInput: (name) => inputs[name] ?? "",
         getMultilineInput: (name) => (name === "config" ? configs : []),
+        summary: {
+          addRaw: (text) => {
+            summary += text;
+          },
+          write: async () => {
+            if (!canSummarise) throw new Error("No summary file");
+          },
+        },
       },
       context,
       { ACCOUNT_ID: "account-1", RUNNER_TEMP: temp },
       cache.on(context.ref.replace("refs/heads/", "")),
     );
-    return { log, notices, warnings, failures, secrets };
+    return { log, notices, warnings, failures, secrets, summary };
   };
   /** Pushes changes to the pull request and runs the whole action on it. */
   const push = (
@@ -2375,9 +2825,35 @@ async function setUp({
   /** Runs the whole action after a push to a branch, normally `main`. */
   const merge = (changes: Files = {}, branch?: string) =>
     run(github.merge({ ...files, ...changes }, branch));
+  /** Runs the whole action on its weekly schedule. */
+  const weekly = (
+    changes: Files = {},
+    {
+      configs,
+      inputs,
+      failures,
+      ...context
+    }: {
+      configs?: string[];
+      inputs?: Record<string, string>;
+      /** Filled while the action runs, so a reply can look at it. */
+      failures?: string[];
+      eventName?: string;
+      ref?: string;
+      payload?: Context["payload"];
+    } = {},
+  ) =>
+    run(
+      { ...github.schedule({ ...files, ...changes }), ...context },
+      configs,
+      [],
+      inputs,
+      failures,
+    );
   return {
     push,
     merge,
+    weekly,
     cache,
     baseUrl: provider.baseUrl,
     comments,

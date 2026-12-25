@@ -38186,7 +38186,7 @@ function difference({ change, interval }, limit2) {
 function detectableDrop2({
   smallestDetectableDrop
 }) {
-  return smallestDetectableDrop === null ? "none. Even a complete collapse could be missed, because there are too few cases or the old prompt hardly ever passed" : `${rounded(smallestDetectableDrop)} points`;
+  return smallestDetectableDrop === null ? "none. Even a complete collapse could be missed, because there are too few cases or hardly any of the old answers passed" : `${rounded(smallestDetectableDrop)} points`;
 }
 function countPassed(runs) {
   const ungraded = runs.filter((run2) => run2.grade === "failed").length;
