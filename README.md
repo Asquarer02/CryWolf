@@ -12,7 +12,7 @@ CryWolf is a GitHub Action for people who keep their LLM prompts in a repo. When
 ![One unchanged prompt, tested ten times, scores between 10% and 60%. Nothing changed, so the difference is luck.](docs/images/crywolf-readme.gif)
 
 > [!NOTE]
-> CryWolf is at an early stage and has no release yet. See [what it can't do yet](#what-it-cant-do-yet).
+> CryWolf is at an early stage and has no release yet. See [how well it works so far](#how-well-does-it-work) and [what it can't do yet](#what-it-cant-do-yet).
 
 ## Why the name?
 
@@ -188,6 +188,29 @@ An answer passes only if every check passes and every question gets a yes. The g
 
 Every result also states the smallest drop it could detect, so you know what a pass might have missed. [How CryWolf decides](docs/statistics.md) explains the method, with examples.
 
+## How well does it work?
+
+On 25 December 2026 we tested the verdict on one prompt that writes commit messages, with real models. We compared it with identical copies of itself and with four versions that we broke on purpose, on 120 code changes with 3 runs each. The limit was 10 points.
+
+- **No identical copy failed,** in three tries. A check that fails on any drop failed two of them.
+- **Three of the four breaks failed.** The fourth, without the rule against guessing, scored 4.3 points lower. CryWolf said "Not enough tests" and warned.
+- **A simple "fail on a 5-point drop" rule did just as well** at this size: the same three breaks, and no identical copy.
+
+The two differ in smaller checks. We drew many checks of 50 code changes from the same answers, and counted how often each rule failed the check:
+
+| New prompt                     | CryWolf | 5-point drop | Any drop |
+| ------------------------------ | ------: | -----------: | -------: |
+| The same prompt, a false alarm |    0.4% |           7% |      48% |
+| Without the rule on guessing   |    1.2% |        38.2% |    86.8% |
+| With a bad shortcut for tests  |   96.8% |         100% |     100% |
+| The two obvious breaks         |    100% |         100% |     100% |
+
+So a fail from CryWolf is more trustworthy, but it misses more small breaks. [The main experiment](lab/experiment/README.md) has every number, and a harmless-looking rewording that got worse.
+
+**These are first results, and they could change.** They cover one prompt, one writing model and one grader, and the table reuses the same few runs. We still have to read a sample of the answers ourselves.
+
+**The grader makes mistakes too.** Gemma 4 alone decided which messages passed. We compared it with people's ratings, and wanted at least 90% agreement in every group. It passed on spotting the invented claims that we planted, but missed on "says what changed": it caught only 21 of 27 vague messages written by developers. We used it anyway, because it caught 37 of 41 written by AI, as in the experiment. [The grader test](lab/grader-test/README.md) has the details.
+
 ## How many cases do you need?
 
 Start with at least 50 cases and 3 runs. More cases help more than more runs. These are the smallest drops CryWolf would notice about 80% of the time, from simulations with 3 runs:
@@ -206,7 +229,7 @@ The steady prompt is an assumption: it passes about 90% of the time. The unstead
 A check makes `cases × runs × 2` model calls, and up to as many again to grade answers to cases with questions. With 50 cases, 3 runs and no questions, that is 300.
 
 - **Saved answers cut that to 155.** On pushes to `main`, the workflow above saves the current prompt's answers in GitHub's cache. Pull requests reuse them, and rerun only five old cases to see if the model has clearly changed. Saving takes 150 calls, once for each change to the prompt, cases or settings. [More about saved answers](docs/configuration.md#saved-answers).
-- **`stop_early: true` skips runs once the result is clear.** A big drop then takes about a third of the calls. It is off by default, because small test sets get a clear answer less often with it. [How stopping early works](docs/statistics.md#stopping-early).
+- **`stop_early: true` skips runs once the result is clear.** A big drop then takes about a third of the calls. It is off by default, because small test sets get a clear answer less often with it, and a drop near your limit can fail more easily. [How stopping early works](docs/statistics.md#stopping-early).
 - **`max_calls` sets a limit.** A check that could need more fails before it makes any. Repeats of failed calls don't count, so leave some room in your quota. [More about model calls](docs/configuration.md#model-calls).
 - **No prompt change, no calls.** A pull request that leaves the prompt alone costs nothing.
 
@@ -234,8 +257,7 @@ CryWolf itself has no server or account. You pay only your model provider, and G
 
 ## What it can't do yet
 
-- **It has hardly been tried on real models.** Its first real check, on 25 December 2026, compared two versions of a prompt that writes commit messages. With only 10 cases, the pass rate went from 93.3% to 90%, and the verdict was "Not enough tests". Reusing saved answers and the page of scores worked in the same repo.
-- **We don't know yet how often it is right.** We haven't finished checking the grader against people, or measured how often the verdict is right outside simulations.
+- **It has been tested on only one kind of prompt.** We don't know yet how often it is right for others. [What we know so far](#how-well-does-it-work).
 - **The weekly check hasn't run for real.** Its tests use a stand-in for GitHub and the model.
 - **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then answers from two versions of the model are compared. The weekly check uses every case.
 - **It can't check pull requests from forks.** They are skipped, as explained above.
@@ -248,4 +270,4 @@ There is no release, so `@main` can change under you. For a fixed version, use a
 
 ## Credits
 
-The noise test's code changes come from the study _Evaluating Generated Commit Messages with Large Language Models_ by Zeng et al. ([arXiv 2507.10906](https://arxiv.org/abs/2507.10906)), which took them from [CommitBench](https://huggingface.co/datasets/Maxscha/commitbench_long). Neither dataset is copied here.
+The code changes in our experiments come from the study _Evaluating Generated Commit Messages with Large Language Models_ by Zeng et al. ([arXiv 2507.10906](https://arxiv.org/abs/2507.10906)), which took them from [CommitBench](https://huggingface.co/datasets/Maxscha/commitbench_long). Neither dataset is copied here.
