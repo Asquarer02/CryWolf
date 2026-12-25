@@ -108,6 +108,8 @@ export const ROUNDS: Round[] = [
   {
     grader: "@cf/google/gemma-4-26b-a4b-it",
     maxTokens: 2500,
+    accepted:
+      "Gemma 4 let 6 of 27 vague developer messages through. No other grader we tried did better, so the owner chose to use its answer together with a check in code that the message names something from the change.",
     guessedNeurons: 45,
     questions: {
       saysWhat:
@@ -119,5 +121,37 @@ export const ROUNDS: Round[] = [
     },
     change:
       "Tries Gemma 4 with its thinking on, with more room to answer than in round 1. The questions are round 4's, except for three examples whose words also appear in final-test messages.",
+  },
+  {
+    grader: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    guessedNeurons: 25,
+    questions: {
+      saysWhat:
+        'Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as "make some changes", "change some tests", "initial version" or "finish work on a file", are a no.',
+    },
+    change:
+      "Asks another grader the question that Gemma 4 missed by the most. Llama 3.3 70B did well on it in the study. Gemma keeps the question it passed in round 6.",
+  },
+  {
+    grader: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    guessedNeurons: 21,
+    questions: {
+      saysWhat:
+        'Does the message tell a reader what was changed? Naming the thing that was fixed, added, removed or updated is enough for a yes, even if details or other parts of the change are missing. It is a no only if the message would fit almost any change, such as "make some changes" or "change some tests".',
+    },
+    change:
+      "Asks for less detail. In round 7, Llama rejected many short but clear messages.",
+  },
+  {
+    grader: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    guessedNeurons: 21,
+    questions: {
+      saysWhat:
+        'Does the message tell a reader what was changed? Naming what was fixed, added, removed or updated is enough for a yes, even if details or other parts of the change are missing. It is a no if the message only names a file, such as "change main.py", or would fit almost any change, such as "make some changes".',
+      explainsWhy:
+        'Does the message give a reason or purpose for the change, beyond saying what was changed or fixed? A problem it solves or something it improves ("to make it easier to read", "so that empty input works") is a yes. "Fix the list" or "add a null check" alone is a no.',
+    },
+    change:
+      "Asks two questions in one call, as the study did, because Llama often answered a second question that wasn't there. Also says that only naming a file is a no.",
   },
 ];

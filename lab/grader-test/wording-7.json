@@ -1,0 +1,822 @@
+{
+  "use": "wording",
+  "grader": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "questions": {
+    "saysWhat": "Does the message say specifically what changed? A short message is fine if it names the behaviour or the part that changed. Vague ones, such as \"make some changes\", \"change some tests\", \"initial version\" or \"finish work on a file\", are a no."
+  },
+  "labels": "87b0654635df4826c90045724f7f7d4c65d228b4effb52b447ac4e2e22ad62bb",
+  "requests": "f0332244d99a7f50d1049debcff0cab58c19e08e89160f17e31d0ef26b50f2eb",
+  "startedAt": "2026-12-25T09:00:45.224Z",
+  "gradings": [
+    {
+      "message": "04ca4ec124020c9970700c573ef52e345667b9fe:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 485, "output": 4 },
+      "neurons": 13.75
+    },
+    {
+      "message": "4f9c34f94b5001ae9854e63ce38a81b7f58320e6:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 625, "output": 4 },
+      "neurons": 17.49
+    },
+    {
+      "message": "6765fe1457d59229f86b29e0f214b7ea569ba2e0:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1081, "output": 4 },
+      "neurons": 29.65
+    },
+    {
+      "message": "b24cc4b4e8e48238ed81f88495f7854607f65b0a:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 517, "output": 4 },
+      "neurons": 14.61
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 734, "output": 4 },
+      "neurons": 20.39
+    },
+    {
+      "message": "06dc577e70d955f773938a7d660a085a2f478ed4:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 502, "output": 4 },
+      "neurons": 14.21
+    },
+    {
+      "message": "201298d7b5795b7d7338793da8033dc6c71d6572:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 965, "output": 4 },
+      "neurons": 26.55
+    },
+    {
+      "message": "80c540c596d101d82e72e3b3a43b84659510f408:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1146, "output": 4 },
+      "neurons": 31.38
+    },
+    {
+      "message": "a54216411e892cccac7777d045095104a02efbba:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1388, "output": 4 },
+      "neurons": 37.83
+    },
+    {
+      "message": "3365f38d0b0cb2703cc99427007d3cde61e4e07e:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 529, "output": 4 },
+      "neurons": 14.93
+    },
+    {
+      "message": "7ba1e08a029222906d0366ae51f432d331877a81:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 737, "output": 4 },
+      "neurons": 20.47
+    },
+    {
+      "message": "f2c640673e2768259c6915063ebb9b490328700a:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 414, "output": 4 },
+      "neurons": 11.86
+    },
+    {
+      "message": "349d57baf9492978cdfcfbcb6e5223bb30746622:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1442, "output": 4 },
+      "neurons": 39.27
+    },
+    {
+      "message": "162b345066de715ca0a0812efc936bc640aa55ff:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 726, "output": 4 },
+      "neurons": 20.18
+    },
+    {
+      "message": "43de636f44205e259182452f99072fd511bb1a23:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1326, "output": 4 },
+      "neurons": 36.18
+    },
+    {
+      "message": "b24cc4b4e8e48238ed81f88495f7854607f65b0a:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 517, "output": 4 },
+      "neurons": 14.61
+    },
+    {
+      "message": "48c0c6d8ef7f0ca52dedf0205983ea3fb79390d1:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 600, "output": 4 },
+      "neurons": 16.82
+    },
+    {
+      "message": "01354c2c928190bbb18e16c628b890b1d1839a68:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 458, "output": 4 },
+      "neurons": 13.03
+    },
+    {
+      "message": "bed7421a08df770e8506a4a43d483e26ccd4fbd4:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1103, "output": 4 },
+      "neurons": 30.23
+    },
+    {
+      "message": "907c98ec7d6b6c1eadee8cedc061e11871e6a276:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 760, "output": 4 },
+      "neurons": 21.09
+    },
+    {
+      "message": "ccfcc911e7397ce024ac21d0574d47b29be5a7a2:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1470, "output": 4 },
+      "neurons": 40.02
+    },
+    {
+      "message": "4f9c34f94b5001ae9854e63ce38a81b7f58320e6:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 612, "output": 4 },
+      "neurons": 17.14
+    },
+    {
+      "message": "737963bfa3a48f8f88090cc6f58a8b2624469d24:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 820, "output": 4 },
+      "neurons": 22.69
+    },
+    {
+      "message": "b761cd5a1b3055cb808376291456de9f34c10818:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 376, "output": 4 },
+      "neurons": 10.85
+    },
+    {
+      "message": "d1bb06391c4a09cc84bd07ed5c59a5c2f7ab00d4:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1444, "output": 4 },
+      "neurons": 39.33
+    },
+    {
+      "message": "19dd6aa90f8722c7a919c961d5abbbd74bed339e:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 593, "output": 4 },
+      "neurons": 16.63
+    },
+    {
+      "message": "b000c232ce017767afc0c3c963af01155a29fab5:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1114, "output": 4 },
+      "neurons": 30.53
+    },
+    {
+      "message": "95a1d6dc86204f6b189b74cf0f5a4e15e9f3c726:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 418, "output": 4 },
+      "neurons": 11.97
+    },
+    {
+      "message": "f8020e5ae5a354a8280b5d8b6d6c2abeeda6b715:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 664, "output": 4 },
+      "neurons": 18.53
+    },
+    {
+      "message": "268ad149f751991ab7e807eed6740fb08beb1654:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 689, "output": 4 },
+      "neurons": 19.19
+    },
+    {
+      "message": "b15c0c2314e2be6ef8dedb9c25f2d9983978bf10:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 596, "output": 4 },
+      "neurons": 16.71
+    },
+    {
+      "message": "4dbdb537f171be79d8cec80e7db1b3ca119729e4:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1113, "output": 4 },
+      "neurons": 30.5
+    },
+    {
+      "message": "338447ab778253a38fccb252c1dbd57329546ba2:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 362, "output": 4 },
+      "neurons": 10.47
+    },
+    {
+      "message": "68ba93d0d8d8d0c6613381ad2de307d051510af9:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 351, "output": 4 },
+      "neurons": 10.18
+    },
+    {
+      "message": "2fda9f0f9139cd6d7f8f48b008a63ff59562a2ae:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 766, "output": 4 },
+      "neurons": 21.25
+    },
+    {
+      "message": "1b115590ab9aa0e2830c9ab4fa0c0f9a873f71f7:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 810, "output": 4 },
+      "neurons": 22.42
+    },
+    {
+      "message": "8820d5d7e5ddc23bf53174afa7d73f15e9536d87:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 639, "output": 4 },
+      "neurons": 17.86
+    },
+    {
+      "message": "19dd6aa90f8722c7a919c961d5abbbd74bed339e:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 584, "output": 4 },
+      "neurons": 16.39
+    },
+    {
+      "message": "11a8f49b76a3750137a62e48e70ecb60915110a7:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 381, "output": 4 },
+      "neurons": 10.98
+    },
+    {
+      "message": "a4d777bf64903a16a670b776e6d62683bdd8d870:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1480, "output": 4 },
+      "neurons": 40.29
+    },
+    {
+      "message": "8dc26a8bb6aac3d91e7b5fb25aed36459ed8b10e:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 419, "output": 4 },
+      "neurons": 11.99
+    },
+    {
+      "message": "0bc959b32365983d578181029f4ca3c97b3165d9:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 573, "output": 4 },
+      "neurons": 16.1
+    },
+    {
+      "message": "9e60859eaad276baae17d04e8b03074f591f935c:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 427, "output": 4 },
+      "neurons": 12.21
+    },
+    {
+      "message": "db255d37020f0d8f60881ac3176cd86e7f44c5c2:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 324, "output": 4 },
+      "neurons": 9.46
+    },
+    {
+      "message": "13227157d6394a50d1be289e47e20594b56b4358:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 465, "output": 4 },
+      "neurons": 13.22
+    },
+    {
+      "message": "b7074de841a17c4154102dd3d651358a8f331dd3:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1063, "output": 4 },
+      "neurons": 29.17
+    },
+    {
+      "message": "a175ed3af06c85a0739b3d14664aa94f090bc897:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 490, "output": 4 },
+      "neurons": 13.89
+    },
+    {
+      "message": "95a1d6dc86204f6b189b74cf0f5a4e15e9f3c726:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 435, "output": 4 },
+      "neurons": 12.42
+    },
+    {
+      "message": "294d197120316acf5625a7b97fda601ecb7182b9:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1142, "output": 4 },
+      "neurons": 31.27
+    },
+    {
+      "message": "334806c48c2c86d84edce4e5b406e18086700079:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 354, "output": 4 },
+      "neurons": 10.26
+    },
+    {
+      "message": "ff96b3392ac768f904601b525108c05914adfebf:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 411, "output": 4 },
+      "neurons": 11.78
+    },
+    {
+      "message": "1f80d1bd992b3e9c1175a43c1d2aa3e858529938:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 859, "output": 4 },
+      "neurons": 23.73
+    },
+    {
+      "message": "3ef9184912ace04c6fc949090baf7a5db7c52ca9:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1242, "output": 4 },
+      "neurons": 33.94
+    },
+    {
+      "message": "b15c0c2314e2be6ef8dedb9c25f2d9983978bf10:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 593, "output": 4 },
+      "neurons": 16.63
+    },
+    {
+      "message": "333a1b9168df26f7fdcb95b833f2b417f3e4dbca:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1467, "output": 4 },
+      "neurons": 39.94
+    },
+    {
+      "message": "2899c72145aedcd800b7ce3da578092a54eb525a:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 451, "output": 4 },
+      "neurons": 12.85
+    },
+    {
+      "message": "79db0e5df2ab7205a38ddbf79eadc88d1feb13d4:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 453, "output": 4 },
+      "neurons": 12.9
+    },
+    {
+      "message": "5f4c6b4a9830151fce6c2132d69fe5761dd55826:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 317, "output": 4 },
+      "neurons": 9.27
+    },
+    {
+      "message": "fceea7036f9b3108f12172da902c2a82b98bc5e9:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 669, "output": 4 },
+      "neurons": 18.66
+    },
+    {
+      "message": "31de62bc584778de0d417205211480c9437015ce:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 590, "output": 4 },
+      "neurons": 16.55
+    },
+    {
+      "message": "05d5d2e61edfcd1302f837fd679f80305a44e170:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 522, "output": 4 },
+      "neurons": 14.74
+    },
+    {
+      "message": "48c0c6d8ef7f0ca52dedf0205983ea3fb79390d1:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 601, "output": 4 },
+      "neurons": 16.85
+    },
+    {
+      "message": "5bb51e058b93801b4d80408c8206f8409e6db2db:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 534, "output": 4 },
+      "neurons": 15.06
+    },
+    {
+      "message": "92799aaabdea3646fd95943454f3cc78180b092e:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 451, "output": 4 },
+      "neurons": 12.85
+    },
+    {
+      "message": "6925668b47e760f5055d05f71f27de0b7443f1a0:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1054, "output": 4 },
+      "neurons": 28.93
+    },
+    {
+      "message": "31de62bc584778de0d417205211480c9437015ce:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 595, "output": 4 },
+      "neurons": 16.69
+    },
+    {
+      "message": "81da9f5b3a0b00bc22039cd377237835da4434eb:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 369, "output": 4 },
+      "neurons": 10.66
+    },
+    {
+      "message": "9740d0623c049b22370111e18fdf125faa1d24a6:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 560, "output": 4 },
+      "neurons": 15.75
+    },
+    {
+      "message": "b181567fd232ed59a748d79063023203e8163c64:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 565, "output": 4 },
+      "neurons": 15.89
+    },
+    {
+      "message": "79db0e5df2ab7205a38ddbf79eadc88d1feb13d4:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 455, "output": 4 },
+      "neurons": 12.95
+    },
+    {
+      "message": "7cb7fa17b4a132f6dff008a171735c69c4779ac9:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 394, "output": 4 },
+      "neurons": 11.33
+    },
+    {
+      "message": "6278afb2a5f9abb99d7af8b6f4c43ced6d3261fa:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 817, "output": 4 },
+      "neurons": 22.61
+    },
+    {
+      "message": "01354c2c928190bbb18e16c628b890b1d1839a68:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 459, "output": 4 },
+      "neurons": 13.06
+    },
+    {
+      "message": "660a976d82b4e3d69aed156c90e15537f7d0255e:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 538, "output": 4 },
+      "neurons": 15.17
+    },
+    {
+      "message": "057591835ca09c9769ee5e376efa61ebb320c167:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 537, "output": 4 },
+      "neurons": 15.14
+    },
+    {
+      "message": "0bc18487383547de3d39a130a1f64eaad8542b57:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 878, "output": 4 },
+      "neurons": 24.23
+    },
+    {
+      "message": "b000c232ce017767afc0c3c963af01155a29fab5:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1140, "output": 4 },
+      "neurons": 31.22
+    },
+    {
+      "message": "746792d05f26eb8200ac766c43135fa4da4d0696:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 515, "output": 4 },
+      "neurons": 14.55
+    },
+    {
+      "message": "334806c48c2c86d84edce4e5b406e18086700079:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 343, "output": 4 },
+      "neurons": 9.97
+    },
+    {
+      "message": "aae7520d8a917bc5ee97ae695d7e5d297cd4cc46:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 562, "output": 4 },
+      "neurons": 15.81
+    },
+    {
+      "message": "02fd43ecc4bbefe6e9f5b7062ba547c6b2bea40b:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 730, "output": 4 },
+      "neurons": 20.29
+    },
+    {
+      "message": "3c89929ee155994f41e454c0fde87b0a81d961cb:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 714, "output": 4 },
+      "neurons": 19.86
+    },
+    {
+      "message": "6cac6dbd094e679b4c1480d3b86701530b77ed59:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 630, "output": 4 },
+      "neurons": 17.62
+    },
+    {
+      "message": "96492f344c4c11ecbb95253ba9d57481b091a5d5:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 453, "output": 4 },
+      "neurons": 12.9
+    },
+    {
+      "message": "7941e123d0bf42582b96b4177843bdbe3fc3e84c:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 534, "output": 4 },
+      "neurons": 15.06
+    },
+    {
+      "message": "0bc959b32365983d578181029f4ca3c97b3165d9:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 580, "output": 4 },
+      "neurons": 16.29
+    },
+    {
+      "message": "851dac90563fd40a82b33f048a15476004057b15:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 609, "output": 4 },
+      "neurons": 17.06
+    },
+    {
+      "message": "987a24a2d0b85aa4474e86f550aeb342e9afe6fb:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 892, "output": 4 },
+      "neurons": 24.61
+    },
+    {
+      "message": "96492f344c4c11ecbb95253ba9d57481b091a5d5:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 449, "output": 4 },
+      "neurons": 12.79
+    },
+    {
+      "message": "030eaaaebb16c2df50a1e843d77a67372815255f:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1512, "output": 4 },
+      "neurons": 41.14
+    },
+    {
+      "message": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 418, "output": 4 },
+      "neurons": 11.97
+    },
+    {
+      "message": "40dadfeb7175b8d28900e06d58deb476c5dcf838:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1508, "output": 4 },
+      "neurons": 41.03
+    },
+    {
+      "message": "8cab5cef8dedad282d325c3ea9c1c22829dbbab3:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 323, "output": 4 },
+      "neurons": 9.43
+    },
+    {
+      "message": "99c62a6b2486ae6e63cbf5c5b06ecff024d8e5b0:developer",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 398, "output": 4 },
+      "neurons": 11.43
+    },
+    {
+      "message": "b761cd5a1b3055cb808376291456de9f34c10818:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 370, "output": 4 },
+      "neurons": 10.69
+    },
+    {
+      "message": "05d5d2e61edfcd1302f837fd679f80305a44e170:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 514, "output": 4 },
+      "neurons": 14.53
+    },
+    {
+      "message": "3ef9184912ace04c6fc949090baf7a5db7c52ca9:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1182, "output": 4 },
+      "neurons": 32.34
+    },
+    {
+      "message": "737963bfa3a48f8f88090cc6f58a8b2624469d24:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 804, "output": 4 },
+      "neurons": 22.26
+    },
+    {
+      "message": "40dadfeb7175b8d28900e06d58deb476c5dcf838:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1507, "output": 4 },
+      "neurons": 41.01
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 765, "output": 4 },
+      "neurons": 21.22
+    },
+    {
+      "message": "82474e799e7b5ffd0e392d4628de7ddd7c479d85:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 1211, "output": 4 },
+      "neurons": 33.11
+    },
+    {
+      "message": "851dac90563fd40a82b33f048a15476004057b15:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 635, "output": 4 },
+      "neurons": 17.75
+    },
+    {
+      "message": "f8020e5ae5a354a8280b5d8b6d6c2abeeda6b715:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 677, "output": 4 },
+      "neurons": 18.87
+    },
+    {
+      "message": "04ca4ec124020c9970700c573ef52e345667b9fe:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 480, "output": 4 },
+      "neurons": 13.62
+    },
+    {
+      "message": "9e07ff5222cdabaeea5c956b7c2c987883ad8f6a:developer",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 327, "output": 4 },
+      "neurons": 9.54
+    },
+    {
+      "message": "6faf32228aebe6bad4cce12415903ddd87d4ddc1:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 491, "output": 4 },
+      "neurons": 13.91
+    },
+    {
+      "message": "11a8f49b76a3750137a62e48e70ecb60915110a7:ai",
+      "answers": [true],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 388, "output": 4 },
+      "neurons": 11.17
+    },
+    {
+      "message": "2cf04f9564299554014987d8c70a8eaeceedf8db:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 423, "output": 4 },
+      "neurons": 12.1
+    },
+    {
+      "message": "02fd43ecc4bbefe6e9f5b7062ba547c6b2bea40b:ai",
+      "answers": [false],
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "tokens": { "input": 721, "output": 4 },
+      "neurons": 20.05
+    }
+  ],
+  "failed": [
+    {
+      "message": "a54216411e892cccac7777d045095104a02efbba:ai",
+      "reason": "unreadable",
+      "neurons": 38.65
+    },
+    {
+      "message": "334806c48c2c86d84edce4e5b406e18086700079:developer",
+      "reason": "unreadable",
+      "neurons": 10.79
+    },
+    {
+      "message": "7cb7fa17b4a132f6dff008a171735c69c4779ac9:ai",
+      "reason": "unreadable",
+      "neurons": 12.15
+    },
+    {
+      "message": "7cb7fa17b4a132f6dff008a171735c69c4779ac9:ai",
+      "reason": "unreadable",
+      "neurons": 12.15
+    },
+    {
+      "message": "06a7637dff2f89e4115640690408fde3c83a70d4:developer",
+      "reason": "unreadable",
+      "neurons": 9.56
+    },
+    {
+      "message": "06a7637dff2f89e4115640690408fde3c83a70d4:developer",
+      "reason": "unreadable",
+      "neurons": 9.56
+    },
+    {
+      "message": "06a7637dff2f89e4115640690408fde3c83a70d4:developer",
+      "reason": "unreadable",
+      "neurons": 9.56
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:ai",
+      "reason": "unreadable",
+      "neurons": 22.04
+    },
+    {
+      "message": "7f3ed71ee3638cbc4621e408501b590a7eabcf2c:ai",
+      "reason": "unreadable",
+      "neurons": 22.04
+    }
+  ]
+}

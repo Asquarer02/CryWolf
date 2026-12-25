@@ -174,7 +174,7 @@ function readTested(
         const number = n + 1;
         const results = readResults(outDir, use, number);
         if (!results) return [];
-        const own = messages[use];
+        const own = withAnswersTo(questions, messages[use]);
         const isSame =
           results.grader === grader &&
           isDeepStrictEqual(results.questions, questions) &&
@@ -195,7 +195,7 @@ async function currentRound(
   tested: TestedRound[],
   byUse: Record<Use, StudyMessage[]>,
 ): Promise<TestedRound> {
-  const messages = byUse[use];
+  const messages = withAnswersTo(questions, byUse[use]);
   const saved = (wanted: Use) =>
     tested.find(
       (round) => round.number === number && round.results.use === wanted,
@@ -236,6 +236,17 @@ async function currentRound(
       failed: [],
     },
   };
+}
+
+/** Grading the others would cost money and count for nothing. */
+function withAnswersTo(
+  questions: Questions,
+  messages: StudyMessage[],
+): StudyMessage[] {
+  const asked = askedIn(questions);
+  return messages.filter(({ answers }) =>
+    asked.some((question) => answers[question] !== undefined),
+  );
 }
 
 /** An example taken from a final-test message would give its answer away. */
@@ -375,8 +386,10 @@ function requestFor(
   };
 }
 
-/** The mean cost so far of this grader's gradings, or a guess before the first. */
-/** Measured on rounds with the same settings, since thinking costs far more. */
+/**
+ * The mean cost so far of this grader's gradings, or a guess before the first.
+ * Only rounds with the same settings count, since thinking costs far more.
+ */
 function costOfEach(
   tested: TestedRound[],
   { grader, extraBody, guessedNeurons }: Round,
