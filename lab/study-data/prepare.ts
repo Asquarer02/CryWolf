@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "csv-parse/sync";
 import { columns, labelMessages, type Row } from "./label.ts";
@@ -95,7 +95,7 @@ async function readStudyFile(
   const isLocal = existsSync(file);
   const content = isLocal
     ? readFileSync(file)
-    : await download(`datasets/${name}`, folder, outside);
+    : await download(`datasets/${name}`, name, folder, outside);
   const rows = parseStudyFile(name, content);
   if (!isLocal) save(file, content);
   outside.log(
@@ -109,9 +109,13 @@ async function readStudyFile(
   return rows;
 }
 
-/** Downloads a file of the study's package. The folder is for the error only. */
+/**
+ * Downloads a file of the study's package. The error says to put a copy called
+ * `name` in `folder`.
+ */
 export async function download(
   path: string,
+  name: string,
   folder: string,
   outside: Pick<Outside, "fetch">,
 ): Promise<Buffer> {
@@ -125,7 +129,7 @@ export async function download(
     problem = error instanceof Error ? error.message : String(error);
   }
   throw new Error(
-    `Couldn't download ${basename(path)} (${problem}). Put your own copy in ${folder} and run this again.`,
+    `Couldn't download ${name} (${problem}). Put your own copy in ${folder} and run this again.`,
   );
 }
 

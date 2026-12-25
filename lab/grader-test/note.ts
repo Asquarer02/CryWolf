@@ -7,10 +7,10 @@ import type { Message } from "../study-data/label.ts";
 import {
   type Grading,
   isFinished,
-  QUESTION_ORDER,
   type TestedRound,
   TRIES,
-} from "./grader-test.ts";
+} from "./results.ts";
+import { askedIn, QUESTION_ORDER, type Question } from "./rounds.ts";
 import type { StudyGrader } from "./study-graders.ts";
 
 /** The bar for every group, fixed before the first real run. */
@@ -24,6 +24,13 @@ const SHORT_DIFF = 1500;
 /** Measured in the noise test. */
 const NEURONS_PER_MESSAGE = 0.85;
 
+const LIMITS = `Limits:
+
+- "Yes" for avoiding inventions is assumed, not rated: raters only agreed that those messages describe the change.
+- Every planted mistake is a whole sentence from a fixed list. Subtler ones, such as a wrong name or number, are not tested.
+- Only messages that raters clearly agreed on are used, so harder ones are left out.
+- Some groups are small, so read the intervals too.`;
+
 const NAMES = {
   saysWhat: "Says what changed",
   explainsWhy: "Explains why",
@@ -31,12 +38,13 @@ const NAMES = {
 };
 const WRITERS = { developer: "developer", ai: "AI" };
 
-type Question = (typeof QUESTION_ORDER)[number];
 interface Group {
   question: Question;
   writer: Message["writer"];
   label: boolean;
   agreement: Agreement;
+  /** Messages with this label that got no grading. */
+  ungraded: number;
 }
 
 /** Builds the note from saved results only. An unfinished round gets no result. */
@@ -45,11 +53,16 @@ export function writeNote(
   studyGraders: StudyGrader[],
 ): string {
   const ofUse = (use: string) =>
-    tested.filter(({ results }) => results.settings.use === use);
+    tested.filter(({ results }) => results.use === use);
   return `${[
     "# Grader test",
     "Generated from the saved results. It compares the grader's yes/no answers with the study's human ratings, and with the mistakes we planted.",
     `The rule, fixed before the first real run: a question is good enough if the grader is right at least ${GOOD_ENOUGH * 100}% of the time in all four groups, which are "yes" and "no" answers for developer and AI messages. If any group is below that, the question or the grader is dropped or replaced.`,
+    ...(ofUse("final").length > 1
+      ? [
+          "The final test ran more than once, on the same commits. Repeated tries make a pass less convincing.",
+        ]
+      : []),
     ...ofUse("final").flatMap((round) => finalSection(round, studyGraders)),
     ...ofUse("wording").flatMap(wordingSection),
   ].join("\n\n")}\n`;
@@ -65,15 +78,19 @@ function finalSection(
   return [
     title,
     describeRound(round),
-    QUESTION_ORDER.map((question) => `- ${verdict(question, groups)}`).join(
-      "\n",
-    ),
+    askedIn(round.results.questions)
+      .map((question) => `- ${verdict(question, groups)}`)
+      .join("\n"),
     accuracyTable(groups),
-    `"Yes" for "${NAMES.avoidsInventing}" is assumed, not rated by people.`,
     ...leftOut(round),
-    `### Compared with the study's own AI graders`,
-    studyTable(round, studyGraders),
-    `These are the developer messages of the final test, because the study's graders scored no others. Their scores go from 0 to 4 and are the average of three gradings, while ours is a single yes or no. We count an average above ${MIDDLE_SCORE} as a yes.`,
+    LIMITS,
+    "### Compared with the study's own AI graders",
+    ...(studyGraders.length === 0
+      ? ["Not compared, because their scores couldn't be read."]
+      : [
+          studyTable(round, studyGraders),
+          `These are the developer messages of the final test, because the study's graders scored no others. The ${studyGraders.length} shown answered both questions in one call, as ours does. Their scores go from 0 to 4 and are the average of three gradings, while ours is a single yes or no. We count an average above ${MIDDLE_SCORE} as a yes.`,
+        ]),
     "### Cost",
     costSection(round),
   ];
@@ -96,7 +113,7 @@ function progress({ results, messages }: TestedRound): string {
 }
 
 function describeRound({ change, results }: TestedRound): string {
-  const { grader, questions } = results.settings;
+  const { grader, questions } = results;
   const models = [
     ...new Set(results.gradings.map(({ model }) => model ?? "no name")),
   ];
@@ -105,7 +122,11 @@ function describeRound({ change, results }: TestedRound): string {
     "",
     `- Grader: \`${grader}\`, which returned the name ${models.map((name) => `\`${name}\``).join(" and ")}`,
     `- Started on ${results.startedAt.slice(0, 10)}`,
-    ...QUESTION_ORDER.map((key) => `- ${NAMES[key]}: "${questions[key]}"`),
+    ...QUESTION_ORDER.map((key) =>
+      questions[key] === undefined
+        ? `- ${NAMES[key]}: dropped`
+        : `- ${NAMES[key]}: "${questions[key]}"`,
+    ),
   ].join("\n");
 }
 
@@ -113,14 +134,15 @@ function leftOut({ results, messages }: TestedRound): string[] {
   const count = messages.length - results.gradings.length;
   if (count === 0) return [];
   return [
-    `${count} message${count === 1 ? "" : "s"} got no readable grading in ${TRIES} tries, so the counts leave ${count === 1 ? "it" : "them"} out.`,
+    `${count} message${count === 1 ? "" : "s"} got no usable grading in ${TRIES} tries, so the counts leave ${count === 1 ? "it" : "them"} out.`,
   ];
 }
 
 /** Keeps the writers apart, and yes and no, so that an average can't hide a weakness. */
 function measureGroups(round: TestedRound): Group[] {
   const judged = judgements(round);
-  return QUESTION_ORDER.flatMap((question) =>
+  const graded = new Set(round.results.gradings.map(({ message }) => message));
+  return askedIn(round.results.questions).flatMap((question) =>
     (["developer", "ai"] as const).flatMap((writer) =>
       [true, false].map((label) => ({
         question,
@@ -133,6 +155,12 @@ function measureGroups(round: TestedRound): Group[] {
           question,
           label,
         ),
+        ungraded: round.messages.filter(
+          (message) =>
+            message.writer === writer &&
+            message.answers[question] === label &&
+            !graded.has(message.id),
+        ).length,
       })),
     ),
   );
@@ -143,7 +171,7 @@ function judgements({ results, messages }: TestedRound) {
   return results.gradings.flatMap(({ message: id, answers }) => {
     const message = byId.get(id);
     if (!message) throw new Error(`The study data has no message ${id}.`);
-    return QUESTION_ORDER.flatMap((question, n) => {
+    return askedIn(results.questions).flatMap((question, n) => {
       const label = message.answers[question];
       const graderSaid = answers[n];
       return label === undefined || graderSaid === undefined
@@ -163,16 +191,20 @@ function agreementOn(
 }
 
 function verdict(question: Question, groups: Group[]): string {
-  const shares = groups
-    .filter((group) => group.question === question)
-    .map(({ agreement }) => agreement.accuracy?.share);
-  const result = shares.some(
-    (share) => share !== undefined && share < GOOD_ENOUGH,
-  )
+  const own = groups.filter((group) => group.question === question);
+  const isBelow = own.some(
+    ({ agreement: { accuracy } }) => accuracy && accuracy.share < GOOD_ENOUGH,
+  );
+  // It also has to pass if every message without a grading had gone wrong.
+  const isGood = own.every(
+    ({ agreement: { accuracy, agreed, labels }, ungraded }) =>
+      accuracy && agreed / (labels + ungraded) >= GOOD_ENOUGH,
+  );
+  const result = isBelow
     ? `below ${GOOD_ENOUGH * 100}%, drop or replace it`
-    : shares.includes(undefined)
-      ? "can't tell"
-      : "good enough";
+    : isGood
+      ? "good enough"
+      : "can't tell";
   return `**${NAMES[question]}: ${result}.**`;
 }
 
@@ -204,9 +236,11 @@ function studyTable(round: TestedRound, studyGraders: StudyGrader[]): string {
       const question = judgement.question as "saysWhat" | "explainsWhy";
       return { ...judgement, graderSaid: score[question] > MIDDLE_SCORE };
     });
+  const asked = askedIn(round.results.questions);
   const row = (name: string, judged: Judgement[]) => {
     const cells = (["saysWhat", "explainsWhy"] as const).flatMap((question) =>
       [true, false].map((label) => {
+        if (!asked.includes(question)) return "dropped";
         const { agreed, labels, accuracy } = agreementOn(
           judged,
           question,
@@ -233,15 +267,16 @@ function costSection({ results, messages }: TestedRound): string {
   const diffs = new Map(messages.map(({ id, diff }) => [id, diff]));
   const isShort = ({ message }: { message: string }) =>
     (diffs.get(message)?.length ?? 0) <= SHORT_DIFF;
-  const all = costPerGrading(results.gradings, results.unreadable);
+  if (results.gradings.length === 0) return "No gradings, so no cost.";
+  const all = costPerGrading(results.gradings, results.failed);
   const short = costPerGrading(
     results.gradings.filter(isShort),
-    results.unreadable.filter(isShort),
+    results.failed.filter(isShort),
   );
   const lines = [
     `- Per grading: ${all.toFixed(2)} Neurons${tokensPerGrading(results.gradings)}`,
   ];
-  if (Number.isFinite(short)) {
+  if (results.gradings.some(isShort)) {
     const total = EXPERIMENT_ANSWERS * (short + NEURONS_PER_MESSAGE);
     lines.push(
       `- Per grading of a code change of up to ${SHORT_DIFF.toLocaleString("en")} characters: ${short.toFixed(2)} Neurons`,
@@ -251,12 +286,12 @@ function costSection({ results, messages }: TestedRound): string {
   return lines.join("\n");
 }
 
-/** Counts unreadable replies too, because they have to be paid for as well. */
+/** Counts failed tries too, because unreadable replies use quota as well. */
 function costPerGrading(
   gradings: Grading[],
-  unreadable: { neurons: number }[],
+  failed: { neurons: number }[],
 ): number {
-  const total = [...gradings, ...unreadable].reduce(
+  const total = [...gradings, ...failed].reduce(
     (sum, call) => sum + call.neurons,
     0,
   );

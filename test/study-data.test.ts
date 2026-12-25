@@ -111,12 +111,19 @@ test("a change that keeps a result on an object is never said to cache by mistak
   // the line rules out every other claim.
   const others =
     "test readme log option retry version windows rename translate benchmark config thread";
+  const stores = [
+    "self.result = result = work()",
+    "this.results[key] = work()",
+    "this.result ??= work()",
+    "self.result: int = work()",
+  ];
   const { set } = await run(
-    study([{ diff: `+    self.result = result = work()  # ${others}` }]),
+    study(stores.map((line) => ({ diff: `+    ${line}  # ${others}` }))),
   );
 
   const planted = set.messages.filter(
-    (message) => message.commit === hash(0) && message.planted,
+    (message) =>
+      message.planted && stores.some((_, n) => message.commit === hash(n)),
   );
   expect(planted).toEqual([]);
 });
@@ -221,7 +228,8 @@ test("a link in the folder can't lead the data into a repository", async () => {
 });
 
 test("this repository holds none of the study's files", () => {
-  const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], {
+  // Ignored files count too: `git add --force` would let them through.
+  const files = execFileSync("git", ["ls-files", "-co", "-x", "node_modules"], {
     encoding: "utf8",
   }).split("\n");
   const names = /(^|\/)(human_ratings|commits)\.csv$|(^|\/)labelled\.json$/;

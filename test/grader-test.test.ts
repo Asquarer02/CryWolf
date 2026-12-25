@@ -20,6 +20,7 @@ import {
 const ALL_YES = "1. Yes\n2. Yes\n3. Yes";
 const ROUND = {
   grader: "grader-a",
+  guessedNeurons: 8,
   change: "First wording.",
   questions: {
     saysWhat: "What?",
@@ -249,7 +250,7 @@ test("an unreadable reply is asked again, then left out and reported", async () 
   expect(finished).toBe(true);
   expect(received).toHaveLength(2 + 2 + 3);
   expect((await saved("final-1.json")).gradings).toHaveLength(2);
-  expect(note).toContain("1 message got no readable grading in 3 tries");
+  expect(note).toContain("1 message got no usable grading in 3 tries");
   // Two gradings cost five calls' worth.
   expect(note).toContain("25.00 Neurons");
   // A reply can quote the study's data, which must not be published.
@@ -282,16 +283,119 @@ test("changing the wording of a round that has started is refused", async () => 
   expect(note).toContain("First wording.");
 });
 
-test("changed study data is refused, even with the same ids", async () => {
-  const set = studySet(group(3, "ai", { saysWhat: true }));
+test("a run can't resume with other texts, but a finished one can still be rebuilt", async () => {
+  const set = studySet(group(30, "ai", { saysWhat: true }));
   const { run, studyData } = await setUp({ set });
   await run();
+  await run({ use: "final", maxNeurons: 50 });
 
-  const [first] = set.messages;
-  if (first) first.message = "something else";
+  for (const message of set.messages) message.message += " changed";
   await writeFile(join(studyData, "labelled.json"), JSON.stringify(set));
 
-  await expect(run()).rejects.toThrow("other settings or other study data");
+  await expect(run({ use: "final" })).rejects.toThrow(
+    "final-1.json was made with other settings or other study data",
+  );
+  expect((await run()).finished).toBe(true);
+
+  for (const message of set.messages) message.answers = { saysWhat: false };
+  await writeFile(join(studyData, "labelled.json"), JSON.stringify(set));
+  await expect(run({ use: undefined })).rejects.toThrow("other study data");
+});
+
+const TOO_LONG: Reply = {
+  status: 400,
+  body: { error: { message: "too long" } },
+};
+
+test("a message the provider always refuses can't block the run", async () => {
+  const { run, saved } = await setUp({
+    set: studySet(group(30, "ai", { saysWhat: true })),
+    reply: (_, received) =>
+      promptOf(received).includes("text ai 1.") ? TOO_LONG : undefined,
+  });
+  await run();
+
+  const { finished, note } = await run({ use: "final" });
+
+  expect(finished).toBe(true);
+  expect((await saved("final-1.json")).gradings).toHaveLength(29);
+  expect(note).toContain("1 message got no usable grading in 3 tries");
+});
+
+test("a provider that refuses everything uses up no message's tries", async () => {
+  let isBroken = true;
+  const { run, saved } = await setUp({
+    set: studySet(group(30, "ai", { saysWhat: true })),
+    reply: (call) => (isBroken && call > 2 ? TOO_LONG : undefined),
+  });
+  await run();
+
+  for (let start = 1; start <= 3; start += 1) {
+    const { finished, output } = await run({ use: "final" });
+    expect(finished).toBe(false);
+    expect(output).toContain("too long");
+  }
+  isBroken = false;
+  expect((await run({ use: "final" })).finished).toBe(true);
+  expect((await saved("final-1.json")).gradings).toHaveLength(30);
+});
+
+test("messages without a grading can stop a question from passing", async () => {
+  const { run } = await setUp({
+    set: studySet([
+      ...group(30, "developer", { saysWhat: true }),
+      ...group(30, "developer", { saysWhat: false }, "bad"),
+      ...group(30, "ai", { saysWhat: true }),
+      ...group(30, "ai", { saysWhat: false }, "bad"),
+    ]),
+    reply: (_, received) => {
+      const prompt = promptOf(received);
+      // Four of these 30 never get a readable reply.
+      if (/text ai [0123]\./.test(prompt)) return answer("Hmm");
+      return prompt.includes("bad")
+        ? answer("1. No\n2. Yes\n3. Yes")
+        : undefined;
+    },
+  });
+  await run();
+
+  const { note } = await run({ use: "final" });
+
+  expect(note).toContain(
+    "| Says what changed | AI | yes | 26 of 26 | 100.0% |",
+  );
+  expect(note).toContain("**Says what changed: can't tell.**");
+});
+
+test("a round can drop a question", async () => {
+  const { run, received } = await setUp({
+    reply: () => answer("1. Yes\n2. Yes"),
+  });
+  const { explainsWhy: _, ...questions } = ROUND.questions;
+
+  await run({ rounds: [{ ...ROUND, questions }] });
+  const { note } = await run({
+    rounds: [{ ...ROUND, questions }],
+    use: "final",
+  });
+
+  expect(promptOf(received[0] as Received)).toContain("1. What?\n2. True?\n");
+  expect(note).toContain("- Explains why: dropped");
+  expect(note).not.toContain("**Explains why");
+});
+
+test("the note is still written when the study's graders can't be read", async () => {
+  const { run } = await setUp({ website: () => undefined });
+  await run();
+
+  const { finished, output, note } = await run({ use: "final" });
+
+  expect(finished).toBe(true);
+  expect(output).toContain(
+    "Couldn't download gpt-4-0613_Zero-shot+unified.csv (HTTP 404)",
+  );
+  expect(note).toContain("Not compared");
+  expect(note).toContain("| Says what changed | AI | yes | 3 of 3 |");
 });
 
 test("yes and no, and both writers, are counted apart and all need 90%", async () => {
