@@ -1,0 +1,28 @@
+name: Commit message prompt
+
+# Real use of CryWolf on the prompt behind `npm run commit-message`. It makes
+# model calls only when that prompt changes, or when main has no saved answers.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: commit-message-prompt-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  crywolf:
+    name: CryWolf on our own prompt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          api_key: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
