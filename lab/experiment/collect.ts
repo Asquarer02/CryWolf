@@ -216,7 +216,11 @@ export async function collectAnswers(
       () =>
         gradeAnswer(
           grader,
-          { input: diff, answer, questions: settings.questions },
+          {
+            input: diff,
+            answer,
+            questions: settings.questions.map(({ text }) => text),
+          },
           // One try, so that the cost of every reply is saved.
           { maxTokens: settings.graderMaxTokens ?? MAX_TOKENS, tries: 1 },
         ),

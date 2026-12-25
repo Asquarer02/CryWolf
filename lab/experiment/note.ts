@@ -11,7 +11,12 @@ import {
   SMALLER_CHECK,
 } from "./analysis.ts";
 import { findProblems } from "./rehearsal.ts";
-import { type SavedRun, type TestedRound, TRIES } from "./saved.ts";
+import {
+  describeQuestion,
+  type SavedRun,
+  type TestedRound,
+  TRIES,
+} from "./saved.ts";
 import type { Kind, PromptVersion } from "./versions.ts";
 
 const limits = ({ settings }: SavedRun) => `### Limits
@@ -20,7 +25,7 @@ const limits = ({ settings }: SavedRun) => `### Limits
 - The code changes are public, so the models may have seen them in training.
 - The grader makes mistakes too. [The grader test](../grader-test/README.md) measures how many.
 - The breaks were written by us, and had to show in a small rehearsal. Real ones may be harder to see.
-- The code only checks that a message names something from the change, not that it says anything useful about it. A question to the grader about that missed the grader test's bar.
+- The code only checks that a message names something from the change, not that it says anything useful about it. A question to the grader about that missed the grader test's bar of 90%, but the check wouldn't reach it either: on the study's 100 wording commits, it accepts 77 of 93 messages that people found clear, and 6 of 17 that they found vague. It fits here because every prompt meant to work asks for a name.
 - A message isn't asked to explain why the change was made, because a code change seldom shows it.
 - The rates over many draws reuse the same few runs, so they can easily be some points off. They are estimates for this prompt and these cases, not general facts.`;
 
@@ -161,7 +166,15 @@ function describeRun({ settings, outcomes }: SavedRun): string {
       : []),
     `- Started on ${settings.startedAt.slice(0, 10)} from commit \`${settings.commit}\``,
     `- Checked by code: ${settings.nameCheck}`,
-    ...settings.questions.map((question) => `- Asked: "${question}"`),
+    ...settings.questions.map(
+      ({ text, isCounted }) =>
+        `- Asked${isCounted ? "" : ", but not counted"}: "${text}"`,
+    ),
+    ...(settings.questions.every(({ isCounted }) => isCounted)
+      ? []
+      : [
+          "- The grader is asked the same questions together as in the grader test, because its accuracy was only measured that way. Only the counted ones decide whether a message passes.",
+        ]),
   ].join("\n");
 }
 
@@ -256,7 +269,12 @@ ${compared
 /** The share of yes for the code check and each question, which shows what a break broke. */
 function questionTable(saved: SavedRun): string {
   const { versions, questions } = saved.settings;
-  const header = ["Version", "Passed", "Names something", ...questions];
+  const header = [
+    "Version",
+    "Passed",
+    "Names something",
+    ...questions.map(describeQuestion),
+  ];
   return `| ${header.join(" | ")} |
 |${" --- |".repeat(header.length)}
 ${versions

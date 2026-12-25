@@ -584,14 +584,15 @@ test("only a finished final test settles the grader, and only for questions that
   expect(await settled()).toEqual({
     grader: "grader-a",
     model: "grader-a",
-    questions: { saysWhat: "What?" },
+    questions: ROUND.questions,
+    usable: ["saysWhat"],
   });
   // A question that missed the bar is only used if the owner accepted that.
   const accepted = "The owner's reason.";
   const round = { ...ROUND, accepted };
   expect(
     await readSettledGrader({ rounds: [round], studyData, outDir }),
-  ).toMatchObject({ accepted, questions: ROUND.questions });
+  ).toMatchObject({ accepted, usable: Object.keys(ROUND.questions) });
 
   // Stands in for a change to the grader's own instructions.
   const file = join(studyData, "labelled.json");

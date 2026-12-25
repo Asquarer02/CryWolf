@@ -31,6 +31,7 @@ import {
 import {
   askedIn,
   QUESTION_ORDER,
+  type Question,
   type Questions,
   type Round,
 } from "./rounds.ts";
@@ -111,8 +112,13 @@ export interface SettledGrader {
   maxTokens?: number | undefined;
   /** The name it returned, which a later run has to match. */
   model: string | null;
-  /** Only those that passed, unless the owner accepted the round as it is. */
+  /**
+   * All that were asked. Ask them together again: its accuracy was only
+   * measured that way.
+   */
   questions: Questions;
+  /** Those that passed, or all of them if the owner accepted the round as it is. */
+  usable: Question[];
   accepted?: string | undefined;
 }
 
@@ -149,16 +155,14 @@ export async function readSettledGrader({
     throw new Error("More than one model answered in the grader's final test.");
   }
   const accepted = rounds.at(-1)?.accepted;
-  const usable = accepted ? askedIn(questions) : goodQuestions(final);
   return {
     grader,
     ...(accepted && { accepted }),
     ...(extraBody && { extraBody }),
     ...(maxTokens && { maxTokens }),
     model,
-    questions: Object.fromEntries(
-      usable.map((question) => [question, questions[question]]),
-    ),
+    questions,
+    usable: accepted ? askedIn(questions) : goodQuestions(final),
   };
 }
 

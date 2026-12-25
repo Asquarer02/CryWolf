@@ -4,7 +4,7 @@ import { quote } from "../note-parts.ts";
 import { inFixedOrder } from "../study-data/fixed-order.ts";
 import type { Commit } from "../study-data/label.ts";
 import { refuseInsideRepository } from "../study-data/prepare.ts";
-import { isPass, SavedMessages, type TestedRound } from "./saved.ts";
+import { describeQuestion, SavedMessages, type TestedRound } from "./saved.ts";
 
 /**
  * Writes about 20 answers of the latest run for a person to read: for each
@@ -42,7 +42,8 @@ export function writeReading(
   const chosen = versions.flatMap(({ id, name }) =>
     [true, false].flatMap((passed) => {
       const found = graded.find(
-        (each) => each.place.version === id && isPass(each.graded) === passed,
+        (each) =>
+          each.place.version === id && latest.isPass(each.graded) === passed,
       );
       return found ? { ...found, name } : [];
     }),
@@ -64,7 +65,7 @@ ${quote(messages.get(place))}
 The code check and the grader said:
 
 - ${nameCheck} **${namesTheChange ? "Yes" : "No"}**
-${questions.map((question, q) => `- ${question} **${answers[q] ? "Yes" : "No"}**`).join("\n")}`,
+${questions.map((question, q) => `- ${describeQuestion(question)} **${answers[q] ? "Yes" : "No"}**`).join("\n")}`,
   );
   const file = join(studyData, "answers-to-read.md");
   writeFileSync(

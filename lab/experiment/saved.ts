@@ -20,7 +20,8 @@ export interface Settings {
   graderMaxTokens?: number;
   /** Set when the grader missed its bar and the project's owner accepted that. */
   graderAccepted?: string;
-  questions: string[];
+  /** All that were asked in the grader test, because it was only tested that way. */
+  questions: { text: string; isCounted: boolean }[];
   /** What the code checks in each message, besides the grader. */
   nameCheck: string;
   versions: PromptVersion[];
@@ -94,8 +95,12 @@ export interface TestedRound {
   main: SavedRun | undefined;
 }
 
-export function isPass({ answers, namesTheChange }: Graded): boolean {
-  return namesTheChange && answers.every(Boolean);
+/** A question as the note shows it. */
+export function describeQuestion({
+  text,
+  isCounted,
+}: Settings["questions"][number]): string {
+  return isCounted ? text : `${text} (not counted)`;
 }
 
 /**
@@ -146,6 +151,15 @@ export class SavedRun {
 
   answer(place: Place): Answer {
     return this.#answers.get(keyOf(place)) ?? place;
+  }
+
+  isPass({ answers, namesTheChange }: Graded): boolean {
+    return (
+      namesTheChange &&
+      this.settings.questions.every(
+        ({ isCounted }, q) => !isCounted || answers[q],
+      )
+    );
   }
 
   triesUsed(place: Place, step: Step): number {
