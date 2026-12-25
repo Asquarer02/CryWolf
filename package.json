@@ -1,7 +1,8 @@
 {
   "name": "crywolf",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Know when your prompt really got worse.",
   "type": "module",
   "bin": {
@@ -16,6 +17,7 @@
     "format": "biome check --write",
     "typecheck": "tsc",
     "build": "esbuild index=src/main.ts history=src/history-main.ts cli=src/cli.ts --bundle --tsconfig=tsconfig.json --platform=node --target=node24 --outdir=dist --out-extension:.js=.cjs",
+    "commit-message": "node lab/commit-message/main.ts",
     "study-data": "node lab/study-data/main.ts",
     "provider-test": "node lab/provider-test/main.ts",
     "noise-test": "node lab/noise-test/main.ts",

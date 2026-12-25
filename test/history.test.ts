@@ -545,7 +545,7 @@ test("the workflow in the docs starts after the main one and names a real action
   // Otherwise GitHub drops all but the newest waiting run, and its score.
   expect(workflow.concurrency.queue).toBe("max");
   const [step] = workflow.jobs.history.steps;
-  expect(step.uses).toBe("Asquarer02/CryWolf/history@main");
+  expect(step.uses).toBe("Asquarer02/CryWolf/history@v0.1");
   const action = parse(await readFile("history/action.yml", "utf8"));
   await access(join("history", action.runs.main));
 });

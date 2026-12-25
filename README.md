@@ -12,7 +12,7 @@ CryWolf is a GitHub Action for people who keep their LLM prompts in a repo. When
 ![One unchanged prompt, tested ten times, scores between 10% and 60%. Nothing changed, so the difference is luck.](docs/images/crywolf-readme.gif)
 
 > [!NOTE]
-> CryWolf is at an early stage and has no release yet. See [how well it works so far](#how-well-does-it-work) and [what it can't do yet](#what-it-cant-do-yet).
+> CryWolf v0.1 is the first release, and still early. See [how well it works so far](#how-well-does-it-work) and [what it can't do yet](#what-it-cant-do-yet).
 
 ## Why the name?
 
@@ -145,7 +145,7 @@ jobs:
   crywolf:
     runs-on: ubuntu-latest
     steps:
-      - uses: Asquarer02/CryWolf@main
+      - uses: Asquarer02/CryWolf@v0.1
         with:
           api_key: ${{ secrets.MODEL_API_KEY }}
 ```
@@ -237,13 +237,15 @@ CryWolf itself has no server or account. You pay only your model provider, and G
 
 ## Optional extras
 
+These are previews. They come with the code and pass our tests, but v0.1 doesn't support them yet, so they may change.
+
 - **A weekly check of the model.** Providers sometimes change a model without saying so. A second workflow runs all your cases on the unchanged prompt and fails if the answers have shifted more than chance explains. [Set it up](docs/configuration.md#checking-the-model-every-week).
 - **A page of scores over time.** It shows how your scores on `main` moved, when a model got a new name, and which cases keep flipping. It makes no model calls and needs no server. [Set it up](docs/history.md).
 - **A report on your grader.** Label some answers yourself, and it shows how often the grader agrees with you. [Set it up](docs/configuration.md#can-you-trust-the-grader).
 - **Verdicts for Promptfoo.** If you already test with Promptfoo, you can keep your tests. Save its results for the old and the new prompt, and compare them without any model calls. This needs Node 24. [How to make the two files](docs/configuration.md#if-you-use-promptfoo).
 
   ```sh
-  npx github:Asquarer02/CryWolf promptfoo old.json new.json
+  npx github:Asquarer02/CryWolf#v0.1 promptfoo old.json new.json
   ```
 
 ## Security
@@ -262,11 +264,15 @@ CryWolf itself has no server or account. You pay only your model provider, and G
 - **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then answers from two versions of the model are compared. The weekly check uses every case.
 - **It can't check pull requests from forks.** They are skipped, as explained above.
 
-There is no release, so `@main` can change under you. For a fixed version, use a full commit hash instead of `main`.
+`@v0.1` will stay as it is. Later versions may change the config or the comment, so read the release notes before you move to one.
 
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the tests, the build and the experiments. CryWolf is written in TypeScript.
+
+## Licence
+
+CryWolf is free to use under the [MIT licence](LICENSE).
 
 ## Credits
 

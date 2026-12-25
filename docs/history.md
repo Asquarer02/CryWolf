@@ -28,7 +28,7 @@ jobs:
     if: github.event.workflow_run.event != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: Asquarer02/CryWolf/history@main
+      - uses: Asquarer02/CryWolf/history@v0.1
 ```
 
 If a `base_url` in your config uses a variable such as `${CLOUDFLARE_ACCOUNT_ID}`, set it under `env` here too. Without it, the run fails for all your prompts and names the missing variable. No API key is needed.
