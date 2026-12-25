@@ -226,7 +226,7 @@ Two more are previews. They pass our tests, but aren't supported yet and may cha
 ## What it can't do yet
 
 - **It has been tested on only one kind of prompt.** We don't know yet how often it is right for others. [What we know so far](#how-well-does-it-work).
-- **The weekly check hasn't run for real.** Its tests use a stand-in for GitHub and the model.
+- **The weekly check hasn't caught a real model change yet.** It has run once with a real model, started by hand, and found no sign of a change. Alerts and the schedule have only been tested with stand-ins.
 - **A pull request check only notices large changes in the model.** Rerunning five cases can miss a smaller one, and then answers from two versions of the model are compared. The weekly check uses every case.
 - **It can't check pull requests from forks.** They are skipped, as explained above.
 
