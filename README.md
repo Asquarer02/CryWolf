@@ -146,7 +146,7 @@ The two rules differ in smaller checks. We drew many checks of 50 code changes f
 
 So a fail from CryWolf is more trustworthy, but it misses more small breaks.
 
-**Don't read these as general rates.** They cover one prompt, one writing model and one grader, and the table reuses the same few runs. The grader makes mistakes too. In [a separate test](lab/grader-test/README.md), it missed our 90% bar for spotting vague messages written by developers. A person who read 20 of its answers here found four of the passes too lenient, so the pass rates may be too high. [The main experiment](lab/experiment/README.md) has every number.
+**Don't read these as general rates.** They cover one prompt, one writing model and one grader, and the table reuses the same few runs. The grader makes mistakes too. In [a separate test](lab/grader-test/README.md), it missed our 90% bar for spotting vague messages written by developers. The project's owner also read 20 of its answers here, 10 passes and 10 fails, and found four of the passes too lenient. So the pass rates may be too high, but the 20 weren't picked at random, so they don't give an error rate. [The main experiment](lab/experiment/README.md) has every number.
 
 ## How many cases, and what does it cost?
 
@@ -180,6 +180,7 @@ CryWolf itself is free, with no server or account. You pay your model provider, 
 
 - **It has been tested on only one kind of prompt.** We don't know yet how often it is right for others.
 - **It can't check pull requests from forks.** They are skipped, because GitHub doesn't share secrets with them.
+- **A pull request check only notices large changes in the model.** It reruns five old cases to see if saved answers still hold. If it misses a change, it compares answers from two versions of the model, and the verdict can be wrong. [How often that works](docs/statistics.md#do-saved-answers-still-hold).
 - **The weekly check hasn't caught a real model change yet.** Its alerts and schedule have only been tested with stand-ins.
 
 ## Contributing
