@@ -32,7 +32,7 @@ const LONGEST_DIFF = 1500;
 /** The rehearsal keeps away from the main run's commits, so the prompts can't be tuned to them. */
 const COMMITS_FOR: Record<Stage, Use> = { rehearsal: "wording", main: "final" };
 /** From the noise test and the grader test, until there is a measured one. */
-const GUESSED_NEURONS = 6.3;
+const GUESSED_NEURONS = 6.18;
 
 export interface ExperimentOptions extends CollectOptions {
   /** Which stage to run, or "read" to write answers for a person to read. Without it, only the note is rebuilt. */

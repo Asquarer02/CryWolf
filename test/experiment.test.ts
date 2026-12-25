@@ -330,7 +330,7 @@ test("one start stops at the Neurons it may use, and says what is left", async (
   const first = await run("rehearsal", { maxNeurons: 45 });
 
   expect(first.finished).toBe(false);
-  expect(first.output).toContain("40 of 40 answers left, about 252 Neurons");
+  expect(first.output).toContain("40 of 40 answers left, about 247 Neurons");
   expect(first.output).toContain(
     "limit of 45 Neurons for the whole experiment",
   );
