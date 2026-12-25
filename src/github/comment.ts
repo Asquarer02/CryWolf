@@ -57,7 +57,8 @@ export function renderComment(outcomes: Outcome[], commit: string): string {
   return [...sections, footer].join("\n\n");
 }
 
-function renderFooter(commit: string): string {
+/** Ends every comment and report. */
+export function renderFooter(commit: string): string {
   return `<p><sub>Checked at ${commit}</sub></p>`;
 }
 

@@ -12,8 +12,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import type { LabelledSet } from "../lab/study-data/label";
-import { prepareStudyData } from "../lab/study-data/prepare";
+import type { LabelledSet } from "../lab/study-data/label.ts";
+import { prepareStudyData } from "../lab/study-data/prepare.ts";
 
 // Everything here is made up. The study's own data must never be committed.
 

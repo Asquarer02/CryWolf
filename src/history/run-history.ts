@@ -1,12 +1,12 @@
-import { type Action, configFiles } from "./action.ts";
-import { ConfigError } from "./core/config.ts";
-import { addScore, NO_HISTORY, parseHistory } from "./core/history.ts";
-import { cachedAnswers } from "./github/answer-cache.ts";
-import { readSetup } from "./github/changed-prompts.ts";
-import { openHistoryBranch } from "./github/history-branch.ts";
-import { type Context, openRepo } from "./github/pull-request.ts";
-import { renderHistoryPage } from "./history-page.ts";
-import { oneLine } from "./untrusted-text.ts";
+import { type Action, configFiles } from "../action/runner.ts";
+import { ConfigError } from "../core/config.ts";
+import { addScore, NO_HISTORY, parseHistory } from "../core/history.ts";
+import { cachedAnswers } from "../github/answer-cache.ts";
+import { readSetup } from "../github/changed-prompts.ts";
+import { openHistoryBranch } from "../github/history-branch.ts";
+import { type Context, openRepo } from "../github/pull-request.ts";
+import { oneLine } from "../untrusted-text.ts";
+import { renderHistoryPage } from "./page.ts";
 
 const BRANCH = "crywolf-history";
 const DATA = "history.json";

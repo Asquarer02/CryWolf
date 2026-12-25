@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fence, hills, mark, sheep } from "../site/src/theme/art.ts";
+import { fence, hills, mark, sheep } from "../../site/src/theme/art.ts";
 import {
   type Change,
   changeBetween,
@@ -10,8 +10,8 @@ import {
   type PromptHistory,
   passRate,
   type Score,
-} from "./core/history.ts";
-import { withoutControls } from "./untrusted-text.ts";
+} from "../core/history.ts";
+import { withoutControls } from "../untrusted-text.ts";
 
 /** More than this doesn't fit in the chart. The table has every score. */
 const MOST_DRAWN = 40;

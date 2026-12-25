@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-import { USAGE as GRADER_USAGE, reportOnGrader } from "./grader-report.ts";
+import {
+  USAGE as GRADER_USAGE,
+  reportOnGrader,
+} from "./commands/grader-report.ts";
 import {
   judgePromptfoo,
   USAGE as PROMPTFOO_USAGE,
-} from "./promptfoo-verdict.ts";
+} from "./commands/promptfoo-verdict.ts";
 
 const [command, ...args] = process.argv.slice(2);
 

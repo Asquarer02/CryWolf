@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { Cache } from "../src/github/answer-cache";
+import type { Cache } from "../src/github/answer-cache.ts";
 
 /**
  * A stand-in for GitHub's cache, with its access rules: a run sees what was

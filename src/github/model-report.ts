@@ -14,6 +14,7 @@ import {
   LONGEST_COMMENT,
   renderChangedCases,
   renderFailedCalls,
+  renderFooter,
 } from "./comment.ts";
 
 /** What became of the saved answers after the model changed. */
@@ -57,7 +58,7 @@ export function renderModelReport(
   outcomes: ModelOutcome[],
   commit: string,
 ): string {
-  const footer = `<p><sub>Checked at ${commit}</sub></p>`;
+  const footer = renderFooter(commit);
   const space = (LONGEST_COMMENT - footer.length) / outcomes.length;
   return [
     ...outcomes.map((outcome) => renderOutcome(outcome, space)),

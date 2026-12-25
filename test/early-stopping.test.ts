@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
-import { simulateAnswers } from "../lab/detectable-drop/unchanged-prompt";
-import { printEarlyStopping } from "../lab/early-stopping/early-stopping";
-import { replayWithEarlyStopping } from "../lab/early-stopping/replay";
-import { seededRandom } from "../lab/seeded-random";
-import type { CaseResults } from "../src/core/verdict";
+import { simulateAnswers } from "../lab/detectable-drop/unchanged-prompt.ts";
+import { printEarlyStopping } from "../lab/early-stopping/early-stopping.ts";
+import { replayWithEarlyStopping } from "../lab/early-stopping/replay.ts";
+import { seededRandom } from "../lab/seeded-random.ts";
+import type { CaseResults } from "../src/core/verdict.ts";
 
 const settings = { runs: 3, biggestOkDrop: 10 };
 

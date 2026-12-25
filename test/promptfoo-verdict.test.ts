@@ -2,7 +2,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { judgePromptfoo } from "../src/promptfoo-verdict.ts";
+import { judgePromptfoo } from "../src/commands/promptfoo-verdict.ts";
 
 /** Runs the command and returns what it printed. */
 async function judge(...args: string[]) {

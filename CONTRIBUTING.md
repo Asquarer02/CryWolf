@@ -12,17 +12,33 @@ You need Node 24. Run `npm ci` once, then:
 
 GitHub runs the action straight from `dist/`, so run `npm run build` and commit the result whenever you change `src/`, `build.ts`, the version or a dependency. CI fails if `dist/` is out of date. The build also collects the licences of the packages it contains in `dist/licenses.txt`.
 
+## Where things are
+
+| Folder          | What it holds                                                                    |
+| --------------- | -------------------------------------------------------------------------------- |
+| `src/action/`   | The action: the check on a pull request, saving answers, and the weekly check    |
+| `src/core/`     | Asking models, judging answers and deciding the verdict. Knows nothing of GitHub |
+| `src/github/`   | Reading prompts, keeping saved answers, and writing the comment and the report   |
+| `src/history/`  | The page of scores over time                                                     |
+| `src/commands/` | The commands that people run themselves                                          |
+| `dist/`         | The build of `src/` that GitHub runs. Never edit it by hand                      |
+| `history/`      | The second action's `action.yml`                                                 |
+| `test/`         | The tests of `src/` and `lab/`                                                   |
+| `lab/`          | Our experiments, with their code, raw results and notes                          |
+| `prompts/`      | The prompt behind `npm run commit-message`, and its cases                        |
+| `site/`         | The website                                                                      |
+
 Tests run the whole action through `runAction` and replace only the outside world: the GitHub runner, GitHub's API and cache, and the model provider. See `test/action.test.ts`. Lab commands are tested the same way, through the function behind the command and with a stand-in provider.
 
 [docs/configuration.md](docs/configuration.md) describes the config, the cases and the workflow. Update it when you change them. Also check the [README](README.md), whose picture of a comment comes from a real pull request in a private demo repo and whose list of missing features shrinks as they are built.
 
-`src/core/` knows nothing about GitHub, so the lab can use it too. `src/github/` reads the old and new prompts, keeps saved answers and writes the comment and the weekly report, and `src/action.ts` joins the two.
+The lab uses `src/core/` too, so keep GitHub out of it. `src/action/run-action.ts` picks what to do from the event that started the workflow.
 
 Saved answers are reused by a key made from the prompt, cases and settings. If you change how CryWolf asks a model, judges an answer or stores it, raise `FORMAT` in `src/core/saved-answers.ts`, or old answers will be reused, and the weekly check will blame the model.
 
-The [score history](docs/history.md) is an action of its own, in `history/action.yml`. `src/history-main.ts` starts it, and `src/history.ts` finds the answers that the main action saved and keeps its scores on a branch. `src/history-page.ts` draws the page with the website's look: the drawings are bundled, and the colours and fonts are read from `site/src/theme` when it runs. If you change what `history.json` holds, make sure older files can still be read. See `test/history.test.ts`.
+The [score history](docs/history.md) is an action of its own, in `history/action.yml`. `src/history-main.ts` starts it, and `src/history/run-history.ts` finds the answers that the main action saved and keeps its scores on a branch. `src/history/page.ts` draws the page with the website's look: the drawings are bundled, and the colours and fonts are read from `site/src/theme` when it runs. If you change what `history.json` holds, make sure older files can still be read. See `test/history.test.ts`.
 
-`src/cli.ts` holds the commands that people run themselves, such as `node src/cli.ts grader-report`. They are built into `dist/cli.cjs`. The `promptfoo` command reads files that another tool writes, so `test/promptfoo/` holds two real ones. If you add support for a newer version, check it against files that version made. How often the grader agrees with people is worked out in `src/core/agreement.ts`, so the lab can count the same way.
+`src/cli.ts` starts the commands in `src/commands/`, such as `node src/cli.ts grader-report`. They are built into `dist/cli.cjs`. The `promptfoo` command reads files that another tool writes, so `test/promptfoo/` holds two real ones. If you add support for a newer version, check it against files that version made. How often the grader agrees with people is worked out in `src/core/agreement.ts`, so the lab can count the same way.
 
 The verdict statistics are also tested directly, because checking the false alarm rate takes thousands of comparisons. [docs/statistics.md](docs/statistics.md) explains the method.
 

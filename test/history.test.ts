@@ -3,12 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { parse } from "yaml";
-import { type Runner, runAction } from "../src/action";
-import type { Context } from "../src/github/pull-request";
-import { runHistory } from "../src/history";
-import { standInCache } from "./stand-in-cache";
-import { type Files, standInGitHub } from "./stand-in-github";
-import { answer, type Received, standInProvider } from "./stand-in-provider";
+import { runAction } from "../src/action/run-action.ts";
+import type { Runner } from "../src/action/runner.ts";
+import type { Context } from "../src/github/pull-request.ts";
+import { runHistory } from "../src/history/run-history.ts";
+import { standInCache } from "./stand-in-cache.ts";
+import { type Files, standInGitHub } from "./stand-in-github.ts";
+import { answer, type Received, standInProvider } from "./stand-in-provider.ts";
 
 const PROMPT = "prompts/commit.md";
 

@@ -1,8 +1,22 @@
 import { parseArgs } from "node:util";
-import { changedCases, type Judged, runResults } from "./core/answers.ts";
-import { MOST_MISSING_SHARE } from "./core/comparison.ts";
-import { ConfigError } from "./core/config.ts";
-import { decideVerdict, type RunResult, type Verdict } from "./core/verdict.ts";
+import { changedCases, type Judged, runResults } from "../core/answers.ts";
+import { MOST_MISSING_SHARE } from "../core/comparison.ts";
+import { ConfigError } from "../core/config.ts";
+import {
+  decideVerdict,
+  type RunResult,
+  type Verdict,
+} from "../core/verdict.ts";
+import { oneLine, shorten } from "../untrusted-text.ts";
+import {
+  counted,
+  countPassed,
+  detectableDrop,
+  difference,
+  explain,
+  percent,
+  trustedNumbers,
+} from "../verdict-text.ts";
 import {
   failedGraders,
   judgeRow,
@@ -14,16 +28,6 @@ import {
   whyLost,
 } from "./promptfoo-results.ts";
 import { readText } from "./read-text.ts";
-import { oneLine, shorten } from "./untrusted-text.ts";
-import {
-  counted,
-  countPassed,
-  detectableDrop,
-  difference,
-  explain,
-  percent,
-  trustedNumbers,
-} from "./verdict-text.ts";
 
 export const USAGE =
   "crywolf promptfoo <old results> <new results> [--biggest-ok-drop 10]";
