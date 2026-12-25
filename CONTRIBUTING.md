@@ -79,6 +79,6 @@ The site in `site/` has its own packages, so run `npm ci` there too. Then, in `s
 
 Only the owner decides when a version goes out.
 
-1. Set the new version in `package.json`, `package-lock.json`, and the examples in the README and `docs/` that name one, and run `npm run build`.
+1. Set the new version in `package.json`, `package-lock.json`, and the examples in the README and `docs/` that name one. Move the notes under "Unreleased" in [the changelog](CHANGELOG.md) to that version, and run `npm run build`.
 2. Merge that, then tag the commit with a release that is also published to the GitHub Marketplace. Version 1.0.0 has the tag `v1.0`.
 3. Never move a tag that people may use.

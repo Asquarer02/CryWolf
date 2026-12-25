@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Asquarer02/CryWolf/security/policy
+    about: Please don't open a public issue for these.
+  - name: Read how to set CryWolf up
+    url: https://github.com/Asquarer02/CryWolf/blob/main/docs/configuration.md
+    about: Every setting, check and workflow, with examples.
