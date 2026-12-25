@@ -148,6 +148,11 @@ function describeRun({ settings, outcomes }: SavedRun): string {
           `- Sent with every request to the grader: \`${JSON.stringify(settings.graderExtraBody)}\``,
         ]
       : []),
+    ...(settings.graderMaxTokens
+      ? [
+          `- Room for each of the grader's replies: up to ${settings.graderMaxTokens.toLocaleString("en")} tokens`,
+        ]
+      : []),
     ...(settings.graderAccepted
       ? [
           `- **The grader missed the bar in the grader test.** ${settings.graderAccepted}`,
