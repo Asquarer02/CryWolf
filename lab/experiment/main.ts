@@ -13,16 +13,23 @@ async function main(): Promise<boolean> {
     allowPositionals: true,
     options: {
       folder: { type: "string", default: defaultFolder },
-      // About 1.6 times the estimate. At most $0.44, at $0.011 per 1,000.
-      "max-neurons": { type: "string", default: "40000" },
+      // About 1.6 times the estimate. At most $2.53, at $0.011 per 1,000.
+      "max-neurons": { type: "string", default: "230000" },
+      "calls-at-once": { type: "string", default: "4" },
     },
   });
   const [wanted, ...others] = positionals;
   const command = COMMANDS.find((known) => known === wanted);
   const maxNeurons = Number(values["max-neurons"]);
-  if (command !== wanted || others.length > 0 || !(maxNeurons > 0)) {
+  const callsAtOnce = Number(values["calls-at-once"]);
+  if (
+    command !== wanted ||
+    others.length > 0 ||
+    !(maxNeurons > 0) ||
+    !(Number.isInteger(callsAtOnce) && callsAtOnce > 0)
+  ) {
     throw new Error(
-      `Usage: npm run experiment -- [${COMMANDS.join(" | ")}] [--folder <folder>] [--max-neurons <number>]`,
+      `Usage: npm run experiment -- [${COMMANDS.join(" | ")}] [--folder <folder>] [--max-neurons <number>] [--calls-at-once <number>]`,
     );
   }
   if (command === "power") {
@@ -46,6 +53,7 @@ async function main(): Promise<boolean> {
     studyData: values.folder,
     outDir: "lab/experiment",
     maxNeurons,
+    callsAtOnce,
     resamples: 500,
     log: console.log,
   });

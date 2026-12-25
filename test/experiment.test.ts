@@ -330,7 +330,7 @@ test("one start stops at the Neurons it may use, and says what is left", async (
   const first = await run("rehearsal", { maxNeurons: 45 });
 
   expect(first.finished).toBe(false);
-  expect(first.output).toContain("40 of 40 answers left, about 247 Neurons");
+  expect(first.output).toContain("40 of 40 answers left, about 1,484 Neurons");
   expect(first.output).toContain(
     "limit of 45 Neurons for the whole experiment",
   );
@@ -374,6 +374,34 @@ test("the grader gets the settings it was tested with, and the note shows them",
   expect(await note()).toContain('"enable_thinking":false');
   // Without them, it is another grader.
   await expect(run("main")).rejects.toThrow("other settings");
+});
+
+test("the grader gets as much room to think as in its test", async () => {
+  const { run, received, note } = await setUp();
+  const tested = {
+    grader: GRADER,
+    maxTokens: 2500,
+    model: "grader-name",
+    questions: { saysWhat: "What?", avoidsInventing: "True?" },
+  };
+  await run("rehearsal", { readGrader: async () => tested });
+
+  for (const { body } of received) {
+    expect(body).toMatchObject({
+      max_tokens: body.model === GRADER ? 2500 : 1500,
+    });
+  }
+  expect(await note()).toContain("up to 2,500 tokens");
+  await expect(run("main")).rejects.toThrow("other settings");
+});
+
+test("fewer calls can be made at once, for a provider that refuses more", async () => {
+  // After the first refusal, only the calls already under way still arrive.
+  const { run, calls } = await setUp({ reply: () => QUOTA_USED });
+
+  await run("rehearsal", { callsAtOnce: 1 });
+
+  expect(calls()).toHaveLength(1);
 });
 
 test("the note says when the grader was accepted without passing its test", async () => {

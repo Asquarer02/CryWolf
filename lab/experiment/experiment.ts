@@ -32,7 +32,7 @@ const LONGEST_DIFF = 1500;
 /** The rehearsal keeps away from the main run's commits, so the prompts can't be tuned to them. */
 const COMMITS_FOR: Record<Stage, Use> = { rehearsal: "wording", main: "final" };
 /** From the noise test and the grader test, until there is a measured one. */
-const GUESSED_NEURONS = 6.18;
+const GUESSED_NEURONS = 37.11;
 
 export interface ExperimentOptions extends CollectOptions {
   /** Which stage to run, or "read" to write answers for a person to read. Without it, only the note is rebuilt. */
@@ -130,7 +130,8 @@ async function startRun(
   { readGrader, repo, studyData, outDir, sizes, apiKey }: ExperimentOptions,
 ): Promise<SavedRun> {
   requireKey(apiKey);
-  const { grader, extraBody, accepted, model, questions } = await readGrader();
+  const { grader, extraBody, maxTokens, accepted, model, questions } =
+    await readGrader();
   const asked = ASKED.map((key) => {
     const question = questions[key];
     if (question) return question;
@@ -149,10 +150,11 @@ async function startRun(
       [
         rehearsal.settings.grader,
         rehearsal.settings.graderExtraBody,
+        rehearsal.settings.graderMaxTokens,
         rehearsal.settings.questions,
         rehearsal.settings.asking,
       ],
-      [grader, extraBody, asked, asking],
+      [grader, extraBody, maxTokens, asked, asking],
     );
     if (!isSame) {
       throw new Error(
@@ -190,6 +192,7 @@ async function startRun(
     writer: WRITER,
     grader,
     ...(extraBody && { graderExtraBody: extraBody }),
+    ...(maxTokens && { graderMaxTokens: maxTokens }),
     ...(accepted && { graderAccepted: accepted }),
     questions: asked,
     versions: versionsFor(stage, round),

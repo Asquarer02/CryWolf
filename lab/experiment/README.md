@@ -56,17 +56,18 @@ You need `labelled.json` from [`npm run study-data`](../study-data/README.md), t
 
 | Step                                    | Command                           | Answers | Neurons, about |
 | --------------------------------------- | --------------------------------- | ------- | -------------- |
-| Rehearse                                | `npm run experiment -- rehearsal` | 280     | 1,700          |
-| Run it                                  | `npm run experiment -- main`      | 3,600   | 22,200         |
+| Rehearse                                | `npm run experiment -- rehearsal` | 280     | 10,400         |
+| Run it                                  | `npm run experiment -- main`      | 3,600   | 133,600        |
 | Write about 20 answers for you to read  | `npm run experiment -- read`      | 0       | 0              |
 | Rebuild every number, without any calls | `npm run experiment`              | 0       | 0              |
 
-The estimate uses 0.85 Neurons per message, as in the noise test, and 5.33 per grading of a short code change, as in the grader test. Cloudflare's plan includes 10,000 Neurons a day and charges $0.011 per 1,000 after that, so the whole experiment costs less than $0.30. Each start prints a new estimate from the measured cost.
+The estimate uses 0.85 Neurons per message, as in the noise test, and 36.26 per grading of a short code change, as in round 6 of the grader test. Cloudflare's plan includes 10,000 Neurons a day and charges $0.011 per 1,000 after that, so the whole experiment costs about $1.60. Each start prints a new estimate from the measured cost.
 
-The grader gets the same settings as in the grader test. Gemma's thinking is off, because a grading costs about five times as much with it on. If the grader test ends with another model, check its cost first: Qwen 3.8 27B took about 84 Neurons a grading, or 330,000 in total.
+The grader gets the same settings as in the grader test. The estimate is for Gemma with its thinking on, which costs about seven times as much as with it off. If the grader test ends with another grader, check its cost first.
 
 - **Resuming:** each reply is saved as it arrives. The command stops at the first call that still fails after retries, as it does when a quota is used up. It also stops when writing or grading fails 8 times in a row on at least three different code changes, or if the provider doesn't report what a call cost. Start it again to continue.
-- **Limit:** the experiment stops at 40,000 Neurons in total, or $0.44, counting every earlier start, the rehearsal and all rounds. Change that with `--max-neurons <number>`.
+- **Limit:** the experiment stops at 230,000 Neurons in total, or $2.53, counting every earlier start, the rehearsal and all rounds. Change that with `--max-neurons <number>`.
+- **Too fast:** Cloudflare can refuse several of these gradings at once. If the command keeps stopping for that, add `--calls-at-once 2` (4 by default) and start it again.
 - **One commit:** a run records the commit it started from, and refuses to go on if the code in `src/` or `lab/` or a dependency has changed. Run it in its own copy, made with `git worktree add <folder> <commit>`, so that other work can go on. Committing the results is fine.
 - **One model:** it stops if a model returns another name than before, because the answers could no longer be compared. The names must also match the rehearsal's, and the grader test's.
 - **Failed calls:** if a reply can't be used, or the provider refuses one request, it is tried up to three times. Then it is left out and counted in the note, never as a failed answer. Tries made while the provider failed on everything don't count.

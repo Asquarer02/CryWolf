@@ -37,6 +37,8 @@ export interface CollectOptions {
    * already under way can pass it.
    */
   maxNeurons: number;
+  /** 4 by default. */
+  callsAtOnce?: number | undefined;
   log: (line: string) => void;
 }
 
@@ -69,7 +71,7 @@ export async function collectAnswers(
   messages: SavedMessages,
   diffs: Map<string, string>,
   usedBefore: number,
-  { baseUrl, apiKey, maxNeurons, log }: CollectOptions,
+  { baseUrl, apiKey, maxNeurons, callsAtOnce, log }: CollectOptions,
 ): Promise<void> {
   const { settings } = saved;
   const writer = createModelClient({ baseUrl, apiKey, model: settings.writer });
@@ -215,7 +217,7 @@ export async function collectAnswers(
           grader,
           { input: diff, answer, questions: settings.questions },
           // One try, so that the cost of every reply is saved.
-          { maxTokens: MAX_TOKENS, tries: 1 },
+          { maxTokens: settings.graderMaxTokens ?? MAX_TOKENS, tries: 1 },
         ),
       ({ reply }) => reply,
       ({ answers, reply: { model, tokens } }, cost) =>
@@ -236,8 +238,12 @@ export async function collectAnswers(
       if (isStuckOn(place.case)) postponed.push(place);
       else await complete(place);
     }),
+    callsAtOnce,
   );
-  await runAll(postponed.map((place) => () => complete(place)));
+  await runAll(
+    postponed.map((place) => () => complete(place)),
+    callsAtOnce,
+  );
   settle("writing", !stopped);
   settle("grading", !stopped);
 }

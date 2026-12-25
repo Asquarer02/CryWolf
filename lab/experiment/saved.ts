@@ -16,6 +16,8 @@ export interface Settings {
   grader: string;
   /** Sent with every request to the grader, as in the grader test. */
   graderExtraBody?: Record<string, unknown>;
+  /** Room for one of the grader's replies, thinking included. 1,500 when missing. */
+  graderMaxTokens?: number;
   /** Set when the grader missed its bar and the project's owner accepted that. */
   graderAccepted?: string;
   questions: string[];
