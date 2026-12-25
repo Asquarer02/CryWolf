@@ -6,9 +6,8 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "SAMPLE_RESULTS=1 astro dev",
+    "dev": "astro dev",
     "build": "astro build",
-    "build:sample": "SAMPLE_RESULTS=1 astro build --outDir dist-sample",
     "preview": "astro preview",
     "test": "vitest run",
     "typecheck": "astro check"

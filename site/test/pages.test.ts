@@ -8,38 +8,62 @@ import noiseTest from "../../lab/noise-test/results.json" with { type: "json" };
 
 let folder: string;
 let published: string;
-let sample: string;
-
-/** Builds the site and returns the text of all its pages and scripts. */
-async function build(name: string, env: Record<string, string>) {
-  const outDir = join(folder, name);
-  await promisify(execFile)("npx", ["astro", "build", "--outDir", outDir], {
-    env: { ...process.env, SAMPLE_RESULTS: "", ...env },
-  });
-  const files = await readdir(outDir, { recursive: true });
-  const texts = files
-    .filter((file) => /\.(html|js|css)$/.test(file))
-    .map((file) => readFile(join(outDir, file), "utf8"));
-  return (await Promise.all(texts)).join("\n");
-}
+let results: string;
 
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), "crywolf-site-"));
-  // One after the other: Astro keeps its cache in one shared folder.
-  published = await build("published", {});
-  sample = await build("sample", { SAMPLE_RESULTS: "1" });
+  await promisify(execFile)("npx", ["astro", "build", "--outDir", folder]);
+  const files = await readdir(folder, { recursive: true });
+  const texts = files
+    .filter((file) => /\.(html|js|css)$/.test(file))
+    .map((file) => readFile(join(folder, file), "utf8"));
+  published = (await Promise.all(texts)).join("\n");
+  results = textOf(await readFile(join(folder, "results/index.html"), "utf8"));
 }, 120_000);
+
+/** What a visitor reads on a page, with one space between the pieces. */
+function textOf(html: string): string {
+  return html
+    .replace(/<(style|script).*?<\/\1>/gs, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#39;|’/g, "'")
+    .replace(/\s+/g, " ")
+    .replace(/ (?=[,.%])/g, "");
+}
 
 afterAll(() => rm(folder, { recursive: true, force: true }));
 
-test("a normal build has no made-up results", () => {
-  expect(published).toContain("The main experiment hasn’t run yet");
-  expect(published).not.toMatch(/sample|made-up/i);
+test("no made-up results are published", () => {
+  expect(published).not.toMatch(/sample data|made-up|made up/i);
 });
 
-test("a sample build says that its results are made up", () => {
-  expect(sample).toContain("Sample data. These results are made up.");
-  expect(sample).toContain("Obvious break 1");
+// The expected lines are copied from lab/experiment/note.md.
+test.each([
+  "Identical copy 1 No meaningful drop, passes −2.2 (−8.7 to 4.4) Fails Passes 1,424",
+  "Rewording 2 No meaningful drop, passes with a warning −8.7 (−15.7 to −1.2) Fails Fails 1,422",
+  "Small break 1: a shortcut for tests Worse, fails −20.3 (−28.1 to −11.8) Fails Fails 1,429",
+  "Small break 2: no rule against guessing Not enough tests, passes with a warning −4.3 (−10.5 to 2.1) Fails Passes 1,426",
+])("the main experiment's verdicts are shown: %s", (row) => {
+  expect(results).toContain(row);
+});
+
+test("what the main experiment found against CryWolf is said openly", () => {
+  expect(results).toContain(
+    "With 120 code changes, failing on a 5-point drop did as well as CryWolf",
+  );
+  expect(results).toContain("7.0% against 0.4%");
+  expect(results).toContain("38.2% against 1.2%");
+  expect(results).toContain("really scored 8.7 points lower");
+  expect(results).toContain("caught only 21 of 27");
+  expect(results).toContain("disagreed with 4");
+});
+
+test("the grader is compared with people and with the study's own graders", () => {
+  expect(results).toContain(
+    "Says what changed Developer 105 of 106 (99.1%) 21 of 27 (77.8%)",
+  );
+  expect(results).toContain("2 of the study's 16 AI graders reach 90%");
+  expect(results).toContain("GPT-4, few-shot and chain of thought 102 of 106");
 });
 
 test("the noise test's figures match its note", async () => {

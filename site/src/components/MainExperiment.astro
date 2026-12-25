@@ -1,0 +1,344 @@
+---
+import { DROP_LIMIT } from "../../../lab/noise-test/spread.ts";
+import {
+  accuracy,
+  goodStudyGraders,
+  graders,
+  passBar,
+  studyGraders,
+} from "../results/grader-test.ts";
+import {
+  breaks,
+  comparisons,
+  copies,
+  named,
+  rates,
+  rewordings,
+  setup,
+  stoppingEarly,
+} from "../results/main-experiment.ts";
+import { repoUrl } from "../site.ts";
+
+const caught = breaks.filter(({ check }) => check === "fails");
+const missed = breaks.filter(({ check }) => check !== "fails");
+const falseAlarms = copies.filter(({ check }) => check === "fails");
+const caughtByLimit = breaks.filter(({ limitDropFails }) => limitDropFails);
+const falseByLimit = copies.filter(({ limitDropFails }) => limitDropFails);
+const falseByAnyDrop = copies.filter(({ anyDropFails }) => anyDropFails);
+
+const reworded = named(comparisons, "Rewording 2");
+const rewordedEarly = named(stoppingEarly, "Rewording 2");
+
+const samePrompt = named(rates, "The same prompt");
+const guessing = named(rates, "Small break 2");
+
+const missedQuestion = accuracy.filter(
+  ({ question }) => question === "Says what changed",
+);
+const vague = (writer: string) =>
+  missedQuestion.find((row) => row.writer === writer)?.no.split(" (")[0];
+
+const signed = (points: string) => points.replaceAll("-", "−");
+const size = (points: string) => points.replace("-", "");
+const alarm = (rings: boolean) => (rings ? "Fails" : "Passes");
+const effect = (check: string) =>
+  check === "warns" ? "passes with a warning" : check;
+const count = (n: number) => (n === 0 ? "none" : n);
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+---
+
+<h2>
+  CryWolf caught {caught.length} of {breaks.length} prompts we broke on purpose
+</h2>
+<p class="lead">
+  On {setup.date} we tested CryWolf itself. We compared one prompt with {
+    comparisons.length
+  } other versions of it: {copies.length} identical copies, {rewordings.length} rewordings that should
+  do no harm, and {breaks.length} broken on purpose.
+</p>
+<p>
+  Each version wrote commit messages for the same {setup.cases} code changes, {
+    setup.runs
+  } times. A message passes if a second model, the grader, says that it tells you
+  what changed and invents nothing.
+</p>
+<ul class="points">
+  <li>
+    <strong>Breaks caught:</strong> CryWolf failed {caught.length} of the {
+      breaks.length
+    }. For the other one, a prompt without its rule against guessing, it said “{
+      missed[0]?.verdict
+    }” and let it pass with a warning.
+  </li>
+  <li>
+    <strong>False alarms:</strong> {count(falseAlarms.length)} on the {
+      copies.length
+    } identical copies. Failing on any drop blamed {falseByAnyDrop.length} of them.
+  </li>
+  <li>
+    <strong>Calls used:</strong> about {comparisons[0]?.calls} for each comparison,
+    counting both prompts and the grader. The simple rules below use the same answers,
+    so they need as many.
+  </li>
+</ul>
+
+<h3>Every version against the original</h3>
+<div
+  class="table-scroll"
+  role="region"
+  aria-label="Every version against the original"
+  tabindex="0"
+>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Version</th>
+        <th scope="col">CryWolf’s verdict</th>
+        <th scope="col">Change in points (95% range)</th>
+        <th scope="col">Fail on any drop</th>
+        <th scope="col">Fail on a {DROP_LIMIT}-point drop</th>
+        <th scope="col">Calls</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        comparisons.map((row) => (
+          <tr>
+            <th scope="row">{row.version}</th>
+            <td>
+              <strong>{row.verdict}</strong>, {effect(row.check)}
+            </td>
+            <td class="change">
+              {signed(row.change)} ({signed(row.range)})
+            </td>
+            <td>{alarm(row.anyDropFails)}</td>
+            <td>{alarm(row.limitDropFails)}</td>
+            <td>{row.calls}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+<p>
+  <strong>One rewording did harm.</strong> We meant “Rewording 2” to change nothing,
+  but it really scored {size(reworded.change)} points lower. CryWolf only warned,
+  because we had set it to allow drops of up to {setup.biggestOkDrop} points. Set
+  to stop early, it would have failed that version after {rewordedEarly.calls} calls
+  instead of {reworded.calls}, because the drop looked bigger at first.
+</p>
+
+<h3>A simple rule does as well, with enough test cases</h3>
+<p>
+  With {setup.cases} code changes, failing on a {DROP_LIMIT}-point drop did as
+  well as CryWolf: it caught {caughtByLimit.length} of the {breaks.length} breaks
+  and blamed {count(falseByLimit.length)} of the identical copies.
+</p>
+<p>
+  With {samePrompt.cases} code changes, each has its price. The {DROP_LIMIT}-point
+  rule raises more false alarms: {samePrompt.limitDrop} against {
+    samePrompt.fails
+  }. But it also catches more small breaks. It failed the prompt without the rule against
+  guessing {guessing.limitDrop} against {guessing.fails} of the time. So a fail from
+  CryWolf is easier to trust, but it misses more small breaks.
+</p>
+<p>
+  The table shows how often each check would fail, over many random draws from
+  our answers. For “The same prompt”, every fail is a false alarm.
+</p>
+<div
+  class="table-scroll"
+  role="region"
+  aria-label="How often each check would fail"
+  tabindex="0"
+>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Version</th>
+        <th scope="col">Code changes</th>
+        <th scope="col">CryWolf fails</th>
+        <th scope="col">CryWolf only warns of a real drop</th>
+        <th scope="col">Fail on any drop</th>
+        <th scope="col">Fail on a {DROP_LIMIT}-point drop</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rates.map((row) => (
+          <tr>
+            <th scope="row">{row.version}</th>
+            <td>{row.cases}</td>
+            <td>{row.fails}</td>
+            <td>{row.onlyWarns}</td>
+            <td>{row.anyDrop}</td>
+            <td>{row.limitDrop}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<h3>Can the grader be trusted?</h3>
+<p>
+  Not completely. The grader is Gemma 4, and we compared its answers with people’s
+  ratings. Our rule was that it must be right at least {passBar}% of the time in
+  every group: clear and unclear messages, by developers and by AI.
+</p>
+<p>
+  <strong>It missed that on “Says what changed”.</strong> It caught only {
+    vague("developer")
+  } vague messages by developers. We used it anyway, because the experiment only
+  grades messages by AI. There it caught {vague("AI")} vague ones. It passed on
+  “Avoids inventing things”. It also missed on “Explains why”, which the
+  experiment doesn’t use.
+</p>
+<div
+  class="table-scroll"
+  role="region"
+  aria-label="How often the grader agreed with people"
+  tabindex="0"
+>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Question</th>
+        <th scope="col">Written by</th>
+        <th scope="col">Right when the answer is yes</th>
+        <th scope="col">Right when the answer is no</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        accuracy.map(({ question, writer, yes, no }) => (
+          <tr>
+            <th scope="row">{question}</th>
+            <td>{capital(writer)}</td>
+            <td>{yes}</td>
+            <td>{no}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+<p>
+  The ratings come from <a href="#credits">a study</a> that tried AI graders of its
+  own. {goodStudyGraders.length} of the study’s {studyGraders.length} AI graders reach {
+    passBar
+  }% in all four groups they can be compared on. Ours doesn’t.
+</p>
+<details>
+  <summary>Compare our grader with the study’s</summary>
+  <p>
+    These are the messages by developers, because the study’s graders scored no
+    others.
+  </p>
+  <div
+    class="table-scroll"
+    role="region"
+    aria-label="Our grader and the study’s"
+    tabindex="0"
+  >
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Grader</th>
+          <th scope="col">Says what changed, yes</th>
+          <th scope="col">Says what changed, no</th>
+          <th scope="col">Explains why, yes</th>
+          <th scope="col">Explains why, no</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          graders.map(({ name, scores }) => (
+            <tr>
+              <th scope="row">{name}</th>
+              {scores.map((score) => <td>{score}</td>)}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</details>
+
+<h3>Its limits</h3>
+<ul class="points">
+  <li>
+    It covers {setup.versions} versions of one prompt, for one task, with one writing
+    model and one grader. The rates are estimates for this prompt, not general facts.
+  </li>
+  <li>
+    The rates over many draws reuse the same few runs, so they can easily be some
+    points off.
+  </li>
+  <li>
+    We broke the prompts ourselves, and checked in a small rehearsal that the breaks
+    showed. Real ones may be harder to see.
+  </li>
+  <li>
+    We changed the scoring once, after the rehearsal had started but before we looked
+    at its results.
+  </li>
+  <li>
+    {setup.missing} of the {setup.messages.toLocaleString("en-GB")} messages
+    couldn’t be written or graded in 3 tries, so they are left out.
+  </li>
+  <li>
+    The code changes are public, so the models may have seen them in training.
+  </li>
+  <li>
+    We tested the grader more than once on the same messages, which makes its scores
+    less convincing. Some groups hold only a few messages, so their scores are rough.
+  </li>
+  <li>
+    A person read 20 of the grader’s answers in this experiment and disagreed with
+    4. The grader had passed all 4: one message claimed things the change doesn’t
+    show, and three were vague. The 20 weren’t picked at random, so this isn’t the
+    grader’s error rate.
+  </li>
+  <li>
+    Nobody rated whether the original messages invent things. We assume they don’t,
+    because people agreed that they describe the change well.
+  </li>
+  <li>
+    To test whether the grader notices invented claims, we planted whole sentences
+    from a fixed list. Subtler mistakes, such as a wrong name or number, aren’t
+    covered.
+  </li>
+</ul>
+<p>
+  <a href={`${repoUrl}/tree/main/lab/experiment`}
+    >See every number and how to run it again</a
+  >
+</p>
+
+<style>
+  h2 {
+    max-width: 20ch;
+  }
+
+  h3 {
+    padding-top: 1.5rem;
+  }
+
+  table {
+    min-width: 50rem;
+  }
+
+  .change {
+    white-space: nowrap;
+  }
+
+  summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  details > p {
+    margin-block: 1rem;
+  }
+</style>

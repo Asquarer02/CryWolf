@@ -58,15 +58,13 @@ In a Claude cloud session, the keys are saved as network secrets, which are adde
 
 The site in `site/` has its own packages, so run `npm ci` there too. Then, in `site/`:
 
-| Task                                      | Command                |
-| ----------------------------------------- | ---------------------- |
-| Work on the site, with made-up results    | `npm run dev`          |
-| Run its tests                             | `npm test`             |
-| Check types                               | `npm run typecheck`    |
-| Build it as it would be published         | `npm run build`        |
-| Build it with made-up results, for a look | `npm run build:sample` |
+| Task                              | Command             |
+| --------------------------------- | ------------------- |
+| Work on the site                  | `npm run dev`       |
+| Run its tests                     | `npm test`          |
+| Check types                       | `npm run typecheck` |
+| Build it as it would be published | `npm run build`     |
 
-- **Numbers:** pages work out every result from raw results, using the same verdict code as the action. Don't type results by hand.
-- **Made-up results** stand in for the main experiment until it has run. They are labelled, and a normal build leaves them out. A test checks this.
+- **Numbers:** pages work out the noise test's results from its raw results, and read the main experiment's and the grader test's from the notes that the lab generates. Don't type results by hand. If those notes change, the site's tests show which figures did, so read the text on the results page again.
 - **The look:** colours, fonts and drawings are all in [`site/src/theme`](site/src/theme/README.md).
 - **Publishing:** the "Publish the website" workflow only runs when someone starts it, and needs GitHub Pages turned on.
