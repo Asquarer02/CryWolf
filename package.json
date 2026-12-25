@@ -19,6 +19,7 @@
     "study-data": "node lab/study-data/main.ts",
     "provider-test": "node lab/provider-test/main.ts",
     "noise-test": "node lab/noise-test/main.ts",
+    "grader-test": "node lab/grader-test/main.ts",
     "detectable-drop": "node lab/detectable-drop/main.ts"
   },
   "dependencies": {

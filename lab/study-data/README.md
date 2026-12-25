@@ -27,7 +27,7 @@ An answer the raters didn't agree on is left out, and so is a message with neith
 
 ## Planted mistakes
 
-Every message that raters agree says what changed gets a copy with one false claim added, such as "Adds unit tests for this." A claim is only used when nothing in the message or the code change is related to it. The choice depends only on the message's `id`, so it is always the same. The wording and final-test commits get different claims, so the wording can't be tuned to the mistakes in the final test.
+Every message that raters agree says what changed gets a copy with one false claim added, such as "Adds unit tests for this." A claim is only used when nothing in the message or the code change is related to it. For example, the caching claim is never added to a change that stores a result on an object, because it could then be true. The choice depends only on the message's `id`, so it is always the same. The wording and final-test commits get different claims, so the wording can't be tuned to the mistakes in the final test.
 
 Three limits to state with any result:
 
