@@ -9,7 +9,7 @@
 
 CryWolf is a GitHub Action for people who keep their LLM prompts in a repo. When a pull request changes a prompt, it tests the old and new versions on the same cases and comments with a verdict: is the drop in the score real, or just chance?
 
-**[Website](https://asquarer02.github.io/CryWolf/)** · [Marketplace](https://github.com/marketplace/actions/crywolf-prompt-check) · [Setup guide](docs/configuration.md) · [Test size calculator](https://asquarer02.github.io/CryWolf/calculator/)
+**[Website](https://asquarer02.github.io/CryWolf/)** · [Marketplace](https://github.com/marketplace/actions/crywolf-prompt-check) · [Setup guide](docs/configuration.md) · [Test size calculator](https://asquarer02.github.io/CryWolf/calculator/) · [Article](https://medium.com/@asquarer2002/can-you-trust-an-ai-to-tell-you-your-prompt-got-worse-5a49cc25c25d)
 
 ![One unchanged prompt, tested ten times, scores between 10% and 60%. Nothing changed, so the difference is luck.](docs/images/crywolf-readme.gif)
 
