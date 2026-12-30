@@ -2,7 +2,7 @@
 
 Run on 24 December 2026. The results come from [note.md](note.md), which the command builds from [results.json](results.json). Numbers from elsewhere say so.
 
-**Scores vary a lot, so the project's angle holds.** One commit message prompt ran 10 times on the same 10 cases. Nothing changed between runs, yet the pass rate moved between 10% and 60%, and 9 of the 10 cases passed in some runs and failed in others.
+**Scores vary a lot, so the problem is worth solving.** One commit message prompt ran 10 times on the same 10 cases. Nothing changed between runs, yet the pass rate moved between 10% and 60%, and 9 of the 10 cases passed in some runs and failed in others.
 
 A simple check would often have blamed the prompt:
 
@@ -29,7 +29,7 @@ The rule was committed before the first real run: 10% or more on the bottom righ
 | Writing one message     | 0.85    | 307       | 37         |
 | Grading it, 3 questions | 16.57   | 449       | 308        |
 
-The grader here is `gpt-oss-20b`. The whole test used 1,742 Neurons. At the same rate, the main experiment's 1,440 messages and gradings would need about 25,100, not the 48,000 estimated in the spec. That is three days of Cloudflare's free 10,000 a day, if its code changes are about as long as these. The grader takes 95% of it, mostly for reasoning before it answers.
+The grader here is `gpt-oss-20b`. The whole test used 1,742 Neurons. The grader takes 95% of it, mostly for reasoning before it answers. [The main experiment](../experiment/README.md) later used another grader and more messages, and reports its own cost.
 
 ## How it works
 
