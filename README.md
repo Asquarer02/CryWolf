@@ -122,18 +122,18 @@ Code can check an answer's length, but not whether it tells the truth. For that,
 ## How it decides
 
 1. **It runs both prompts** on every case, several times each.
-2. **It compares them case by case**, and works out how often luck alone would give a change this large. If that is 5% of the time or less, the change is real.
+2. **It compares them case by case**, and works out how often luck alone would give a change this large. If that is 5% of the time or less, the change is real. This is a paired permutation test.
 3. **It compares a real drop with your limit**, `biggest_ok_drop`. At or over the limit, the check fails.
 
 Every result also states the smallest drop it could detect, so you know what a pass might have missed. [How CryWolf decides](docs/statistics.md) explains the method, with examples.
 
 ## How well does it work?
 
-We tested CryWolf on one prompt that writes commit messages, with real models. We compared the prompt with three identical copies of itself and with four versions that we broke on purpose, on 120 code changes with 3 runs each. The limit was 10 points.
+We tested CryWolf on ten versions of one prompt that writes commit messages, with real models. They were the original, three identical copies, two rewordings and four versions that we broke on purpose. Each ran 3 times on 120 code changes, which made 3,600 messages. We compared every version with the original, with a limit of 10 points.
 
 - **No identical copy failed.** A check that fails on any drop failed two of the three.
 - **Three of the four breaks failed.** The fourth, without the rule against guessing, scored 4.3 points lower. CryWolf said "Not enough tests" and warned.
-- **A rewording that we thought was harmless scored 8.7 points lower.** CryWolf warned that the drop was real, but let it pass, because it was under the limit.
+- **One rewording that we thought was harmless scored 8.7 points lower.** CryWolf warned that the drop was real, but let it pass, because it was under the limit. The other got "Not enough tests".
 - **A simple "fail on a 5-point drop" rule did just as well** on the copies and the breaks.
 
 The two rules differ in smaller checks. We drew many checks of 50 code changes from the same answers, and counted how often each rule failed the check:
@@ -146,6 +146,8 @@ The two rules differ in smaller checks. We drew many checks of 50 code changes f
 | The two obvious breaks         |    100% |         100% |     100% |
 
 So a fail from CryWolf is more trustworthy, but it misses more small breaks.
+
+The 5-point rule's 7% isn't comparable with the 37% in our video and on the website. That comes from [the ten runs above](lab/noise-test/README.md), with a less steady prompt and only 10 cases.
 
 **Don't read these as general rates.** They cover one prompt, one writing model and one grader, and the table reuses the same few runs. The grader makes mistakes too. In [a separate test](lab/grader-test/README.md), it missed our 90% bar for spotting vague messages written by developers. The project's owner also read 20 of its answers here, 10 passes and 10 fails, and found four of the passes too lenient. So the pass rates may be too high, but the 20 weren't picked at random, so they don't give an error rate. [The main experiment](lab/experiment/README.md) has every number.
 

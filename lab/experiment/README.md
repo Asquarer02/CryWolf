@@ -39,7 +39,7 @@ It used a grader that missed the bar in [the grader test](../grader-test/README.
 
 The prompts are in [`versions.ts`](versions.ts). Each version runs three times on 120 commits, which makes 3,600 messages and 3,600 gradings. The limit is 10 points, as in the README's example.
 
-It differs from the plan in three ways:
+It differs from our first plan in three ways:
 
 - **120 commits instead of 60.** With 60, a small break is too easily missed, as the next table shows. The study has 161 commits with short code changes in its final-test part, so 120 fit.
 - **Three identical copies instead of one.** With the original, that gives 12 runs of the same prompt. The note compares random groups of them with each other 500 times, to estimate a false alarm rate. The same few runs are used again and again, so the rate can easily be some points off.
